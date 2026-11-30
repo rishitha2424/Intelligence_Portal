@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import polylabel from 'polylabel';
 import { fetchHealthData } from '../utils/healthApi';
 
 import { getKamByCountry, getCountryRegionInKam } from '../data/kamData';
@@ -296,13 +297,84 @@ export default function MapComponent({
     // Render GeoJSON layer
     const initGeoJsonLayer = (geo) => {
       if (!isMounted) return;
+
+      const ACRONYMS = new Set(['DR', 'UAE', 'USA', 'UK', 'PNG', 'CAR']);
+      const LOWER_WORDS = new Set(['and', 'of', 'the', 'in']);
+      const toTitleCaseLabel = (raw) => {
+        if (!raw) return '';
+        if (raw !== raw.toUpperCase()) return raw;
+        return raw
+          .toLowerCase()
+          .split(/\s+/)
+          .map((w, idx) => {
+            const up = w.toUpperCase();
+            if (ACRONYMS.has(up)) return up;
+            if (idx > 0 && LOWER_WORDS.has(w)) return w;
+            return w.charAt(0).toUpperCase() + w.slice(1);
+          })
+          .join(' ');
+      };
+
+      const MANUAL_OFFSETS = {
+        norway: [61.2, 8.5],
+        fiji: [-17.8, 178.0],
+        croatia: [45.5, 16.2]
+      };
+
+      const ringArea = (ring) => {
+        if (!ring || ring.length < 3) return 0;
+        let a = 0;
+        for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+          a += (ring[j][0] + ring[i][0]) * (ring[j][1] - ring[i][1]);
+        }
+        return Math.abs(a * 0.5);
+      };
+
+      const getCountryLabelLatLng = (feature, name, featureLayer) => {
+        const override = MANUAL_OFFSETS[name.toLowerCase()];
+        if (override) return override;
+        const geom = feature.geometry;
+        if (geom && (geom.type === 'Polygon' || geom.type === 'MultiPolygon')) {
+          const polys = geom.type === 'Polygon' ? [geom.coordinates] : geom.coordinates;
+          let bestPoly = null;
+          let bestArea = -1;
+          for (const poly of polys) {
+            const area = poly && poly[0] ? ringArea(poly[0]) : 0;
+            if (area > bestArea) {
+              bestArea = area;
+              bestPoly = poly;
+            }
+          }
+          if (bestPoly) {
+            const [lng, lat] = polylabel(bestPoly, 0.1);
+            if (Number.isFinite(lat) && Number.isFinite(lng)) return [lat, lng];
+          }
+        }
+        const c = featureLayer.getBounds().getCenter();
+        return [c.lat, c.lng];
+      };
+
+      // Add static continent labels
+      const continents = [
+        { name: 'EUROPE', coords: [50.0, 15.0] },
+        { name: 'ASIA', coords: [45.0, 80.0] },
+        { name: 'AFRICA', coords: [10.0, 20.0] },
+        { name: 'NORTH AMERICA', coords: [45.0, -100.0] },
+        { name: 'SOUTH AMERICA', coords: [-15.0, -60.0] },
+        { name: 'OCEANIA', coords: [-25.0, 135.0] }
+      ];
+
+      const labelsGroup = L.layerGroup([], { pane: 'labels' }).addTo(map);
+      const countryCandidates = [];
+      const seenNames = new Set();
+
       const layer = L.geoJSON(geo, {
         style: styleFeature,
-        onEachFeature: (feature, layer) => {
+        onEachFeature: (feature, featureLayer) => {
           const name = findCountryName(feature.properties);
           const v = name ? countries[name] : null;
 
-          layer.on({
+          featureLayer.on({
             mouseover: (e) => {
               const l = e.target;
               const tip = buildCountryTooltip(name, countries);
@@ -317,49 +389,107 @@ export default function MapComponent({
             }
           });
 
-          // Add country name label - clean custom HTML label from GeoJSON
-          if (name) {
-            const bounds = layer.getBounds();
-            const center = bounds.getCenter();
-            L.marker(center, {
-              icon: L.divIcon({
-                className: 'country-label',
-                html: `<span>${name}</span>`,
-                iconSize: [100, 20],
-                iconAnchor: [50, 10],
-                pointerEvents: 'none'
-              }),
-              pane: 'labels'
-            }).addTo(map);
+          if (name && !seenNames.has(name)) {
+            seenNames.add(name);
+            const displayLabel = toTitleCaseLabel(name);
+            const [lat, lng] = getCountryLabelLatLng(feature, name, featureLayer);
+            const geom = feature.geometry;
+            let maxArea = 0;
+            if (geom && (geom.type === 'Polygon' || geom.type === 'MultiPolygon')) {
+              const polys = geom.type === 'Polygon' ? [geom.coordinates] : geom.coordinates;
+              for (const p of polys) {
+                if (p && p[0]) maxArea += ringArea(p[0]);
+              }
+            }
+            countryCandidates.push({ displayLabel, lat, lng, area: maxArea });
           }
         }
       }).addTo(map);
 
+      // Sort by area descending so major countries take priority in dense regions
+      countryCandidates.sort((a, b) => b.area - a.area);
       geojsonLayerRef.current = layer;
 
-      // Add static continent labels
-      const continents = [
-        { name: 'Europe', coords: [50.0, 15.0] },
-        { name: 'Asia', coords: [45.0, 80.0] },
-        { name: 'Africa', coords: [10.0, 20.0] },
-        { name: 'North America', coords: [45.0, -100.0] },
-        { name: 'South America', coords: [-15.0, -60.0] },
-        { name: 'Oceania', coords: [-25.0, 135.0] }
-      ];
-
-      continents.forEach(c => {
-        const icon = L.divIcon({
-          className: 'continent-label',
-          html: `<span style="font-weight: 800; font-size: 13px; color: #ffffff; text-shadow: 0px 1px 3px rgba(0,0,0,0.95), 0px 0px 6px rgba(0,0,0,0.8); letter-spacing: 0.5px; text-transform: uppercase;">${c.name}</span>`,
-          iconSize: [120, 24],
-          iconAnchor: [60, 12]
+      const updateLabels = () => {
+        if (!isMounted || !mapInstanceRef.current) return;
+        labelsGroup.clearLayers();
+        const placedBoxes = [];
+        const pad = 2.5;
+        const overlapsPlaced = (box) =>
+          placedBoxes.some(b => !(box.r < b.l || box.l > b.r || box.b < b.t || box.t > b.b));
+        const makeBox = (cx, cy, bw, bh) => ({
+          l: cx - bw / 2 - pad,
+          r: cx + bw / 2 + pad,
+          t: cy - bh / 2 - pad,
+          b: cy + bh / 2 + pad
         });
-        L.marker(c.coords, {
-          icon,
-          interactive: false,
-          pane: 'labels'
-        }).addTo(map);
-      });
+
+        // 1. Place continent headings first so country labels never overlap them
+        continents.forEach(c => {
+          const pt = map.latLngToContainerPoint(c.coords);
+          const w = c.name.length * 10.5;
+          placedBoxes.push(makeBox(pt.x, pt.y, w, 18));
+          L.marker(c.coords, {
+            icon: L.divIcon({
+              className: 'continent-label',
+              html: `<span>${c.name}</span>`,
+              iconSize: [150, 24],
+              iconAnchor: [75, 12]
+            }),
+            interactive: false,
+            pane: 'labels'
+          }).addTo(labelsGroup);
+        });
+
+        // 2. Place country labels with nudging; hide lower-priority overlaps until zoomed in
+        const nudges = [[0, 0], [0, -9], [0, 9], [-12, 0], [12, 0], [-10, -7], [10, -7], [-10, 7], [10, 7]];
+        for (const item of countryCandidates) {
+          const pt = map.latLngToContainerPoint([item.lat, item.lng]);
+          const w = item.displayLabel.length * 6.5;
+          let placed = false;
+
+          for (const [dx, dy] of nudges) {
+            const box = makeBox(pt.x + dx, pt.y + dy, w, 13);
+            if (!overlapsPlaced(box)) {
+              placedBoxes.push(box);
+              const pos = dx === 0 && dy === 0 ? [item.lat, item.lng] : map.containerPointToLatLng([pt.x + dx, pt.y + dy]);
+              L.marker(pos, {
+                icon: L.divIcon({
+                  className: 'country-label',
+                  html: `<span>${item.displayLabel}</span>`,
+                  iconSize: [100, 18],
+                  iconAnchor: [50, 9]
+                }),
+                interactive: false,
+                pane: 'labels'
+              }).addTo(labelsGroup);
+              placed = true;
+              break;
+            }
+          }
+          if (!placed) {
+            // Try compact 9px size before deferring to deeper zoom
+            const cBox = makeBox(pt.x, pt.y, item.displayLabel.length * 5.4, 11);
+            if (!overlapsPlaced(cBox)) {
+              placedBoxes.push(cBox);
+              L.marker([item.lat, item.lng], {
+                icon: L.divIcon({
+                  className: 'country-label country-label--compact',
+                  html: `<span>${item.displayLabel}</span>`,
+                  iconSize: [90, 16],
+                  iconAnchor: [45, 8]
+                }),
+                interactive: false,
+                pane: 'labels'
+              }).addTo(labelsGroup);
+            }
+          }
+        }
+      };
+
+      updateLabels();
+      map.on('zoomend', updateLabels);
+      map.on('moveend', updateLabels);
     };
 
     const renderFallbackCircles = () => {

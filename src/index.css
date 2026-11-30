@@ -1656,14 +1656,18 @@ html, body {
 }
 
 /* ── MAP LABELS ── */
-/* Country labels - clean, lightweight custom HTML labels */
 .country-label {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  font-family: 'Inter', sans-serif !important;
   font-weight: 600 !important;
   font-size: 11px !important;
   color: #ffffff !important;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6) !important;
-  letter-spacing: 0.5px !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow:
+    -0.7px -0.7px 0 #64748b,
+     0.7px -0.7px 0 #64748b,
+    -0.7px  0.7px 0 #64748b,
+     0.7px  0.7px 0 #64748b !important;
+  letter-spacing: 0.2px !important;
   white-space: nowrap !important;
   display: flex !important;
   align-items: center !important;
@@ -1675,18 +1679,24 @@ html, body {
   background: none !important;
   border: none !important;
   box-shadow: none !important;
+  pointer-events: none !important;
   -webkit-font-smoothing: antialiased !important;
   text-rendering: optimizeLegibility !important;
   line-height: 1 !important;
 }
 
 .country-label span {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  font-family: 'Inter', sans-serif !important;
   font-weight: 600 !important;
   font-size: 11px !important;
   color: #ffffff !important;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6) !important;
-  letter-spacing: 0.5px !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow:
+    -0.7px -0.7px 0 #64748b,
+     0.7px -0.7px 0 #64748b,
+    -0.7px  0.7px 0 #64748b,
+     0.7px  0.7px 0 #64748b !important;
+  letter-spacing: 0.2px !important;
   white-space: nowrap !important;
   display: inline-block !important;
   margin: 0 !important;
@@ -1694,27 +1704,56 @@ html, body {
   background: none !important;
   border: none !important;
   box-shadow: none !important;
+  pointer-events: none !important;
 }
 
-/* Continent labels - keep existing bold style */
-.continent-label {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
-  font-weight: 800 !important;
-  font-size: 13px !important;
+.country-label--compact,
+.country-label--compact span {
+  font-size: 9px !important;
+}
+
+.continent-label,
+.continent-label span {
+  font-family: 'Inter', sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 15px !important;
   color: #ffffff !important;
-  text-shadow: 0px 1px 3px rgba(0,0,0,0.95), 0px 0px 6px rgba(0,0,0,0.8) !important;
-  letter-spacing: 0.5px !important;
+  -webkit-text-stroke: 0 !important;
+  text-shadow:
+    -0.9px -0.9px 0 #64748b,
+     0.9px -0.9px 0 #64748b,
+    -0.9px  0.9px 0 #64748b,
+     0.9px  0.9px 0 #64748b !important;
+  letter-spacing: 1px !important;
   text-transform: uppercase !important;
   white-space: nowrap !important;
-  display: inline-block !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   margin: 0 !important;
   padding: 0 !important;
   background: none !important;
   border: none !important;
   box-shadow: none !important;
+  pointer-events: none !important;
   -webkit-font-smoothing: antialiased !important;
   text-rendering: optimizeLegibility !important;
   line-height: 1 !important;
+}
+
+.ocean-label,
+.ocean-label span {
+  font-family: 'Inter', sans-serif !important;
+  font-weight: 400 !important;
+  font-style: italic !important;
+  font-size: 12px !important;
+  color: #94A3B8 !important;
+  text-shadow: none !important;
+  white-space: nowrap !important;
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
 }
 
 /* Navigation Tabs Scrollbar and Overflow Rules */
