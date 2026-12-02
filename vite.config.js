@@ -1,8 +1,10 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import express from 'express'
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath, pathToFileURL } from 'url'
+import { createApiRouter } from './server/apiRouter.js'
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -80,11 +82,27 @@ const vercelApiMock = () => {
     configureServer(server) {
       const initialEnv = loadEnv(server.config?.mode || 'development', __dirname, '');
       Object.assign(process.env, initialEnv);
+      const apiApp = express();
+      apiApp.use('/api', createApiRouter());
+      server.middlewares.use((req, res, next) => {
+        if (req.url && (req.url.startsWith('/api/plans') || req.url.startsWith('/api/sources') || req.url.startsWith('/api/macro'))) {
+          return apiApp(req, res, next);
+        }
+        next();
+      });
       server.middlewares.use(createApiMiddleware(server));
     },
     configurePreviewServer(server) {
       const initialEnv = loadEnv(server.config?.mode || 'production', __dirname, '');
       Object.assign(process.env, initialEnv);
+      const apiApp = express();
+      apiApp.use('/api', createApiRouter());
+      server.middlewares.use((req, res, next) => {
+        if (req.url && (req.url.startsWith('/api/plans') || req.url.startsWith('/api/sources') || req.url.startsWith('/api/macro'))) {
+          return apiApp(req, res, next);
+        }
+        next();
+      });
       server.middlewares.use(createApiMiddleware(server));
     }
   }

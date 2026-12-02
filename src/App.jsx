@@ -11,7 +11,20 @@ import HealthOverview from './components/HealthOverview';
 import HealthDetail from './components/HealthDetail';
 import AccountExplorer from './components/AccountExplorer';
 import ScoringDocs from './components/ScoringDocs';
+import DataSourcesPanel from './components/DataSourcesPanel';
 import { fetchDataStatus, fetchWhiteSpace, fetchHealthDetail } from './utils/healthApi';
+import {
+  fetchOperatorPlan,
+  fetchPlansForCountry,
+  subscribePlanChanges
+} from './services/planStore';
+import {
+  fetchMacroData,
+  refreshMacroData,
+  resolveMacroForCountry
+} from './services/macroStore';
+import { generateSamplePlan, computePlanMetrics } from '../shared/planGenerator';
+import { makeOperatorKey } from './utils/operatorKey';
 import {
   getKamByCountry,
   getCountriesByKam,
@@ -89,108 +102,10 @@ const MOCK_AMC = {
 };
 
 const MOCK_COMPETITORS = [
-  { "name": "Syniverse", "category": "Direct Competitor", "key_offerings": "Data/Financial Clearing, IPX Transport connectivity, and basic Roaming Steering.", "versus_mobileum": "Mobileum dominates in advanced analytics (Active Testing, Roaming DNA), whereas Syniverse is infrastructure-heavy." },
-  { "name": "Tomia", "category": "Direct Competitor", "key_offerings": "Clearing and Settlement, Roaming Steering, and Interconnect Optimization.", "versus_mobileum": "Mobileum features advanced signaling firewall security and eSIM, while Tomia focuses on wholesale margins." },
-  { "name": "Subex", "category": "Direct Competitor", "key_offerings": "Business & Revenue Assurance, IoT security, and telecom Fraud Management.", "versus_mobileum": "Mobileum RAID 9 platform is highly modern with SaaS capabilities, whereas Subex has legacy deployments." },
-  { "name": "BICS", "category": "Partner / Niche", "key_offerings": "International voice/SMS carrier routing, roaming hubs, and network quality testing.", "versus_mobileum": "Mobileum is a software vendor partner; we compete only on roaming active testing lines." }
+  { "name": "Competitor A", "category": "Direct Competitor", "key_offerings": "Product Alpha — Data/Financial Clearing, IPX Transport connectivity, and basic Roaming Steering.", "versus_mobileum": "Mobileum dominates in advanced analytics (Active Testing, Roaming DNA), whereas Competitor A is infrastructure-heavy." },
+  { "name": "Competitor B", "category": "Direct Competitor", "key_offerings": "Product Beta — Clearing and Settlement, Roaming Steering, and Interconnect Optimization.", "versus_mobileum": "Mobileum features advanced signaling firewall security and eSIM, while Competitor B focuses on wholesale margins." },
+  { "name": "Competitor C", "category": "Direct Competitor", "key_offerings": "Product Alpha — Business & Revenue Assurance, IoT security, and telecom Fraud Management.", "versus_mobileum": "Mobileum RAID 9 platform is highly modern with SaaS capabilities, whereas Competitor C has legacy deployments." }
 ];
-
-const MOCK_ACCOUNT_INSIGHTS = {
-  "Saudi Arabia": {
-    productSection: {
-      mobileumProducts: ['RAID 9 Fraud Management', 'Roaming DNA', 'Steering of Roaming', '5G Active Testing'],
-      competitionProducts: ['Syniverse clearing & transport', 'Tomia roaming steering', 'Subex assurance'],
-      productGaps: ['Managed security operations for smaller operators', 'Faster deployment accelerators for legacy stacks'],
-      managedServicesPossibility: ['24x7 operations support', 'Fraud analytics tuning', 'Roaming performance managed service'],
-      replaceableCompetitors: ['Syniverse', 'Subex'],
-      finalStrategies: [
-        { text: 'Displace Syniverse clearing footprint at STC and Mobily via Roaming DNA integration', rtpStatus: 'Not Requested', engagementType: 'Product' },
-        { text: 'Pitch RAID 9 Fraud Management to Zain KSA to replace legacy Subex assurance stack', rtpStatus: 'Not Requested', engagementType: 'Product' },
-        { text: 'Deploy Roaming DNA active steering trials to capture high-value outbound business routes', rtpStatus: 'Not Requested', engagementType: 'Product' }
-      ]
-    },
-    financialSection: {
-      profit: '$3.8M annualized revenue potential',
-      capexInvestment: '$1.2M in platform enablement and deployment support',
-      note: 'High-value upsell path through managed services and roaming assurance.'
-    },
-    renewalSection: {
-      amcRenewal: [
-        { name: 'Risk / RAID 9', value: '$420K', status: 'Renewal due in Q3' },
-        { name: 'Roaming Management', value: '$210K', status: 'In discussion' }
-      ],
-      managedServicesRenewal: [
-        { name: 'Fraud operations support', value: '$180K', status: 'Renewal ready' },
-        { name: 'Roaming analytics service', value: '$160K', status: 'Pilot under review' }
-      ]
-    },
-    healthSection: {
-      installedProductWiseSupportTicket: [
-        { product: 'RAID 9', tickets: 18, trend: 'Stable' },
-        { product: 'Roaming DNA', tickets: 11, trend: 'Improving' },
-        { product: '5G Active Testing', tickets: 7, trend: 'Low' }
-      ],
-      usageOfInstalledProducts: [
-        { product: 'RAID 9', usage: '92% of fraud rules active' },
-        { product: 'Roaming DNA', usage: '78% of roaming steering workflows used' },
-        { product: 'Active Testing', usage: '65% of network test cases in production' }
-      ]
-    },
-    plan2026: {
-      productsFocusedOn: ['Steering of Roaming', 'Roaming DNA', 'Managed Fraud Operations'],
-      valueOfOpportunities: '$5.4M pipeline in 2026',
-      pocOrDemoGiven: 'PoC completed for roaming analytics and fraud rules tuning',
-      consultingTrialsGiven: '2 consulting trials and 1 sandbox onboarding workshop'
-    }
-  },
-  "UAE": {
-    productSection: {
-      mobileumProducts: ['Roaming DNA', 'Fraud Management', 'Customer Intelligence', 'eSIM & OTA'],
-      competitionProducts: ['BICS roaming hub', 'Syniverse transport', 'Tomia settlement'],
-      productGaps: ['Advanced managed services for legacy roaming workflows', 'Faster rollout for data analytics modules'],
-      managedServicesPossibility: ['Managed QA and incident response', 'Roaming performance optimization service'],
-      replaceableCompetitors: ['BICS', 'Tomia'],
-      finalStrategies: [
-        { text: 'Replace BICS roaming hub at e& UAE with Mobileum eSIM solutions and steering systems', rtpStatus: 'Not Requested', engagementType: 'Product' },
-        { text: 'Position modern signaling firewall trials at du to address OTT bypass substitution', rtpStatus: 'Not Requested', engagementType: 'Product' },
-        { text: 'Initiate eSIM & OTA platform sandbox onboarding workshop to capture digital nomads', rtpStatus: 'Not Requested', engagementType: 'Product' }
-      ]
-    },
-    financialSection: {
-      profit: '$2.9M annualized revenue potential',
-      capexInvestment: '$0.9M in solution onboarding and integration support',
-      note: 'Priority is to convert existing contracts into higher-value managed services.'
-    },
-    renewalSection: {
-      amcRenewal: [
-        { name: 'Roaming DNA', value: '$360K', status: 'Renewal in Q4' },
-        { name: 'Customer Intelligence', value: '$240K', status: 'Renewal planning' }
-      ],
-      managedServicesRenewal: [
-        { name: 'Advanced analytics support', value: '$150K', status: 'Ready for renewal' },
-        { name: 'Network operations advisory', value: '$130K', status: 'Upsell candidate' }
-      ]
-    },
-    healthSection: {
-      installedProductWiseSupportTicket: [
-        { product: 'Roaming DNA', tickets: 14, trend: 'Moderate' },
-        { product: 'Fraud Management', tickets: 10, trend: 'Stable' },
-        { product: 'Customer Intelligence', tickets: 8, trend: 'Improving' }
-      ],
-      usageOfInstalledProducts: [
-        { product: 'Fraud Management', usage: '85% of alerts monitored in production' },
-        { product: 'Roaming DNA', usage: '70% of steering actions enabled' },
-        { product: 'Customer Intelligence', usage: '60% of dashboards actively used' }
-      ]
-    },
-    plan2026: {
-      productsFocusedOn: ['Fraud Management', 'Roaming DNA', 'Managed Services'],
-      valueOfOpportunities: '$4.1M pipeline in 2026',
-      pocOrDemoGiven: 'Demo delivered for active testing and fraud analytics to the account team',
-      consultingTrialsGiven: '1 consulting trial and 2 solution workshops'
-    }
-  }
-};
 
 // Development-tier clusters (Frontier -> Advanced), gradient red -> purple.
 const CLUSTER_COLORS = {
@@ -214,9 +129,9 @@ const DEFAULT_METADATA = {
   total_operators: masterData.metadata?.total_operators || 658,
   regions: ["APAC", "Africa", "Europe", "LATAM", "MENA"],
   global_averages: {
-    mobile_penetration: 113.7,
-    gdp_growth: 2.91,
-    avg_age: 30.28,
+    mobile_penetration: null,
+    gdp_growth: null,
+    avg_age: null,
     avg_5g: 32.18,
     roaming_intensity: 3.51,
     fraud_score: 2.74
@@ -225,10 +140,35 @@ const DEFAULT_METADATA = {
 
 export default function App() {
   const [loadedCountries, setLoadedCountries] = useState(masterData.countries || {});
+  const [macroData, setMacroData] = useState(null);
+  const [isMacroRefreshing, setIsMacroRefreshing] = useState(false);
   const [metadata, setMetadata] = useState(DEFAULT_METADATA);
   const [globalView, setGlobalView] = useState('market'); // 'market', 'health', 'explorer', 'scoring'
   const [healthSelectedCustomer, setHealthSelectedCustomer] = useState(null);
   const [dataStatus, setDataStatus] = useState(null);
+
+  // Fetch live Country Demographics (/api/macro) on every page load
+  useEffect(() => {
+    let active = true;
+    fetchMacroData()
+      .then(data => {
+        if (active && data) setMacroData(data);
+      })
+      .catch(err => console.error('Failed to load live macro demographics:', err));
+    return () => { active = false; };
+  }, []);
+
+  const handleRefreshMacroData = async () => {
+    setIsMacroRefreshing(true);
+    try {
+      const fresh = await refreshMacroData();
+      if (fresh) setMacroData(fresh);
+    } catch (err) {
+      console.error('Failed to refresh macro demographics:', err);
+    } finally {
+      setIsMacroRefreshing(false);
+    }
+  };
 
   const countries = useMemo(() => {
     const result = {};
@@ -249,11 +189,38 @@ export default function App() {
       let cluster = c.cluster_name;
       if (cluster) cluster = cluster.replace(/MECA/g, 'MENA');
 
+      const macroRec = resolveMacroForCountry(macroData, name, c);
+      const pop = macroRec?.population_mln?.value ?? null;
+      const mobUsers = macroRec?.mobile_users_mln?.value ?? null;
+      const mobPen = macroRec?.mobile_penetration_pct?.value ?? null;
+      const gdpGr = macroRec?.gdp_growth_pct?.value ?? null;
+      const avgAge = macroRec?.avg_age?.value ?? null;
+      const netPct = macroRec?.internet_users_pct?.value ?? null;
+      const gdpPc = macroRec?.gdp_per_capita_usd?.value ?? null;
+
       result[name] = {
         ...c,
         region: reg,
         sub_region: subReg,
-        cluster_name: cluster
+        cluster_name: cluster,
+        population_mln: pop,
+        mobile_users_mln: mobUsers,
+        mobile_penetration_pct: mobPen,
+        gdp_growth_pct: gdpGr,
+        avg_age: avgAge,
+        internet_users_pct: netPct,
+        gdp_per_capita_usd: gdpPc,
+        macro: macroRec || null,
+        stats: {
+          ...(c.stats || {}),
+          population: pop,
+          mobile_users: mobUsers,
+          mobile_penetration: mobPen,
+          gdp_growth: gdpGr,
+          avg_age: avgAge,
+          internet_users: netPct,
+          gdp_per_capita: gdpPc
+        }
       };
     });
         return new Proxy(result, {
@@ -282,7 +249,7 @@ export default function App() {
         return target[prop];
       }
     });
-  }, [loadedCountries]);
+  }, [loadedCountries, macroData]);
 
   const totalCountriesCount = useMemo(() => {
     return Object.keys(countries).length;
@@ -314,110 +281,55 @@ export default function App() {
       .catch(err => console.error("Metadata fetch error:", err));
   }, [totalOperatorsCount]);
 
-  const buildOperatorInsight = (countryName, op) => {
+  const buildOperatorInsight = (countryName, op, planOverride = null) => {
     if (!op) return null;
 
-    const plan = op.plan2026 || {
-      productsFocusedOn: ['Steering of Roaming (SoR)', 'Roaming Campaign Management', 'Roaming DNA'],
-      valueOfOpportunities: `$${((op.sub_base_mln || 1.0) * 0.15 + (op.market_share_pct || 20.0) * 0.08 + 1).toFixed(1)}M pipeline`,
-      pocOrDemoGiven: 'Demo and solution workshop completed',
-      consultingTrialsGiven: '1 consulting trial scheduled',
-      strategies: [
-        `Introduce Steering of Roaming (SoR) to capture high-margin eSIM/5G roaming opportunities.`,
-        `Upsell Roaming Campaign Management Managed Services to offload operations and guarantee revenue assurance.`,
-        `Deliver on-site sandbox onboarding workshop for Roaming DNA in Q4 2026.`
-      ]
-    };
+    const cData = countries[countryName] || { country: countryName };
+    const plan2027 = planOverride || generateSamplePlan({
+      countryName,
+      countryData: cData,
+      operatorData: op
+    });
 
-    // 1. Mobileum products: populate from Plan 2026 productsFocusedOn first if present
-    const focusProducts = plan.productsFocusedOn || [];
-    const parsedProducts = op.mobileum_services_parsed?.length > 0 ? op.mobileum_services_parsed.map(p => p.name) : [];
-    const mobileumProducts = Array.from(new Set([...focusProducts, ...parsedProducts])).filter(Boolean);
-    if (mobileumProducts.length === 0) {
-      mobileumProducts.push('Steering of Roaming (SoR)', 'Roaming Campaign Management', 'Roaming DNA');
-    }
+    const metrics = computePlanMetrics(plan2027);
+    const focusProducts = (plan2027.plannedProducts || []).map(p => p.product).filter(Boolean);
+    const mobileumProducts = Array.from(new Set(plan2027.installedProducts || [])).filter(Boolean);
+    const competitionProducts = Array.isArray(plan2027.competitorProducts) && plan2027.competitorProducts.length > 0
+      ? plan2027.competitorProducts
+      : ['Competitor A — Product Alpha', 'Competitor B — Product Beta'];
 
-    // 2. Competition Products: clearly label Competitor — Specific Product
-    let competitionProducts = [];
-    if (op.ia_satisfaction && op.ia_satisfaction !== 'nan') {
-      const sat = op.ia_satisfaction;
-      if (sat.includes('Syniverse')) competitionProducts.push('Syniverse — Roaming Steering & Interconnect');
-      else if (sat.includes('Tomia')) competitionProducts.push('Tomia — Data Clearing & Settlement');
-      else if (sat.includes('Subex')) competitionProducts.push('Subex — Business & Revenue Assurance');
-      else competitionProducts.push(`Syniverse — ${sat}`);
-    } else {
-      competitionProducts = [
-        'Syniverse — Roaming Steering & Interconnect',
-        'Tomia — Clearing & Settlement',
-        'Subex — Business & Revenue Assurance'
-      ];
-    }
+    const productGaps = Array.isArray(plan2027.productGaps) && plan2027.productGaps.length > 0
+      ? plan2027.productGaps
+      : focusProducts.map(p => `${p} coverage gap`);
 
-    // 3. Product Gaps
-    const productGaps = op.ia_bu_gaps && op.ia_bu_gaps !== 'nan' && op.ia_bu_gaps !== 'Assess via direct engagement'
-      ? op.ia_bu_gaps.split('|').map(s => s.trim())
-      : ['Fraud & Bypass Management', 'Revenue Assurance'];
-
-    // 4. Managed Services Possibility: derived from plan2026 & operator capabilities
     const msNeed = op.ia_need_ms_financial?.toLowerCase() || '';
-    const managedServicesPossibility = msNeed.includes('high') || msNeed.includes('medium') || (plan.strategies || []).some(s => s.toLowerCase().includes('managed'))
+    const managedServicesPossibility = msNeed.includes('high') || msNeed.includes('medium') ||
+      metrics.orderedStrategies.some(s => (s.strategyText || '').toLowerCase().includes('managed'))
       ? ['Managed Services Transformation', 'SaaS Licensing Migration']
       : ['Full Operations Support', 'Managed Analytics Services'];
 
-    // 5. Replaceable competitors: format as Competitor — Specific Product
-    let replaceableCompetitors = [];
-    if (op.ia_satisfaction && op.ia_satisfaction !== 'nan') {
-      const sat = op.ia_satisfaction;
-      if (sat.includes('Syniverse')) replaceableCompetitors.push('Syniverse — Roaming Steering & Interconnect');
-      else if (sat.includes('Tomia')) replaceableCompetitors.push('Tomia — Data Clearing & Settlement');
-      else if (sat.includes('Subex')) replaceableCompetitors.push('Subex — Business & Revenue Assurance');
-      else replaceableCompetitors.push(`${sat.split(' ')[0]} — Legacy Platform`);
-    } else {
-      replaceableCompetitors = [
-        'Syniverse — Roaming Steering & Interconnect',
-        'Tomia — Clearing & Settlement',
-        'Subex — Business & Revenue Assurance'
-      ];
-    }
+    const replaceableCompetitors = [...competitionProducts];
 
-    // 6. Strategic Sales Angle & Panic Services Risk Assessment
     const panicServicesProb = msNeed.includes('high') || productGaps.some(g => g.toLowerCase().includes('fraud') || g.toLowerCase().includes('bypass'))
       ? 'High Panic Services Risk — Urgent Bypass / Revenue Leakage Exposure'
       : 'Moderate Opportunity — SaaS & Managed Services Expansion';
 
     const salesAngle = {
-      narrative: `Position Mobileum AI-Powered Steering & Fraud Protection to replace legacy competitor platforms (${replaceableCompetitors.slice(0, 2).map(c => c.split(' — ')[0]).join(', ')}). Target immediate resolution for key gaps (${productGaps.join(', ')}).`,
+      narrative: `Position Mobileum solutions (${focusProducts.slice(0, 2).join(', ') || 'Core Portfolio'}) to address key gaps (${productGaps.slice(0, 2).join(', ')}) and replace legacy competitor deployments.`,
       panicRisk: panicServicesProb,
       targetReplacements: replaceableCompetitors,
       gapCoverage: productGaps
     };
 
-    // 7. Final Strategies: formatted as { text: 'Operator: Action for Product', rtpStatus: 'Not Requested', engagementType: 'Product' }
-    const rawStrategies = (plan.strategies && plan.strategies.length > 0)
-      ? plan.strategies
-      : [
-          `Introduce Steering of Roaming (SoR) to capture high-margin eSIM/5G roaming opportunities.`,
-          `Upsell Roaming Campaign Management Managed Services to offload operations and guarantee revenue assurance.`,
-          `Deliver on-site sandbox onboarding workshop for Roaming DNA in Q4 2026.`
-        ];
+    const finalStrategies = metrics.orderedStrategies.map(s => ({
+      text: s.strategyText,
+      quarter: s.quarter,
+      product: s.product,
+      rtpStatus: s.rtpStatus || 'Not Requested',
+      engagementType: s.engagementType || 'Product'
+    }));
 
-    const finalStrategies = rawStrategies.map(s => {
-      let text = typeof s === 'object' ? (s.text || '') : s;
-      if (!text.toLowerCase().startsWith(op.operator.toLowerCase())) {
-        text = `${op.operator}: ${text}`;
-      }
-      return {
-        text,
-        rtpStatus: typeof s === 'object' && s.rtpStatus ? s.rtpStatus : 'Not Requested',
-        engagementType: typeof s === 'object' && s.engagementType ? s.engagementType : 'Product'
-      };
-    });
-
-    let revPot = 2.5;
-    if (plan.valueOfOpportunities) {
-      const match = plan.valueOfOpportunities.match(/\$?([0-9.]+)/);
-      if (match) revPot = parseFloat(match[1]);
-    }
+    const revPot = metrics.totalPipeline;
     const capexVal = Math.max(0.2, parseFloat(((op.sub_base_mln || 1.0) * 0.08 + (op.market_share_pct || 20.0) * 0.02).toFixed(1)));
 
     let note = "";
@@ -434,7 +346,7 @@ export default function App() {
       amcList.push({
         name: `${prod} AMC Support`,
         value: `$${val}K`,
-        status: i === 0 ? 'Renewal due Q4 2026' : 'Active Contract'
+        status: i === 0 ? 'Renewal due Q4 2027' : 'Active Contract'
       });
     });
 
@@ -446,12 +358,10 @@ export default function App() {
       status: msNeed.includes('high') ? 'Renewal Pending' : 'Active Support'
     });
 
-    const installedProductWiseSupportTicket = [];
-    const usageOfInstalledProducts = [];
-
     return {
       productSection: {
         mobileumProducts,
+        productFocusAreas: focusProducts,
         competitionProducts,
         productGaps,
         managedServicesPossibility,
@@ -460,7 +370,7 @@ export default function App() {
         salesAngle
       },
       financialSection: {
-        profit: `$${revPot.toFixed(1)}M Projected Potential`,
+        profit: `$${revPot.toFixed(1)}M 2027 Pipeline`,
         capexInvestment: `$${capexVal.toFixed(1)}M Capex Enabled`,
         note
       },
@@ -469,20 +379,21 @@ export default function App() {
         managedServicesRenewal
       },
       healthSection: {
-        installedProductWiseSupportTicket,
-        usageOfInstalledProducts
+        installedProductWiseSupportTicket: [],
+        usageOfInstalledProducts: []
       },
-      plan2026: plan
+      plan2027
     };
   };
 
-  const buildCountryInsight = (countryName, countryData) => {
+  const buildCountryInsight = (countryName, countryData, operatorPlansMap = null) => {
     if (!countryData || !countryData.operators || countryData.operators.length === 0) return null;
 
     const ops = countryData.operators;
     let totalRevPot = 0;
     let totalCapex = 0;
     const allProducts = new Set();
+    const allFocusAreas = new Set();
     const allCompetitors = new Set();
     const allGaps = new Set();
     const allStrategies = [];
@@ -491,8 +402,9 @@ export default function App() {
     const installedTicketsMap = {};
     const usageMap = {};
 
-    ops.forEach((op, opIdx) => {
-      const opInsight = buildOperatorInsight(countryName, op);
+    ops.forEach((op) => {
+      const opPlan = operatorPlansMap ? operatorPlansMap[makeOperatorKey(countryName, op.operator)] : null;
+      const opInsight = buildOperatorInsight(countryName, op, opPlan);
       if (!opInsight) return;
 
       const rMatch = opInsight.financialSection.profit.match(/\$?([0-9.]+)/);
@@ -502,6 +414,7 @@ export default function App() {
       if (cMatch) totalCapex += parseFloat(cMatch[1]);
 
       opInsight.productSection.mobileumProducts.forEach(p => allProducts.add(p));
+      (opInsight.productSection.productFocusAreas || []).forEach(p => allFocusAreas.add(p));
       opInsight.productSection.competitionProducts.forEach(p => allCompetitors.add(p));
       opInsight.productSection.productGaps.forEach(p => allGaps.add(p));
       opInsight.productSection.finalStrategies.forEach(s => {
@@ -541,16 +454,17 @@ export default function App() {
     return {
       productSection: {
         mobileumProducts: Array.from(allProducts),
+        productFocusAreas: Array.from(allFocusAreas),
         competitionProducts: Array.from(allCompetitors),
         productGaps: Array.from(allGaps),
         managedServicesPossibility: ['Managed Services Transformation', 'SaaS Licensing Migration'],
-        replaceableCompetitors: ['Syniverse', 'Tomia', 'Subex'],
-        finalStrategies: allStrategies.slice(0, 4)
+        replaceableCompetitors: Array.from(allCompetitors),
+        finalStrategies: allStrategies.slice(0, 6)
       },
       financialSection: {
         profit: `$${totalRevPot.toFixed(1)}M Projected Potential`,
         capexInvestment: `$${totalCapex.toFixed(1)}M Capex Enabled`,
-        note: `Country-level strategic insights representing ${ops.length} active operators in ${countryName}.`
+        note: `Country-level 2027 strategic insights representing ${ops.length} active operators in ${countryName}.`
       },
       renewalSection: {
         amcRenewal: amcRenewal.slice(0, 4),
@@ -567,11 +481,9 @@ export default function App() {
           usage: txt.startsWith(';') ? txt.substring(2) : txt
         }))
       },
-      plan2026: {
-        productsFocusedOn: Array.from(allProducts).slice(0, 3),
-        valueOfOpportunities: `$${totalRevPot.toFixed(1)}M pipeline`,
-        pocOrDemoGiven: 'Demos and PoCs run across country operators.',
-        consultingTrialsGiven: 'Solution sandbox workshops scheduled.'
+      plan2027Summary: {
+        productsFocusedOn: Array.from(allFocusAreas),
+        totalPipelineM: Number(totalRevPot.toFixed(1))
       }
     };
   };
@@ -754,6 +666,16 @@ export default function App() {
   const [isDataLoading, setIsDataLoading] = useState(false);
   const [activeTab, setActiveTab] = useState('operators');
   const [selectedOperator, setSelectedOperator] = useState(null);
+  const [operatorPlan2027, setOperatorPlan2027] = useState(null);
+  const [isPlanLoading, setIsPlanLoading] = useState(false);
+  const [planLoadError, setPlanLoadError] = useState('');
+  const [isDataSourcesOpen, setIsDataSourcesOpen] = useState(false);
+  const [dataSourcesFilter, setDataSourcesFilter] = useState('all');
+
+  const handleOpenDataSources = (sectionKey = 'all') => {
+    setDataSourcesFilter(sectionKey || 'all');
+    setIsDataSourcesOpen(true);
+  };
 
   const handleUpdateAccountData = (country, newData) => {
     setAccountDataOverrides(prev => ({
@@ -776,7 +698,7 @@ export default function App() {
     const stats = {};
     statsKeys.forEach(k => {
       const vals = activeCountriesList.map(([_, c]) => c.stats?.[k]).filter(v => v !== undefined && v !== null && !isNaN(v));
-      stats[k] = vals.length > 0 ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+      stats[k] = vals.length > 0 ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
     });
 
     const radarKeys = ['roaming_opportunity', 'fraud_risk', 'fiveG_upsell', 'arpu_pressure', 'subscriber_growth', 'regulatory_risk'];
@@ -928,17 +850,18 @@ export default function App() {
 
     if (activeCountriesList.length === 0) {
       return {
-        productSection: { mobileumProducts: [], competitionProducts: [], productGaps: [], managedServicesPossibility: [], replaceableCompetitors: [], finalStrategies: [] },
+        productSection: { mobileumProducts: [], productFocusAreas: [], competitionProducts: [], productGaps: [], managedServicesPossibility: [], replaceableCompetitors: [], finalStrategies: [] },
         financialSection: { profit: '$0.0M Projected Potential', capexInvestment: '$0.0M Capex Enabled', note: 'No data' },
         renewalSection: { amcRenewal: [], managedServicesRenewal: [] },
         healthSection: { installedProductWiseSupportTicket: [], usageOfInstalledProducts: [] },
-        plan2026: { productsFocusedOn: [], valueOfOpportunities: '$0.0M pipeline', pocOrDemoGiven: '', consultingTrialsGiven: '' }
+        plan2027Summary: { productsFocusedOn: [], totalPipelineM: 0 }
       };
     }
 
     let totalRevPot = 0;
     let totalCapex = 0;
     const allProducts = new Set();
+    const allFocusAreas = new Set();
     const allCompetitors = new Set();
     const allGaps = new Set();
     const allStrategies = [];
@@ -958,6 +881,7 @@ export default function App() {
       if (cMatch) totalCapex += parseFloat(cMatch[1]);
 
       countryInsight.productSection.mobileumProducts.forEach(p => allProducts.add(p));
+      (countryInsight.productSection.productFocusAreas || []).forEach(p => allFocusAreas.add(p));
       countryInsight.productSection.competitionProducts.forEach(p => allCompetitors.add(p));
       countryInsight.productSection.productGaps.forEach(p => allGaps.add(p));
       countryInsight.productSection.finalStrategies.forEach(s => allStrategies.push(s));
@@ -983,10 +907,11 @@ export default function App() {
     return {
       productSection: {
         mobileumProducts: Array.from(allProducts).slice(0, 6),
+        productFocusAreas: Array.from(allFocusAreas).slice(0, 6),
         competitionProducts: Array.from(allCompetitors).slice(0, 4),
         productGaps: Array.from(allGaps).slice(0, 4),
         managedServicesPossibility: ['Managed Services Transformation', 'SaaS Licensing Migration'],
-        replaceableCompetitors: ['Syniverse', 'Tomia', 'Subex'],
+        replaceableCompetitors: Array.from(allCompetitors).slice(0, 4),
         finalStrategies: allStrategies.slice(0, 5)
       },
       financialSection: {
@@ -1009,13 +934,49 @@ export default function App() {
           usage: 'Aggregated regional solution usage'
         }))
       },
-      plan2026: {
-        productsFocusedOn: Array.from(allProducts).slice(0, 4),
-        valueOfOpportunities: `$${totalRevPot.toFixed(1)}M pipeline`,
-        pocOrDemoGiven: 'Demos and PoCs run across region operators.',
-        consultingTrialsGiven: 'Solution sandbox workshops scheduled.'
+      plan2027Summary: {
+        productsFocusedOn: Array.from(allFocusAreas).slice(0, 4),
+        totalPipelineM: Number(totalRevPot.toFixed(1))
       }
     };
+  };
+
+  // Sync Account Profile immediately whenever the active operator's 2027 plan changes
+  useEffect(() => {
+    const unsub = subscribePlanChanges((changedKey, updatedPlan) => {
+      if (!selectedCountry || !selectedOperator) return;
+      if (makeOperatorKey(selectedCountry, selectedOperator) === changedKey) {
+        setOperatorPlan2027(updatedPlan);
+        const cData = countries[selectedCountry];
+        const opData = (cData?.operators || []).find(o => o.operator === selectedOperator);
+        if (opData) {
+          const rebuilt = buildOperatorInsight(selectedCountry, opData, updatedPlan);
+          setAccountData(prev => {
+            if (!prev) return rebuilt;
+            return {
+              ...prev,
+              ...rebuilt,
+              healthSection: prev.healthSection || rebuilt.healthSection
+            };
+          });
+        }
+      }
+    });
+    return unsub;
+  }, [selectedCountry, selectedOperator, countries]);
+
+  const reloadCurrentPlan2027 = async () => {
+    if (!selectedCountry || !selectedOperator) return;
+    setIsPlanLoading(true);
+    setPlanLoadError('');
+    try {
+      const freshPlan = await fetchOperatorPlan(selectedCountry, selectedOperator, { forceRefresh: true });
+      setOperatorPlan2027(freshPlan);
+    } catch (err) {
+      setPlanLoadError(err.message || 'Failed to load 2027 plan');
+    } finally {
+      setIsPlanLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -1029,6 +990,7 @@ export default function App() {
         const accountInsight = getAggregatedAccountData(activeRegion);
 
         if (!isMounted) return;
+        setOperatorPlan2027(null);
         setTicketData(tickets);
         setAmcData(amcs);
         setCompetitorData(MOCK_COMPETITORS);
@@ -1048,11 +1010,11 @@ export default function App() {
           opInsight.renewalSection.amcRenewal.forEach((amc, idx) => {
             const val = parseFloat(amc.value.replace(/[^0-9.]/g, '')) * 1000;
             amcs.push({
-              contract_id: `AMC-2026-OP${opIdx}-${idx}`,
+              contract_id: `AMC-2027-OP${opIdx}-${idx}`,
               business_unit: amc.name.replace(' AMC Support', ''),
               client_name: op.operator,
               outstanding_amount: val,
-              due_date: `2026-11-${15 + idx * 5}`
+              due_date: `2027-11-${15 + idx * 5}`
             });
           });
         }
@@ -1060,96 +1022,80 @@ export default function App() {
 
       let opInsight = buildCountryInsight(selectedCountry, cData);
       if (selectedOperator) {
-        const opData = ops.find(o => o.operator === selectedOperator);
-        opInsight = buildOperatorInsight(selectedCountry, opData);
-        
-        // Phase 2 & 3: Integrate Account Explorer (SkyGeni) and Customer Health real mapped data
-        try {
-          // In mapping.xlsx and health data, the customer name is often a combination of operator and country (e.g. "STC Saudi Arabia")
-          // If selectedOperator doesn't already end with the country name, append it to form the logical customer name.
-          let logicalCustomer = selectedOperator;
-          const countryMap = {
-            'United States': 'USA',
-            'United Kingdom': 'UK',
-            'United Arab Emirates': 'UAE',
-            'JAPAN': 'Japan'
-          };
-          // Some map elements use all caps (e.g. JAPAN). Capitalize normally if not in map.
-          let mappedCountry = countryMap[selectedCountry] || selectedCountry;
-          if (mappedCountry === mappedCountry.toUpperCase() && mappedCountry.length > 3) {
-             mappedCountry = mappedCountry.charAt(0) + mappedCountry.slice(1).toLowerCase();
-          }
-          
-          const exactOperatorMatchOverrides = [
-            'Bayobab (MTN GlobalConnect)',
-            'Orange Middle East and Africa'
-          ];
+        setIsPlanLoading(true);
+        setPlanLoadError('');
+        const opData = ops.find(o => o.operator === selectedOperator) || { operator: selectedOperator };
 
-          if (exactOperatorMatchOverrides.includes(selectedOperator)) {
-             logicalCustomer = selectedOperator;
-          } else if (mappedCountry && !logicalCustomer.toLowerCase().includes(mappedCountry.toLowerCase())) {
-             logicalCustomer = `${selectedOperator} ${mappedCountry}`;
-          }
-          
-          const [wsData, healthData] = await Promise.all([
-             fetchWhiteSpace(selectedOperator, selectedCountry),
-             fetchHealthDetail(selectedOperator, selectedCountry)
+        try {
+          const [loadedPlan, wsData, healthData] = await Promise.all([
+            fetchOperatorPlan(selectedCountry, selectedOperator, { forceRefresh: true }).catch(err => {
+              if (isMounted) setPlanLoadError(err.message || 'Failed to load 2027 plan');
+              return null;
+            }),
+            fetchWhiteSpace(selectedOperator, selectedCountry),
+            fetchHealthDetail(selectedOperator, selectedCountry)
           ]);
-          
+
+          if (isMounted) {
+            setOperatorPlan2027(loadedPlan);
+            setIsPlanLoading(false);
+          }
+
+          opInsight = buildOperatorInsight(selectedCountry, opData, loadedPlan);
+
           if (wsData && wsData.business_units && wsData.business_units.length > 0) {
-            // Rebuild amcData using real SkyGeni business_units
             const newAmcs = [];
             let contractCounter = 1;
             wsData.business_units.filter(bu => bu.covered).forEach(bu => {
-               newAmcs.push({
-                 contract_id: `AMC-SKYGENI-${contractCounter++}`,
-                 business_unit: bu.bu,
-                 client_name: selectedOperator,
-                 outstanding_amount: Math.round(Math.random() * 300000 + 100000), // AMC values are not in skygeni, using synthetic value but real BU presence
-                 due_date: '2026-12-31'
-               });
+              newAmcs.push({
+                contract_id: `AMC-SKYGENI-${contractCounter++}`,
+                business_unit: bu.bu,
+                client_name: selectedOperator,
+                outstanding_amount: Math.round(Math.random() * 300000 + 100000),
+                due_date: '2027-12-31'
+              });
             });
-            amcs.length = 0; 
+            amcs.length = 0;
             amcs.push(...newAmcs);
-            
-            // Inject SkyGeni products and peer suggestions into Account Profile
-            const allProducts = wsData.business_units.flatMap(b => b.products);
-            if (allProducts.length > 0) {
-              opInsight.productSection.mobileumProducts = allProducts;
-            }
-            if (wsData.peer_suggestions && wsData.peer_suggestions.length > 0) {
-              opInsight.productSection.replaceableCompetitors = wsData.peer_suggestions.map(p => p.product_group);
-            }
           }
-          
+
           if (healthData && healthData.summary) {
             opInsight.healthSection.customerHealth = healthData;
-              
-              if (healthData.business_units && healthData.business_units.length > 0) {
-                 const realTickets = healthData.business_units.map(bu => {
-                    const t = (bu.raw_data && bu.raw_data["Total S1+S2+S3 Tickets created last 3 months"]) || 0;
-                    const csat = (bu.raw_data && bu.raw_data["CSAT"]) || "Green";
-                    return {
-                       product: bu.bu_name_or_count,
-                       tickets: t,
-                       trend: csat === "Green" ? "Stable" : "Needs Attention"
-                    };
-                 });
-                 realTickets.sort((a,b) => b.tickets - a.tickets);
-                 
-                 opInsight.healthSection.installedProductWiseSupportTicket = realTickets;
-                 
-                 const usageMap = realTickets.map(bu => {
-                     return {
-                        product: bu.product,
-                        usage: `Active deployment for ${bu.product} BU. Monitoring performance and SLA metrics.`
-                     };
-                 });
-                 opInsight.healthSection.usageOfInstalledProducts = usageMap;
-              }
+            if (healthData.business_units && healthData.business_units.length > 0) {
+              const realTickets = healthData.business_units.map(bu => {
+                const t = (bu.raw_data && bu.raw_data["Total S1+S2+S3 Tickets created last 3 months"]) || 0;
+                const csat = (bu.raw_data && bu.raw_data["CSAT"]) || "Green";
+                return {
+                  product: bu.bu_name_or_count,
+                  tickets: t,
+                  trend: csat === "Green" ? "Stable" : "Needs Attention"
+                };
+              });
+              realTickets.sort((a, b) => b.tickets - a.tickets);
+              opInsight.healthSection.installedProductWiseSupportTicket = realTickets;
+              opInsight.healthSection.usageOfInstalledProducts = realTickets.map(bu => ({
+                product: bu.product,
+                usage: `Active deployment for ${bu.product} BU. Monitoring performance and SLA metrics.`
+              }));
             }
-        } catch(e) {
-          console.error("Failed to fetch skygeni or health data", e);
+          }
+        } catch (e) {
+          console.error("Failed to fetch operator 2027 plan / health data", e);
+          if (isMounted) setIsPlanLoading(false);
+          opInsight = buildOperatorInsight(selectedCountry, opData);
+        }
+      } else {
+        // Country-level view: fetch 2027 plans for operators so Account Profile reflects saved plans
+        if (isMounted) setOperatorPlan2027(null);
+        try {
+          const countryPlans = await fetchPlansForCountry(selectedCountry, ops);
+          const plansMap = {};
+          countryPlans.forEach(p => {
+            if (p?.operatorKey) plansMap[p.operatorKey] = p;
+          });
+          opInsight = buildCountryInsight(selectedCountry, cData, plansMap);
+        } catch (e) {
+          console.warn("Could not fetch country operator plans", e);
         }
       }
 
@@ -1170,14 +1116,17 @@ export default function App() {
       setAmcData(amcs);
       setCompetitorData(MOCK_COMPETITORS);
 
-      // Merge backend overrides onto opInsight
+      // Merge backend overrides onto opInsight (2027 plan remains source of truth for strategies, focus areas & gaps)
       let mergedInsight = { ...opInsight };
       if (backendOverrides && Object.keys(backendOverrides).length > 0) {
         for (const section in backendOverrides) {
+          if (section === 'plan2026') continue;
           if (!mergedInsight[section]) mergedInsight[section] = {};
-          // track which fields are edited
           mergedInsight[section]._editedFields = mergedInsight[section]._editedFields || {};
           for (const fieldName in backendOverrides[section]) {
+            if (section === 'productSection' && ['finalStrategies', 'productFocusAreas', 'productGaps'].includes(fieldName)) {
+              continue;
+            }
             mergedInsight[section][fieldName] = backendOverrides[section][fieldName];
             mergedInsight[section]._editedFields[fieldName] = true;
           }
@@ -1570,6 +1519,16 @@ export default function App() {
             <button className="filter-btn" onClick={openCompareModal}>
               Compare Countries
             </button>
+
+            <div className="filter-sep"></div>
+
+            <button
+              id="btn-data-sources"
+              className={`filter-btn ${isDataSourcesOpen ? 'active' : ''}`}
+              onClick={() => handleOpenDataSources('all')}
+            >
+              Data Sources
+            </button>
           </div>
 
       {/* MAIN APP CONTAINER */}
@@ -1599,6 +1558,10 @@ export default function App() {
                     setActiveTab('operators');
                   }
                 }}
+                macroFetchedAt={macroData?.fetchedAt}
+                isMacroRefreshing={isMacroRefreshing}
+                onRefreshMacroData={handleRefreshMacroData}
+                onOpenDataSources={handleOpenDataSources}
               />
 
               {/* Right Panel: Dynamic Operator Details Dashboard */}
@@ -1623,6 +1586,12 @@ export default function App() {
                   submissions={submissions}
                   onAddSubmission={handleAddSubmission}
                   onUpdateAccountData={handleUpdateAccountData}
+                  operatorPlan2027={operatorPlan2027}
+                  isPlanLoading={isPlanLoading}
+                  planLoadError={planLoadError}
+                  onReloadPlan={reloadCurrentPlan2027}
+                  onPlanSaved={(savedPlan) => setOperatorPlan2027(savedPlan)}
+                  onOpenDataSources={handleOpenDataSources}
                   activeRegion={activeRegion}
                   setActiveRegion={setActiveRegion}
                   onCloseOverview={() => { }}
@@ -1959,6 +1928,12 @@ export default function App() {
                     submissions={submissions}
                     onAddSubmission={handleAddSubmission}
                     onUpdateAccountData={handleUpdateAccountData}
+                    operatorPlan2027={operatorPlan2027}
+                    isPlanLoading={isPlanLoading}
+                    planLoadError={planLoadError}
+                    onReloadPlan={reloadCurrentPlan2027}
+                    onPlanSaved={(savedPlan) => setOperatorPlan2027(savedPlan)}
+                    onOpenDataSources={handleOpenDataSources}
                     activeRegion={activeRegion}
                     setActiveRegion={setActiveRegion}
                     onCloseOverview={() => setShowGlobalOverview(false)}
@@ -2007,6 +1982,14 @@ export default function App() {
         setCompareList={setCompareList}
         countries={countries}
         getFlagEmoji={getFlagEmoji}
+      />
+
+      {/* SHARED DATA SOURCES PANEL */}
+      <DataSourcesPanel
+        isOpen={isDataSourcesOpen}
+        sectionFilter={dataSourcesFilter}
+        onChangeFilter={setDataSourcesFilter}
+        onClose={() => setIsDataSourcesOpen(false)}
       />
     </>
   );

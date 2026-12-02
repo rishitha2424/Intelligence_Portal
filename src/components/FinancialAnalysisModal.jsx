@@ -902,7 +902,7 @@ export default function FinancialAnalysisModal({
               }}
               style={{ background: 'var(--blue)', color: '#fff', border: 'none', borderRadius: '6px', padding: '6px 14px', fontSize: '11px', fontWeight: '700', cursor: 'pointer' }}
             >
-              Go to Plan for 2026 →
+              Go to Plan for 2027 →
             </button>
             <button className="form-btn-cancel" onClick={onClose} style={{ padding: '6px 14px', fontSize: '11px' }}>Close</button>
           </div>

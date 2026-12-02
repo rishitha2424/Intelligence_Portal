@@ -4,14 +4,15 @@ import CustomerServiceTickets from './CustomerServiceTickets';
 import OutstandingAMCTable from './OutstandingAMCTable';
 import CompetitorsTable from './CompetitorsTable';
 import FinancialReports from './FinancialReports';
-import GenericFormModal from './GenericFormModal';
 import ProductEditModal from './ProductEditModal';
-import PlanEditModal from './PlanEditModal';
+import HistoryModal from './HistoryModal';
 import FinancialAnalysisModal from './FinancialAnalysisModal';
+import Plan2027Sheet from './Plan2027Sheet';
 import CollapsibleList from './CollapsibleList';
 import DashboardHeader from './DashboardHeader';
 import CustomerContactsSection from './CustomerContactsSection';
 import finData from '../data/operator_financials.json';
+import { computePlanMetrics } from '../../shared/planGenerator';
 
 const CLUSTER_COLORS = {
   'Frontier': '#E74C3C',
@@ -89,7 +90,13 @@ export default function DynamicCenterDashboard({
   onAddSubmission,
   onExportReport,
   onExportPPT,
-  onUpdateAccountData
+  onUpdateAccountData,
+  operatorPlan2027,
+  isPlanLoading,
+  planLoadError,
+  onReloadPlan,
+  onPlanSaved,
+  onOpenDataSources
 }) {
   const chartRefs = useRef({});
   const [activeSubTab, setActiveSubTab] = useState('profile');
@@ -544,7 +551,11 @@ export default function DynamicCenterDashboard({
     // ─── STATISTICS TAB CHARTS ───
     if (activeTab === 'stats') {
       const regionPeers = Object.entries(allCountries)
-        .filter(([_, cv]) => countryData.region === 'Global' || cv.region === countryData.region)
+        .filter(([_, cv]) =>
+          (countryData.region === 'Global' || cv.region === countryData.region) &&
+          cv.mobile_penetration_pct !== null && cv.mobile_penetration_pct !== undefined &&
+          cv.gdp_growth_pct !== null && cv.gdp_growth_pct !== undefined
+        )
         .slice(0, 40);
       const bubbleCanvas = statsBubbleRef.current;
       if (bubbleCanvas && regionPeers.length) {
@@ -555,8 +566,8 @@ export default function DynamicCenterDashboard({
             datasets: regionPeers.map(([cn, cv]) => ({
               label: cn,
               data: [{
-                x: cv.mobile_penetration_pct || 0,
-                y: cv.gdp_growth_pct || 0,
+                x: cv.mobile_penetration_pct,
+                y: cv.gdp_growth_pct,
                 r: Math.max(4, Math.min(18, (cv.population_mln || 1) / 50))
               }],
               backgroundColor: cn === selectedCountry
@@ -1086,7 +1097,7 @@ export default function DynamicCenterDashboard({
                     { key: 'products', label: 'Product Fit' },
                     { key: 'support', label: 'Support & AMC' },
                     { key: 'competitors', label: 'Competitors' },
-                    { key: 'plan2026', label: 'Plan for 2026' }
+                    { key: 'plan2027', label: 'Plan for 2027' }
                   ].map(subTab => (
                     <button
                       key={subTab.key}
@@ -1223,9 +1234,15 @@ export default function DynamicCenterDashboard({
                         </div>
 
                         {(() => {
-                          const mobProds = accountData.productSection?.mobileumProducts || [];
-                          const compProds = accountData.productSection?.competitionProducts || [];
-                          const repComps = accountData.productSection?.replaceableCompetitors || [];
+                          const liveMobProds = (selectedOperator && operatorPlan2027?.installedProducts)
+                            ? operatorPlan2027.installedProducts
+                            : (accountData.productSection?.mobileumProducts || []);
+                          const liveCompProds = (selectedOperator && operatorPlan2027?.competitorProducts)
+                            ? operatorPlan2027.competitorProducts
+                            : (accountData.productSection?.competitionProducts || []);
+                          const mobProds = liveMobProds;
+                          const compProds = liveCompProds;
+                          const repComps = liveCompProds;
 
                           const mobCount = mobProds.length;
                           const compCount = compProds.length;
@@ -1404,8 +1421,12 @@ export default function DynamicCenterDashboard({
 
                         {/* 3 Sub-Tiles: Dynamically proportioned based on counts */}
                         {(() => {
-                          const repComps = accountData.productSection?.replaceableCompetitors || [];
-                          const productGaps = accountData.productSection?.productGaps || [];
+                          const repComps = (selectedOperator && operatorPlan2027?.competitorProducts)
+                            ? operatorPlan2027.competitorProducts
+                            : (accountData.productSection?.replaceableCompetitors || []);
+                          const productGaps = (selectedOperator && operatorPlan2027?.productGaps)
+                            ? operatorPlan2027.productGaps
+                            : (accountData.productSection?.productGaps || []);
                           const managedServ = accountData.productSection?.managedServicesPossibility || [];
 
                           const sc1 = repComps.length;
@@ -1539,66 +1560,102 @@ export default function DynamicCenterDashboard({
                         })()}
                       </div>
 
-                      {/* 3. STRATEGY PLACEMENT & FIX FORM BUTTON (Placed after Strategic Sales Angle!) */}
+                      {/* 3. STRATEGY PLACEMENT (Synced directly with Plan for 2027) */}
                       <div style={{ background: 'var(--bg-card2)', border: '1px solid var(--border)', borderRadius: '8px', padding: '12px 14px', marginBottom: '12px' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                           <div style={{ fontSize: '10px', fontWeight: '800', color: 'var(--text-primary)', textTransform: 'uppercase', display: 'flex', alignItems: 'center', gap: '6px' }}>
                             Final Strategies & Execution Roadmap
-                            {renderEditedBadge('finalStrategies', accountData.productSection)}
                           </div>
                           <button
-                            onClick={() => setActiveModal('product')}
+                            onClick={() => setActiveSubTab('plan2027')}
                             style={{ background: 'var(--blue)', color: '#fff', border: 'none', borderRadius: '5px', padding: '4px 10px', fontSize: '10px', fontWeight: '600', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
                           >
-                            Fix Strategy Form
+                            Edit in Plan for 2027 →
                           </button>
                         </div>
 
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                          {(accountData.productSection?.finalStrategies || []).map((item, idx) => {
-                            const text = typeof item === 'object' ? (item.text || '') : item;
-                            const rtp = typeof item === 'object' && item.rtpStatus ? item.rtpStatus : 'NOT REQUESTED';
-                            const eng = typeof item === 'object' && item.engagementType ? item.engagementType : 'PRODUCT';
-                            return (
-                              <div key={idx} className="strategy-row" style={{ background: 'var(--bg-card3)', border: '1px solid var(--border)', borderRadius: '6px', padding: '8px 10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
-                                <div style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-primary)', lineHeight: '1.4' }}>
-                                  • {text}
+                        {(() => {
+                          const liveStrategies = (selectedOperator && operatorPlan2027)
+                            ? computePlanMetrics(operatorPlan2027).orderedStrategies.map(s => ({
+                                text: s.strategyText,
+                                quarter: s.quarter,
+                                rtpStatus: s.rtpStatus || 'Not Requested',
+                                engagementType: s.engagementType || 'Product'
+                              }))
+                            : (accountData.productSection?.finalStrategies || []);
+
+                          return (
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                              {liveStrategies.map((item, idx) => {
+                                const text = typeof item === 'object' ? (item.text || '') : item;
+                                const quarter = typeof item === 'object' ? item.quarter : null;
+                                const rtp = typeof item === 'object' && item.rtpStatus ? item.rtpStatus : 'NOT REQUESTED';
+                                const eng = typeof item === 'object' && item.engagementType ? item.engagementType : 'PRODUCT';
+                                return (
+                                  <div key={idx} className="strategy-row" style={{ background: 'var(--bg-card3)', border: '1px solid var(--border)', borderRadius: '6px', padding: '8px 10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
+                                    <div style={{ fontSize: '11px', fontWeight: '600', color: 'var(--text-primary)', lineHeight: '1.4', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                      {quarter && <span className="p27-q-pill">{quarter}</span>}
+                                      <span>• {text}</span>
+                                    </div>
+                                    <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexShrink: 0 }}>
+                                      <span className={`chip-rtp chip-rtp-${rtp.replace(/\s+/g, '').toLowerCase()}`} style={{ fontSize: '9px', padding: '2px 6px' }}>
+                                        {rtp.toUpperCase()}
+                                      </span>
+                                      <span className="badge-engagement" style={{ fontSize: '9px', padding: '2px 6px' }}>{eng.toUpperCase()}</span>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                              {liveStrategies.length === 0 && (
+                                <div style={{ fontSize: '10px', color: 'var(--text-muted)', fontStyle: 'italic' }}>
+                                  No 2027 strategies defined yet. Add planned products in Plan for 2027.
                                 </div>
-                                <div style={{ display: 'flex', gap: '6px', alignItems: 'center', flexShrink: 0 }}>
-                                  <span className={`chip-rtp chip-rtp-${rtp.replace(/\s+/g, '').toLowerCase()}`} style={{ fontSize: '9px', padding: '2px 6px' }}>
-                                    {rtp.toUpperCase()}
-                                  </span>
-                                  <span className="badge-engagement" style={{ fontSize: '9px', padding: '2px 6px' }}>{eng.toUpperCase()}</span>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
+                              )}
+                            </div>
+                          );
+                        })()}
                       </div>
 
-                      {/* 4. FULL PLAN INTEGRATION (Plan for 2026 Quick View Tile) */}
-                      {accountData.plan2026 && (
-                        <div style={{ background: 'var(--bg-card2)', border: '1px solid var(--border)', borderRadius: '8px', padding: '12px 14px' }}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                            <span style={{ fontSize: '11px', fontWeight: '800', color: 'var(--blue)', textTransform: 'uppercase' }}>
-                              Full 2026 Strategic Plan Integration
-                            </span>
-                            <button
-                              onClick={() => setActiveSubTab('plan2026')}
-                              style={{ background: 'var(--blue)', border: 'none', color: '#fff', borderRadius: '6px', padding: '5px 12px', fontSize: '10px', fontWeight: '700', cursor: 'pointer', boxShadow: '0 2px 6px rgba(37,99,235,0.2)' }}
-                            >
-                              View Full 2026 Plan →
-                            </button>
+                      {/* 4. FULL PLAN INTEGRATION (Plan for 2027 Quick View Tile) */}
+                      {(() => {
+                        const liveMetrics = (selectedOperator && operatorPlan2027)
+                          ? computePlanMetrics(operatorPlan2027)
+                          : null;
+                        const focusAreas = (selectedOperator && operatorPlan2027)
+                          ? (operatorPlan2027.plannedProducts || []).map(p => p.product)
+                          : (accountData.productSection?.productFocusAreas || accountData.plan2027Summary?.productsFocusedOn || []);
+                        const pipelineDisplay = liveMetrics
+                          ? `$${liveMetrics.totalPipeline.toFixed(1)}M`
+                          : `$${(accountData.plan2027Summary?.totalPipelineM || 0).toFixed(1)}M`;
+
+                        return (
+                          <div style={{ background: 'var(--bg-card2)', border: '1px solid var(--border)', borderRadius: '8px', padding: '12px 14px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                              <span style={{ fontSize: '11px', fontWeight: '800', color: 'var(--blue)', textTransform: 'uppercase' }}>
+                                2027 Strategic Plan Integration
+                              </span>
+                              <button
+                                onClick={() => setActiveSubTab('plan2027')}
+                                style={{ background: 'var(--blue)', border: 'none', color: '#fff', borderRadius: '6px', padding: '5px 12px', fontSize: '10px', fontWeight: '700', cursor: 'pointer', boxShadow: '0 2px 6px rgba(37,99,235,0.2)' }}
+                              >
+                                View Full 2027 Plan →
+                              </button>
+                            </div>
+                            <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', fontSize: '11px', color: 'var(--text-primary)' }}>
+                              <div><strong>Total Pipeline:</strong> {pipelineDisplay}</div>
+                              {liveMetrics && (
+                                <>
+                                  <div><strong>Weighted Pipeline:</strong> ${liveMetrics.weightedPipeline.toFixed(2)}M</div>
+                                  <div><strong>Initiatives:</strong> {liveMetrics.initiativesCount} ({liveMetrics.highPriorityCount} High Priority)</div>
+                                </>
+                              )}
+                            </div>
+                            <div style={{ fontSize: '10px', color: 'var(--text-secondary)', marginTop: '4px' }}>
+                              <strong>Product Focus Areas:</strong> {focusAreas.length > 0 ? focusAreas.join(', ') : 'None planned'}
+                            </div>
                           </div>
-                          <div style={{ display: 'flex', gap: '16px', fontSize: '11px', color: 'var(--text-primary)' }}>
-                            <div><strong>Pipeline Value:</strong> {accountData.plan2026.valueOfOpportunities}</div>
-                            <div><strong>Trial Status:</strong> {accountData.plan2026.consultingTrialsGiven}</div>
-                          </div>
-                          <div style={{ fontSize: '10px', color: 'var(--text-secondary)', marginTop: '4px' }}>
-                            <strong>Product Focus Areas:</strong> {(accountData.plan2026.productsFocusedOn || []).join(', ')}
-                          </div>
-                        </div>
-                      )}
+                        );
+                      })()}
 
                       {/* Dynamic Product Submissions Section */}
                       {(() => {
@@ -2159,8 +2216,8 @@ export default function DynamicCenterDashboard({
                     <CompetitorsTable competitorData={competitorData} />
                   </div>
                 )}
-                {activeSubTab === 'plan2026' && (
-                  <div style={{ animation: 'fadeIn 0.25s ease-out' }}>
+                {activeSubTab === 'plan2027' && (
+                  <div style={{ animation: 'fadeIn 0.25s ease-out', padding: '8px 12px' }}>
                     {/* Navigation Back Header */}
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px', background: 'var(--bg-card2)', border: '1px solid var(--border)', borderRadius: '8px', padding: '8px 12px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -2187,7 +2244,9 @@ export default function DynamicCenterDashboard({
                           ← Back to Account Profile
                         </button>
                         <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>/</span>
-                        <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-primary)' }}>Full 2026 Strategic Plan</span>
+                        <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-primary)' }}>
+                          Plan for 2027 {selectedOperator ? `— ${selectedOperator}` : ''}
+                        </span>
                       </div>
                       <button
                         onClick={() => {
@@ -2209,300 +2268,28 @@ export default function DynamicCenterDashboard({
                       </button>
                     </div>
 
-                    {accountData?.plan2026 ? (
-                      <div className="section" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: '12px', padding: '20px', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.05)' }}>
-                        <div style={{ fontSize: '15px', fontWeight: '800', color: 'var(--blue)', marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-                          <div>
-                            <span>Mobileum 2026 Strategic Plan</span>
-                            {accountData.productSection?.finalStrategies && (
-                              <div style={{ fontSize: '11px', color: 'var(--text-secondary)', fontWeight: 'normal', marginTop: '4px' }}>
-                                RTP Status: {
-                                  (() => {
-                                    const strats = accountData.productSection.finalStrategies;
-                                    const granted = strats.filter(s => s.rtpStatus === 'Granted').length;
-                                    const pending = strats.filter(s => s.rtpStatus === 'Pending').length;
-                                    return `${granted} Granted, ${pending} Pending`;
-                                  })()
-                                }
-                              </div>
-                            )}
-                          </div>
-                          <div style={{ display: 'flex', gap: '8px' }}>
-                            <button
-                              onClick={() => setActiveModal('history')}
-                              className="form-trigger-btn"
-                              style={{ background: 'var(--bg-card2)', color: 'var(--text-secondary)' }}
-                            >
-                              History
-                            </button>
-                            <button
-                              onClick={() => {
-                                setActiveModal('plan');
-                              }}
-                              className="form-trigger-btn"
-                              disabled={isDataLoading}
-                              style={{ opacity: isDataLoading ? 0.5 : 1, cursor: isDataLoading ? 'not-allowed' : 'pointer' }}
-                            >
-                              Form
-                            </button>
-                          </div>
-                        </div>
-
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                          {/* Recommended Products Table */}
-                          <div>
-                            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: '10px', padding: '16px' }}>
-                              <div className="section-title" style={{ marginBottom: '16px' }}>
-                                Recommended Products & Revenue Distribution
-                                {renderEditedBadge('productsFocusedOn', accountData.plan2026)}
-                              </div>
-                              <div style={{ overflowX: 'auto' }}>
-                                <table className="op-table" style={{ width: '100%' }}>
-                                  <thead>
-                                    <tr>
-                                      <th style={{ width: '160px' }}>MOBILEUM PRODUCT USED</th>
-                                      <th>PRODUCT NAME</th>
-                                      <th style={{ width: '120px' }}>VALUE</th>
-                                      <th style={{ width: '180px' }}>TYPE OF CHANNEL</th>
-                                    </tr>
-                                  </thead>
-                                  <tbody>
-                                    {(accountData.plan2026.productsFocusedOn || []).map((product, idx) => {
-                                      const state = getProductState(product);
-                                      const val = getProductValue(idx, accountData.plan2026.valueOfOpportunities, (accountData.plan2026.productsFocusedOn || []).length);
-                                      return (
-                                        <tr key={product} style={{ borderBottom: idx === (accountData.plan2026.productsFocusedOn || []).length - 1 ? 'none' : '1px solid var(--border)', transition: 'background 0.2s' }}>
-                                          <td style={{ padding: '10px 12px' }}>
-                                            <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', userSelect: 'none' }}>
-                                              <input
-                                                type="checkbox"
-                                                checked={state.used}
-                                                onChange={(e) => setProductStateValue(product, 'used', e.target.checked)}
-                                                style={{
-                                                  width: '15px',
-                                                  height: '15px',
-                                                  accentColor: 'var(--blue)',
-                                                  cursor: 'pointer'
-                                                }}
-                                              />
-                                              <span style={{ color: 'var(--text-secondary)', fontWeight: '500' }}>Used</span>
-                                            </label>
-                                          </td>
-                                          <td style={{ padding: '10px 12px', fontWeight: '600', color: 'var(--text-primary)' }}>
-                                            {product}
-                                          </td>
-                                          <td style={{ padding: '10px 12px', fontWeight: '700', color: 'var(--green)' }}>
-                                            {val}
-                                          </td>
-                                          <td style={{ padding: '10px 12px' }}>
-                                            <div className="custom-select-wrapper">
-                                              <select
-                                                value={state.channel}
-                                                onChange={(e) => setProductStateValue(product, 'channel', e.target.value)}
-                                                className="custom-channel-select"
-                                              >
-                                                <option value="Licensed">Licensed</option>
-                                                <option value="Mobileum Service">Mobileum Service</option>
-                                              </select>
-                                            </div>
-                                          </td>
-                                        </tr>
-                                      );
-                                    })}
-                                  </tbody>
-                                </table>
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* 2. Total Opportunities Value */}
-                          <div>
-                            <div style={{ fontSize: '11px', fontWeight: '800', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '6px', letterSpacing: '0.05em' }}>
-                              Total Value of Opportunities
-                              {renderEditedBadge('valueOfOpportunities', accountData.plan2026)}
-                            </div>
-                            <div style={{ background: 'var(--bg-card2)', border: '1px solid var(--border)', borderRadius: '8px', padding: '12px 16px', display: 'inline-block' }}>
-                              <strong style={{ fontSize: '15px', color: 'var(--green)' }}>{accountData.plan2026.valueOfOpportunities}</strong>
-                            </div>
-                          </div>
-
-                          {/* 3. PoC or demo given */}
-                          <div>
-                            <div style={{ fontSize: '11px', fontWeight: '800', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '6px', letterSpacing: '0.05em' }}>
-                              PoC or Demo Delivered
-                              {renderEditedBadge('pocOrDemoGiven', accountData.plan2026)}
-                            </div>
-                            <div className="product-card" style={{ padding: '12px 16px', margin: 0, cursor: 'default', fontSize: '12px', color: 'var(--text-secondary)', lineHeight: '1.6', borderRadius: '8px', background: 'var(--bg-card2)', border: '1px solid var(--border)' }}>
-                              {accountData.plan2026.pocOrDemoGiven}
-                            </div>
-                          </div>
-
-                          {/* 4. Consulting trials given */}
-                          <div>
-                            <div style={{ fontSize: '11px', fontWeight: '800', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '6px', letterSpacing: '0.05em' }}>
-                              Consulting Trials Given & Next Steps
-                              {renderEditedBadge('consultingTrialsGiven', accountData.plan2026)}
-                            </div>
-                            <div className="product-card hoverable-card" style={{ padding: '12px 16px', margin: 0, cursor: 'default', fontSize: '12px', color: 'var(--text-secondary)', lineHeight: '1.6', borderRadius: '8px', background: 'var(--bg-card2)', border: '1px solid var(--border)' }}>
-                              {accountData.plan2026.consultingTrialsGiven}
-                            </div>
-                          </div>
-
-                          {/* 5. New Fields if they exist */}
-                          {accountData.plan2026.winProbability && (
-                            <div>
-                              <div style={{ fontSize: '11px', fontWeight: '800', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '6px', letterSpacing: '0.05em' }}>
-                                Win Probability (%)
-                                {renderEditedBadge('winProbability', accountData.plan2026)}
-                              </div>
-                              <div className="product-card hoverable-card" style={{ padding: '12px 16px', margin: 0, cursor: 'default', fontSize: '12px', color: 'var(--text-secondary)', lineHeight: '1.6', borderRadius: '8px', background: 'var(--bg-card2)', border: '1px solid var(--border)' }}>
-                                {accountData.plan2026.winProbability}
-                              </div>
-                            </div>
-                          )}
-                          {accountData.plan2026.weightedPipelineValue && (
-                            <div>
-                              <div style={{ fontSize: '11px', fontWeight: '800', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '6px', letterSpacing: '0.05em' }}>
-                                Weighted Pipeline Value
-                                {renderEditedBadge('weightedPipelineValue', accountData.plan2026)}
-                              </div>
-                              <div className="product-card hoverable-card" style={{ padding: '12px 16px', margin: 0, cursor: 'default', fontSize: '12px', color: 'var(--text-secondary)', lineHeight: '1.6', borderRadius: '8px', background: 'var(--bg-card2)', border: '1px solid var(--border)' }}>
-                                {accountData.plan2026.weightedPipelineValue}
-                              </div>
-                            </div>
-                          )}
-                          {accountData.plan2026.quarterlyMilestoneBreakdown && (
-                            <div>
-                              <div style={{ fontSize: '11px', fontWeight: '800', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '6px', letterSpacing: '0.05em' }}>
-                                Quarterly Milestone Breakdown
-                                {renderEditedBadge('quarterlyMilestoneBreakdown', accountData.plan2026)}
-                              </div>
-                              <div className="product-card hoverable-card" style={{ padding: '12px 16px', margin: 0, cursor: 'default', fontSize: '12px', color: 'var(--text-secondary)', lineHeight: '1.6', borderRadius: '8px', background: 'var(--bg-card2)', border: '1px solid var(--border)' }}>
-                                {accountData.plan2026.quarterlyMilestoneBreakdown}
-                              </div>
-                            </div>
-                          )}
-                          {accountData.plan2026.topTargetAccounts?.length > 0 && (
-                            <div>
-                              <div style={{ fontSize: '11px', fontWeight: '800', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '6px', letterSpacing: '0.05em' }}>
-                                Top Target Accounts
-                                {renderEditedBadge('topTargetAccounts', accountData.plan2026)}
-                              </div>
-                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                                {accountData.plan2026.topTargetAccounts.map(item => (
-                                  <span key={item} className="target-account-tag">
-                                    {item}
-                                  </span>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-
-                          {/* Plan Submissions Section for populated case */}
-                          {(() => {
-                            const currentPlanSubmissions = (submissions || []).filter(sub =>
-                              sub.type === 'plan' &&
-                              sub.country === (selectedCountry || 'Global') &&
-                              sub.operator === (selectedOperator || 'Global')
-                            );
-                            if (currentPlanSubmissions.length === 0) return null;
-                            return (
-                              <div style={{ marginTop: '24px', borderTop: '1px solid var(--border)', paddingTop: '20px' }}>
-                                <h4 style={{ fontSize: '11px', fontWeight: '800', color: 'var(--text-primary)', textTransform: 'uppercase', marginBottom: '12px', letterSpacing: '0.05em' }}>
-                                  Submitted 2026 Plan Requests ({currentPlanSubmissions.length})
-                                </h4>
-                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px' }}>
-                                  {currentPlanSubmissions.map(sub => (
-                                    <div key={sub.id} className="submission-card" style={{ background: 'var(--bg-card2)', border: '1px solid var(--border)', borderRadius: '8px', padding: '14px', position: 'relative' }}>
-                                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-muted)', marginBottom: '6px' }}>
-                                        <span style={{ fontWeight: '700', color: 'var(--blue-light)' }}>{sub.companyName}</span>
-                                        <span>{sub.timestamp}</span>
-                                      </div>
-                                      <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '4px' }}>
-                                        {sub.name} <span style={{ fontWeight: '400', color: 'var(--text-muted)', fontSize: '11px' }}>({sub.email})</span>
-                                      </div>
-                                      {sub.phone && (
-                                        <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '6px' }}>
-                                          📞 {sub.phone}
-                                        </div>
-                                      )}
-                                      <div style={{ fontSize: '11px', color: 'var(--text-secondary)', background: 'var(--bg-card3)', padding: '8px', borderRadius: '6px', whiteSpace: 'pre-wrap' }}>
-                                        {sub.requirements}
-                                      </div>
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-                            );
-                          })()}
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="section" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: '12px', padding: '20px', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.05)' }}>
-                        <div style={{ fontSize: '15px', fontWeight: '800', color: 'var(--blue)', marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-                          <span>2026 Strategic Plan</span>
-                          <button
-                            onClick={() => {
-                              setFormType('plan');
-                              setFormTitle('Submit 2026 Plan Details');
-                              setActiveModal('genericPlan');
-                            }}
-                            className="form-trigger-btn"
-                            disabled={isDataLoading}
-                            style={{ opacity: isDataLoading ? 0.5 : 1, cursor: isDataLoading ? 'not-allowed' : 'pointer' }}
-                          >
-                            📝 Form
-                          </button>
-                        </div>
-                        <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '12px' }}>No 2026 plan details are available for this account yet.</div>
-
-                        {/* Plan Submissions Section for empty case */}
-                        {(() => {
-                          const currentPlanSubmissions = (submissions || []).filter(sub =>
-                            sub.type === 'plan' &&
-                            sub.country === (selectedCountry || 'Global') &&
-                            sub.operator === (selectedOperator || 'Global')
-                          );
-                          if (currentPlanSubmissions.length === 0) return null;
-                          return (
-                            <div style={{ marginTop: '24px', borderTop: '1px solid var(--border)', paddingTop: '20px' }}>
-                              <h4 style={{ fontSize: '11px', fontWeight: '800', color: 'var(--text-primary)', textTransform: 'uppercase', marginBottom: '12px', letterSpacing: '0.05em' }}>
-                                Submitted 2026 Plan Requests ({currentPlanSubmissions.length})
-                              </h4>
-                              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px' }}>
-                                {currentPlanSubmissions.map(sub => (
-                                  <div key={sub.id} className="submission-card" style={{ background: 'var(--bg-card2)', border: '1px solid var(--border)', borderRadius: '8px', padding: '14px', position: 'relative' }}>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-muted)', marginBottom: '6px' }}>
-                                      <span style={{ fontWeight: '700', color: 'var(--blue-light)' }}>{sub.companyName}</span>
-                                      <span>{sub.timestamp}</span>
-                                    </div>
-                                    <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '4px' }}>
-                                      {sub.name} <span style={{ fontWeight: '400', color: 'var(--text-muted)', fontSize: '11px' }}>({sub.email})</span>
-                                    </div>
-                                    {sub.phone && (
-                                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '6px' }}>
-                                        📞 {sub.phone}
-                                      </div>
-                                    )}
-                                    <div style={{ fontSize: '11px', color: 'var(--text-secondary)', background: 'var(--bg-card3)', padding: '8px', borderRadius: '6px', whiteSpace: 'pre-wrap' }}>
-                                      {sub.requirements}
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          );
-                        })()}
-                      </div>
-                    )}
+                    <Plan2027Sheet
+                      selectedCountry={selectedCountry}
+                      countryData={countryData}
+                      selectedOperator={selectedOperator}
+                      setSelectedOperator={setSelectedOperator}
+                      plan={operatorPlan2027}
+                      isLoading={isPlanLoading}
+                      error={planLoadError}
+                      onReloadPlan={onReloadPlan}
+                      onPlanSaved={onPlanSaved}
+                      onOpenDataSources={onOpenDataSources}
+                    />
 
                     {/* Render Financial Reports below the Strategic Plan */}
-                    <FinancialReports
-                      operator={selectedOperator || selectedCountry || 'Global Market'}
-                      country={selectedCountry}
-                      operators={countryData?.operators}
-                      operatorSelected={!!selectedOperator}
-                    />
+                    <div style={{ marginTop: '14px' }}>
+                      <FinancialReports
+                        operator={selectedOperator || selectedCountry || 'Global Market'}
+                        country={selectedCountry}
+                        operators={countryData?.operators}
+                        operatorSelected={!!selectedOperator}
+                      />
+                    </div>
                   </div>
                 )}
               </div>
@@ -2536,12 +2323,15 @@ export default function DynamicCenterDashboard({
                     const ga = metadata.global_averages || {};
                     const ra = countryData.regional_averages || {};
 
+                    const m = countryData.macro || {};
+                    const fmtSrc = (fld, fallback) => m[fld]?.year ? `${m[fld].source} ${m[fld].year}` : fallback;
+
                     const percMetrics = [
-                      { label: 'Mobile Penetration', key: 'mobile_penetration', val: countryData.mobile_penetration_pct, unit: '%', src: 'ITU 2024' },
-                      { label: 'GDP Growth', key: 'gdp_growth', val: countryData.gdp_growth_pct, unit: '%', src: 'World Bank 2024' },
-                      { label: 'Internet Users', key: 'internet_users', val: countryData.internet_users_pct, unit: '%', src: 'ITU 2024' },
-                      { label: 'GDP per Capita', key: 'gdp_per_capita', val: countryData.gdp_per_capita_usd, unit: 'USD', src: 'World Bank 2024' },
-                      { label: '5G Penetration (avg)', key: 'avg_5g', val: countryData.stats?.avg_5g, unit: '%', src: 'GSMA 2024' }
+                      { label: 'Mobile Penetration', key: 'mobile_penetration', val: countryData.mobile_penetration_pct, unit: '%', src: fmtSrc('mobile_penetration_pct', 'World Bank') },
+                      { label: 'GDP Growth', key: 'gdp_growth', val: countryData.gdp_growth_pct, unit: '%', src: fmtSrc('gdp_growth_pct', 'IMF WEO') },
+                      { label: 'Internet Users', key: 'internet_users', val: countryData.internet_users_pct, unit: '%', src: fmtSrc('internet_users_pct', 'World Bank') },
+                      { label: 'GDP per Capita', key: 'gdp_per_capita', val: countryData.gdp_per_capita_usd, unit: 'USD', src: fmtSrc('gdp_per_capita_usd', 'IMF WEO') },
+                      { label: '5G Penetration (avg)', key: 'avg_5g', val: countryData.stats?.avg_5g, unit: '%', src: 'Operator Dataset' }
                     ];
 
                     return percMetrics.map(m => {
@@ -2557,7 +2347,7 @@ export default function DynamicCenterDashboard({
                             <div className="perc-fill" style={{ width: `${perc}%`, background: barClr, height: '100%', borderRadius: '2px' }}></div>
                           </div>
                           <div style={{ fontSize: '9px', color: 'var(--text-primary)', fontWeight: '600', width: '70px', textAlign: 'right', flexShrink: 0 }}>
-                            {typeof m.val === 'number' ? m.val.toFixed(0) + (m.unit === 'USD' ? ' USD' : '%') : '—'}
+                            {typeof m.val === 'number' ? Math.round(m.val).toLocaleString() + (m.unit === 'USD' ? ' USD' : '%') : 'n/a'}
                           </div>
                           <div style={{ fontSize: '9px', fontWeight: '600', color: barClr, width: '30px', textAlign: 'right', flexShrink: 0 }}>
                             {perc}th
@@ -2592,9 +2382,9 @@ export default function DynamicCenterDashboard({
                               {peers.map(([pName, pv]) => (
                                 <tr key={pName}>
                                   <td className="op-name" style={{ fontSize: '11px' }}>{getFlagEmoji(pv.iso)} {pName}</td>
-                                  <td>{pv.mobile_penetration_pct?.toFixed(0) || '—'}%</td>
-                                  <td>{pv.stats?.avg_5g?.toFixed(0) || '—'}%</td>
-                                  <td>{pv.gdp_growth_pct?.toFixed(1) || '—'}%</td>
+                                  <td>{pv.mobile_penetration_pct !== null && pv.mobile_penetration_pct !== undefined ? `${pv.mobile_penetration_pct.toFixed(1)}%` : 'n/a'}</td>
+                                  <td>{pv.stats?.avg_5g !== null && pv.stats?.avg_5g !== undefined ? `${pv.stats.avg_5g.toFixed(0)}%` : 'n/a'}</td>
+                                  <td>{pv.gdp_growth_pct !== null && pv.gdp_growth_pct !== undefined ? `${pv.gdp_growth_pct.toFixed(1)}%` : 'n/a'}</td>
                                 </tr>
                               ))}
                             </tbody>
@@ -2684,11 +2474,13 @@ export default function DynamicCenterDashboard({
                     <h4>Market Overview</h4>
                     <p>
                       <strong>{selectedCountry}</strong> is a{' '}
-                      {isHighGDP ? 'high-income' : countryData.gdp_per_capita_usd > 5000 ? 'upper-middle income' : 'emerging market'}{' '}
+                      {countryData.gdp_per_capita_usd !== null && countryData.gdp_per_capita_usd !== undefined
+                        ? (isHighGDP ? 'high-income' : countryData.gdp_per_capita_usd > 5000 ? 'upper-middle income' : 'emerging market')
+                        : 'telecom'}{' '}
                       country in the <strong>{countryData.region}</strong> region. With a population of{' '}
-                      <strong>{countryData.population_mln ? countryData.population_mln.toFixed(0) + 'M' : '—'}</strong> and{' '}
-                      {countryData.mobile_users_mln ? countryData.mobile_users_mln.toFixed(0) + 'M' : '—'} active mobile subscribers (
-                      <strong>{countryData.mobile_penetration_pct ? countryData.mobile_penetration_pct.toFixed(0) + '%' : '—'} penetration</strong>
+                      <strong>{countryData.population_mln !== null && countryData.population_mln !== undefined ? countryData.population_mln.toFixed(1) + 'M' : 'n/a'}</strong> and{' '}
+                      {countryData.mobile_users_mln !== null && countryData.mobile_users_mln !== undefined ? countryData.mobile_users_mln.toFixed(1) + 'M' : 'n/a'} active mobile subscribers (
+                      <strong>{countryData.mobile_penetration_pct !== null && countryData.mobile_penetration_pct !== undefined ? countryData.mobile_penetration_pct.toFixed(1) + '% penetration' : 'n/a'}</strong>
                       ), the market is served by <strong>{countryData.num_operators} operator{countryData.num_operators > 1 ? 's' : ''}</strong> (
                       {operatorsStr}). The dominant player is <strong>{topOp.operator}</strong>{' '}
                       {topOp.sub_base_mln ? `with ${topOp.sub_base_mln}M subscribers` : ''}.
@@ -2698,18 +2490,22 @@ export default function DynamicCenterDashboard({
                   <div className="narrative-block" style={{ margin: '0' }}>
                     <h4>Demographic & Digital Behavior</h4>
                     <p>
-                      The average age of <strong>{countryData.avg_age ? countryData.avg_age + ' years' : '—'}</strong>{' '}
-                      {isYoung
-                        ? 'indicates a highly digital-native, mobile-first population with strong OTT and app usage. This demographic is the primary driver of data demand and creates elevated bypass fraud risk via WhatsApp voice and video calls.'
-                        : isAging
-                          ? 'reflects an aging population where mobile usage tends toward voice and traditional services. Churn risk is lower but ARPU uplift through data migration is the key opportunity.'
-                          : 'places this market in the middle-age bracket — a blend of digital-native and traditional mobile users.'}{' '}
-                      Internet penetration of <strong>{countryData.internet_users_pct ? countryData.internet_users_pct + '%' : '—'}</strong>{' '}
-                      {countryData.internet_users_pct > 90
-                        ? 'confirms a fully digitised market where advanced SaaS and eSIM solutions are viable immediately.'
-                        : countryData.internet_users_pct > 60
-                          ? 'shows a maturing digital market with room for smart device and 5G upsell.'
-                          : 'highlights a digital gap — managed services and infrastructure solutions are likely more relevant than SaaS.'}
+                      The average age of <strong>{countryData.avg_age !== null && countryData.avg_age !== undefined ? countryData.avg_age.toFixed(1) + ' years' : 'n/a'}</strong>{' '}
+                      {countryData.avg_age !== null && countryData.avg_age !== undefined
+                        ? (isYoung
+                          ? 'indicates a highly digital-native, mobile-first population with strong OTT and app usage. This demographic is the primary driver of data demand and creates elevated bypass fraud risk via WhatsApp voice and video calls.'
+                          : isAging
+                            ? 'reflects an aging population where mobile usage tends toward voice and traditional services. Churn risk is lower but ARPU uplift through data migration is the key opportunity.'
+                            : 'places this market in the middle-age bracket — a blend of digital-native and traditional mobile users.')
+                        : 'is not published in the macro dataset.'}{' '}
+                      Internet penetration of <strong>{countryData.internet_users_pct !== null && countryData.internet_users_pct !== undefined ? countryData.internet_users_pct.toFixed(1) + '%' : 'n/a'}</strong>{' '}
+                      {countryData.internet_users_pct !== null && countryData.internet_users_pct !== undefined
+                        ? (countryData.internet_users_pct > 90
+                          ? 'confirms a fully digitised market where advanced SaaS and eSIM solutions are viable immediately.'
+                          : countryData.internet_users_pct > 60
+                            ? 'shows a maturing digital market with room for smart device and 5G upsell.'
+                            : 'highlights a digital gap — managed services and infrastructure solutions are likely more relevant than SaaS.')
+                        : ''}
                     </p>
                   </div>
 
@@ -2746,15 +2542,6 @@ export default function DynamicCenterDashboard({
         )}
       </div>
 
-      {/* Reusable Form Modal */}
-      {activeModal === 'genericPlan' && (
-        <GenericFormModal
-          isOpen={activeModal === 'genericPlan'}
-          onClose={() => setActiveModal(null)}
-          onSubmit={handleFormSubmit}
-          title={formTitle}
-        />
-      )}
       {activeModal === 'product' && (
         <ProductEditModal
           isOpen={activeModal === 'product'}
@@ -2762,15 +2549,6 @@ export default function DynamicCenterDashboard({
           accountData={accountData}
           countryName={selectedCountry}
           onSave={(newData) => handleModalSave('productSection', newData)}
-        />
-      )}
-      {activeModal === 'plan' && (
-        <PlanEditModal
-          isOpen={activeModal === 'plan'}
-          onClose={() => setActiveModal(null)}
-          accountData={accountData}
-          countryName={selectedCountry}
-          onSave={(newData) => handleModalSave('plan2026', newData)}
         />
       )}
       {activeModal === 'history' && (
@@ -2801,7 +2579,7 @@ export default function DynamicCenterDashboard({
           operators={countryData?.operators}
           onNavigateToPlan={() => {
             setActiveTab('account');
-            setActiveSubTab('plan2026');
+            setActiveSubTab('plan2027');
           }}
         />
       )}

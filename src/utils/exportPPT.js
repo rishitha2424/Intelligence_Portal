@@ -219,8 +219,8 @@ export function exportPPT(currentCountry, countryData, metadata, selectedOperato
     [
       { text: 'Country Context', options: { bold: true, fill: 'F1F5F9' } },
       { text: `${currentCountry} (${countryData.region || '—'})` },
-      { text: 'Population / Users', options: { bold: true, fill: 'F1F5F9' } },
-      { text: `${countryData.population_mln?.toFixed(0) || '—'}M Pop / ${countryData.mobile_users_mln?.toFixed(0) || '—'}M Users (${countryData.mobile_penetration_pct?.toFixed(0) || '—'}% Pen.)` }
+      { text: 'Population / Mobile Subs', options: { bold: true, fill: 'F1F5F9' } },
+      { text: `${countryData.population_mln !== null && countryData.population_mln !== undefined ? countryData.population_mln.toFixed(1) + 'M' : 'n/a'} Pop / ${countryData.mobile_users_mln !== null && countryData.mobile_users_mln !== undefined ? countryData.mobile_users_mln.toFixed(1) + 'M' : 'n/a'} Subs (${countryData.mobile_penetration_pct !== null && countryData.mobile_penetration_pct !== undefined ? countryData.mobile_penetration_pct.toFixed(1) + '% Pen.' : 'n/a'})` }
     ],
     [
       { text: 'Revenue Trend', options: { bold: true, fill: 'F1F5F9' } },
@@ -336,7 +336,7 @@ export function exportPPT(currentCountry, countryData, metadata, selectedOperato
   // SLIDE 4: Commercial Strategy Details
   // =========================================================================
   const slide4 = pptx.addSlide();
-  applyHeaderFooter(slide4, `Slide 4: Commercial Strategy Details — ${opName}`, `Deployed Mobileum stack, competitor displacement & 2026 growth roadmap`);
+  applyHeaderFooter(slide4, `Slide 4: Commercial Strategy Details — ${opName}`, `Deployed Mobileum stack, competitor displacement & 2027 growth roadmap`);
 
   // Left Box: Deployed Stack & Gaps
   slide4.addShape(pptx.ShapeType.rect, {
@@ -380,7 +380,7 @@ export function exportPPT(currentCountry, countryData, metadata, selectedOperato
   slide4.addText([
     { text: 'Target Competitor Displacements:\n', options: { bold: true, color: C_TEXT_DARK } },
     { text: `  • Replaceable Targets: ${replaceable.join(', ')}\n\n`, options: { color: C_ACCENT, bold: true } },
-    { text: '2026 Strategic Action Plan:\n', options: { bold: true, color: C_TEXT_DARK } },
+    { text: '2027 Strategic Action Plan:\n', options: { bold: true, color: C_TEXT_DARK } },
     ...strategies.map(s => ({ text: `  • ${typeof s === 'string' ? s : s.text}\n\n`, options: { color: C_TEXT_DARK } }))
   ], { x: 5.4, y: 1.5, w: 4.0, h: 3.2, fontSize: 9.5, fontFace: 'Arial' });
 

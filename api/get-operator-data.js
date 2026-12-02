@@ -73,7 +73,7 @@ export default async function handler(req, res) {
         country_id: c.country || key,
         country_name: c.country || key,
         region: c.region,
-        gdp_per_capita: c.gdp_per_capita_usd
+        iso: c.iso
       }));
       const regions = [...new Set(countriesList.map(c => c.region).filter(Boolean))];
       const totalOps = Object.values(master.countries).reduce((acc, c) => acc + (c.operators?.length || c.num_operators || 0), 0);

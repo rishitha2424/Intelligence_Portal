@@ -121,15 +121,18 @@ export default function ComparisonModal({
     data: countries[name]
   })).filter(x => x.data);
 
+  const fmtNum = (val, unit = '', decimals = 1) =>
+    val !== null && val !== undefined && !isNaN(val) ? `${Number(val).toFixed(decimals)}${unit}` : 'n/a';
+
   const metrics = [
-    { label: 'Population (M)', key: v => v.population_mln?.toFixed(0) || '—' },
-    { label: 'Mobile Users (M)', key: v => v.mobile_users_mln?.toFixed(0) || '—' },
-    { label: 'Penetration %', key: v => v.mobile_penetration_pct?.toFixed(0) || '—' },
-    { label: 'GDP Growth %', key: v => v.gdp_growth_pct?.toFixed(1) || '—' },
-    { label: 'GDP per Capita', key: v => v.gdp_per_capita_usd ? '$' + v.gdp_per_capita_usd.toLocaleString() : '—' },
-    { label: 'Avg Age', key: v => v.avg_age?.toFixed(1) || '—' },
-    { label: 'Internet %', key: v => v.internet_users_pct?.toFixed(0) || '—' },
-    { label: '5G Avg %', key: v => v.stats?.avg_5g?.toFixed(0) || '—' },
+    { label: 'Population (M)', key: v => fmtNum(v.population_mln, 'M', 1) },
+    { label: 'Mobile Subscribers (M)', key: v => fmtNum(v.mobile_users_mln, 'M', 1) },
+    { label: 'Mobile Penetration (%)', key: v => fmtNum(v.mobile_penetration_pct, '%', 1) },
+    { label: 'GDP Growth (%)', key: v => fmtNum(v.gdp_growth_pct, '%', 1) },
+    { label: 'GDP per Capita (USD)', key: v => v.gdp_per_capita_usd !== null && v.gdp_per_capita_usd !== undefined ? '$' + Math.round(v.gdp_per_capita_usd).toLocaleString() + ' USD' : 'n/a' },
+    { label: 'Average Age (yrs)', key: v => fmtNum(v.avg_age, ' yrs', 1) },
+    { label: 'Internet Penetration (%)', key: v => fmtNum(v.internet_users_pct, '%', 1) },
+    { label: '5G Avg %', key: v => v.stats?.avg_5g !== null && v.stats?.avg_5g !== undefined ? v.stats.avg_5g.toFixed(0) + '%' : 'n/a' },
     { label: 'Roaming Intensity', key: v => (v.stats?.roaming_intensity || 0).toFixed(1) + '/5' },
     { label: 'Fraud Score', key: v => (v.stats?.fraud_score || 0).toFixed(1) + '/5' },
     { label: '# Operators', key: v => v.num_operators },

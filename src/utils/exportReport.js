@@ -31,12 +31,12 @@ export function exportReport(currentCountry, countryData, metadata, selectedOper
     <p style="color:#666;font-size:12px">Generated: ${date} | Confidential ${targetOp ? ' | Filtered for Operator: ' + targetOp : ''}</p>
     <h2>${getFlagEmoji(v.iso)} ${currentCountry} — ${v.region}${v.sub_region ? ' / ' + v.sub_region : ''}${targetOp ? ' (' + targetOp + ')' : ''}</h2>
     <div>
-      <div class="kpi"><div class="kpi-label">Population</div><div class="kpi-value">${v.population_mln?.toFixed(0)||'—'}M</div></div>
-      <div class="kpi"><div class="kpi-label">Mobile Users</div><div class="kpi-value">${v.mobile_users_mln?.toFixed(0)||'—'}M</div></div>
-      <div class="kpi"><div class="kpi-label">Penetration</div><div class="kpi-value">${v.mobile_penetration_pct?.toFixed(0)||'—'}%</div></div>
-      <div class="kpi"><div class="kpi-label">GDP Growth</div><div class="kpi-value">${v.gdp_growth_pct||'—'}%</div></div>
-      <div class="kpi"><div class="kpi-label">5G Avg</div><div class="kpi-value">${v.stats?.avg_5g?.toFixed(0)||'—'}%</div></div>
-      <div class="kpi"><div class="kpi-label">Avg Age</div><div class="kpi-value">${v.avg_age||'—'} yrs</div></div>
+      <div class="kpi"><div class="kpi-label">Population</div><div class="kpi-value">${v.population_mln !== null && v.population_mln !== undefined ? v.population_mln.toFixed(1) + 'M' : 'n/a'}</div></div>
+      <div class="kpi"><div class="kpi-label">Mobile Subscribers</div><div class="kpi-value">${v.mobile_users_mln !== null && v.mobile_users_mln !== undefined ? v.mobile_users_mln.toFixed(1) + 'M' : 'n/a'}</div></div>
+      <div class="kpi"><div class="kpi-label">Mobile Penetration</div><div class="kpi-value">${v.mobile_penetration_pct !== null && v.mobile_penetration_pct !== undefined ? v.mobile_penetration_pct.toFixed(1) + '%' : 'n/a'}</div></div>
+      <div class="kpi"><div class="kpi-label">GDP Growth</div><div class="kpi-value">${v.gdp_growth_pct !== null && v.gdp_growth_pct !== undefined ? v.gdp_growth_pct.toFixed(1) + '%' : 'n/a'}</div></div>
+      <div class="kpi"><div class="kpi-label">5G Avg</div><div class="kpi-value">${v.stats?.avg_5g !== null && v.stats?.avg_5g !== undefined ? v.stats.avg_5g.toFixed(0) + '%' : 'n/a'}</div></div>
+      <div class="kpi"><div class="kpi-label">Avg Age</div><div class="kpi-value">${v.avg_age !== null && v.avg_age !== undefined ? v.avg_age.toFixed(1) + ' yrs' : 'n/a'}</div></div>
     </div>
     <h2>Operators (${opsToRender.length}${targetOp ? ' Filtered' : ''})</h2>
     <table><tr><th>Operator</th><th>Subs (M)</th><th>Market Share</th><th>5G %</th><th>Revenue Trend</th><th>Profitability</th></tr>

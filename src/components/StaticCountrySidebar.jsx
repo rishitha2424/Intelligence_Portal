@@ -11,24 +11,84 @@ export default function StaticCountrySidebar({
   selectedOperator,
   onSelectOperator,
   activeTab,
-  setActiveTab
+  setActiveTab,
+  macroFetchedAt,
+  isMacroRefreshing,
+  onRefreshMacroData,
+  onOpenDataSources
 }) {
   const [isDemographicsOpen, setIsDemographicsOpen] = useState(false);
 
   if (!selectedCountry || !countryData) return null;
 
-  // Formatting helpers matching SidePanel
-  const fmt = (val, unit, decimals = 0) => {
-    if (val === null || val === undefined) return '—';
+  // Formatting helpers
+  const fmt = (val, unit, decimals = 1) => {
+    if (val === null || val === undefined) return 'n/a';
     const n = typeof val === 'number' ? val : parseFloat(val);
-    if (isNaN(n)) return '—';
+    if (isNaN(n)) return 'n/a';
     return n.toFixed(decimals) + unit;
   };
 
-  const fmtNum = (val) => {
-    if (!val) return '—';
-    if (val >= 1000) return (val / 1000).toFixed(0) + 'K';
-    return val.toFixed(0);
+  const fmtUsd = (val) => {
+    if (val === null || val === undefined) return 'n/a';
+    const n = typeof val === 'number' ? val : parseFloat(val);
+    if (isNaN(n)) return 'n/a';
+    return '$' + Math.round(n).toLocaleString() + ' USD';
+  };
+
+  const fmtMillions = (val) => {
+    if (val === null || val === undefined) return 'n/a';
+    const n = typeof val === 'number' ? val : parseFloat(val);
+    if (isNaN(n)) return 'n/a';
+    return n.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + 'M';
+  };
+
+  const formatUpdatedTime = (iso) => {
+    if (!iso) return 'pending';
+    try {
+      return new Date(iso).toLocaleString(undefined, {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    } catch {
+      return iso;
+    }
+  };
+
+  const macro = countryData.macro || {};
+
+  const renderMacroCaption = (fieldObj) => {
+    const hasVal = fieldObj && fieldObj.value !== null && fieldObj.value !== undefined;
+    if (!hasVal) {
+      return (
+        <div style={{ fontSize: '9.5px', color: 'var(--text-muted)', marginTop: '3px' }}>
+          not published
+        </div>
+      );
+    }
+    return (
+      <button
+        type="button"
+        onClick={() => onOpenDataSources && onOpenDataSources('countryProfile')}
+        title="Click to open Data Sources"
+        style={{
+          background: 'none',
+          border: 'none',
+          padding: 0,
+          marginTop: '3px',
+          fontSize: '9.5px',
+          color: 'var(--text-muted)',
+          cursor: 'pointer',
+          textAlign: 'left',
+          fontFamily: 'inherit',
+          textDecoration: 'underline dotted'
+        }}
+      >
+        as of {fieldObj.year} · {fieldObj.source}{fieldObj.cached ? ' · cached' : ''}
+      </button>
+    );
   };
 
   const numOps = countryData.num_operators || (countryData.operators ? countryData.operators.length : 0);
@@ -178,39 +238,78 @@ export default function StaticCountrySidebar({
 
         {/* Single Line GDP Growth Context */}
         <div className="sidebar-metric-card" style={{ background: 'var(--bg-card2)', border: '1px solid var(--border)', borderRadius: '8px', padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span style={{ fontSize: '10px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700' }}>GDP Growth (Annual)</span>
+          <div>
+            <span style={{ fontSize: '10px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: '700', display: 'block' }}>GDP Growth (Annual)</span>
+            {renderMacroCaption(macro.gdp_growth_pct)}
+          </div>
           <span style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-primary)' }}>{fmt(countryData.gdp_growth_pct, '%', 1)}</span>
         </div>
 
         {/* 2. COUNTRY DEMOGRAPHICS BLOCK (Collapsible, Collapsed by Default) */}
         <div style={{ marginTop: '2px' }}>
-          <button
-            onClick={() => setIsDemographicsOpen(!isDemographicsOpen)}
-            style={{
-              width: '100%',
-              background: 'var(--bg-card2)',
-              border: '1px solid var(--border)',
-              borderRadius: '8px',
-              padding: '10px 12px',
-              display: 'flex',
-              justify: 'space-between',
-              alignItems: 'center',
-              cursor: 'pointer',
-              color: 'var(--text-primary)',
-              fontSize: '11px',
-              fontWeight: '700',
-              textTransform: 'uppercase',
-              letterSpacing: '0.5px',
-              transition: 'all 0.15s ease'
-            }}
-            onMouseOver={(e) => e.currentTarget.style.background = 'var(--bg-card3)'}
-            onMouseOut={(e) => e.currentTarget.style.background = 'var(--bg-card2)'}
-          >
-            <span>Country Demographics</span>
-            <span style={{ fontSize: '10px', transform: isDemographicsOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s ease', color: 'var(--text-muted)' }}>
-              ▼
-            </span>
-          </button>
+          <div style={{
+            width: '100%',
+            background: 'var(--bg-card2)',
+            border: '1px solid var(--border)',
+            borderRadius: '8px',
+            padding: '8px 12px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '6px'
+          }}>
+            <button
+              onClick={() => setIsDemographicsOpen(!isDemographicsOpen)}
+              style={{
+                width: '100%',
+                background: 'transparent',
+                border: 'none',
+                padding: 0,
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                cursor: 'pointer',
+                color: 'var(--text-primary)',
+                fontSize: '11px',
+                fontWeight: '700',
+                textTransform: 'uppercase',
+                letterSpacing: '0.5px'
+              }}
+            >
+              <span>Country Demographics</span>
+              <span style={{ fontSize: '10px', transform: isDemographicsOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s ease', color: 'var(--text-muted)' }}>
+                ▼
+              </span>
+            </button>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', borderTop: '1px solid var(--border)', paddingTop: '6px' }}>
+              <span style={{ fontSize: '9.5px', color: 'var(--text-muted)' }}>
+                Data updated {formatUpdatedTime(macroFetchedAt)}
+              </span>
+              {onRefreshMacroData && (
+                <button
+                  type="button"
+                  disabled={isMacroRefreshing}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onRefreshMacroData();
+                  }}
+                  style={{
+                    background: 'var(--bg-card)',
+                    border: '1px solid var(--border)',
+                    borderRadius: '5px',
+                    padding: '2px 8px',
+                    fontSize: '9.5px',
+                    fontWeight: '700',
+                    color: 'var(--blue)',
+                    cursor: isMacroRefreshing ? 'not-allowed' : 'pointer',
+                    opacity: isMacroRefreshing ? 0.6 : 1
+                  }}
+                  title="Refresh live IMF, World Bank, and OWID macro data now"
+                >
+                  {isMacroRefreshing ? 'Refreshing...' : '↻ Refresh data'}
+                </button>
+              )}
+            </div>
+          </div>
 
           {isDemographicsOpen && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '8px' }}>
@@ -219,6 +318,7 @@ export default function StaticCountrySidebar({
                 <div style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text-primary)', marginTop: '2px' }}>
                   {fmt(countryData.avg_age, ' yrs', 1)}
                 </div>
+                {renderMacroCaption(macro.avg_age)}
               </div>
 
               <div className="sidebar-metric-card" style={{ background: 'var(--bg-card2)', border: '1px solid var(--border)', borderRadius: '8px', padding: '10px 12px' }}>
@@ -226,41 +326,47 @@ export default function StaticCountrySidebar({
                 <div style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text-primary)', marginTop: '2px' }}>
                   {fmt(countryData.gdp_growth_pct, '%', 1)}
                 </div>
+                {renderMacroCaption(macro.gdp_growth_pct)}
               </div>
 
               <div className="sidebar-metric-card" style={{ background: 'var(--bg-card2)', border: '1px solid var(--border)', borderRadius: '8px', padding: '10px 12px' }}>
                 <div style={{ fontSize: '9px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase' }}>GDP per Capita (USD)</div>
                 <div style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text-primary)', marginTop: '2px' }}>
-                  ${fmtNum(countryData.gdp_per_capita_usd)}
+                  {fmtUsd(countryData.gdp_per_capita_usd)}
                 </div>
+                {renderMacroCaption(macro.gdp_per_capita_usd)}
               </div>
 
               <div className="sidebar-metric-card" style={{ background: 'var(--bg-card2)', border: '1px solid var(--border)', borderRadius: '8px', padding: '10px 12px' }}>
                 <div style={{ fontSize: '9px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Internet Penetration</div>
                 <div style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text-primary)', marginTop: '2px' }}>
-                  {fmt(countryData.internet_users_pct, '%')}
+                  {fmt(countryData.internet_users_pct, '%', 1)}
                 </div>
+                {renderMacroCaption(macro.internet_users_pct)}
               </div>
 
               <div className="sidebar-metric-card" style={{ background: 'var(--bg-card2)', border: '1px solid var(--border)', borderRadius: '8px', padding: '10px 12px' }}>
                 <div style={{ fontSize: '9px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Mobile Penetration</div>
                 <div style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text-primary)', marginTop: '2px' }}>
-                  {fmt(countryData.mobile_penetration_pct, '%')}
+                  {fmt(countryData.mobile_penetration_pct, '%', 1)}
                 </div>
+                {renderMacroCaption(macro.mobile_penetration_pct)}
               </div>
 
               <div className="sidebar-metric-card" style={{ background: 'var(--bg-card2)', border: '1px solid var(--border)', borderRadius: '8px', padding: '10px 12px' }}>
                 <div style={{ fontSize: '9px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Mobile Subscribers</div>
                 <div style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text-primary)', marginTop: '2px' }}>
-                  {fmt(countryData.mobile_users_mln, 'M', 1)}
+                  {fmtMillions(countryData.mobile_users_mln)}
                 </div>
+                {renderMacroCaption(macro.mobile_users_mln)}
               </div>
 
               <div className="sidebar-metric-card" style={{ background: 'var(--bg-card2)', border: '1px solid var(--border)', borderRadius: '8px', padding: '10px 12px' }}>
                 <div style={{ fontSize: '9px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Population</div>
                 <div style={{ fontSize: '16px', fontWeight: '700', color: 'var(--text-primary)', marginTop: '2px' }}>
-                  {fmt(countryData.population_mln, 'M', 1)}
+                  {fmtMillions(countryData.population_mln)}
                 </div>
+                {renderMacroCaption(macro.population_mln)}
               </div>
             </div>
           )}

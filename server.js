@@ -1,7 +1,9 @@
-import http from 'http';
+import express from 'express';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
+import { createApiRouter } from './server/apiRouter.js';
+import { refreshMacroData } from './src-server/macroData.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -58,84 +60,56 @@ const distDir = path.resolve(__dirname, 'dist');
 const PORT = parseInt(process.env.PORT || '80', 10);
 const HOST = process.env.HOST || '0.0.0.0';
 
-const server = http.createServer(async (req, res) => {
-  // Enable basic CORS for API calls
+const app = express();
+
+// CORS headers
+app.use((req, res, next) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-
   if (req.method === 'OPTIONS') {
-    res.statusCode = 204;
-    return res.end();
+    return res.status(204).end();
   }
+  next();
+});
 
-  const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-  const pathname = decodeURIComponent(urlObj.pathname);
+// 1. Mount /api/plans and /api/sources Express router
+app.use('/api', createApiRouter());
 
-  // 1. API Route handling
-  if (pathname.startsWith('/api/')) {
-    try {
-      const moduleRel = pathname.replace(/^\//, ''); // e.g. api/customer-health
-      const candidatePaths = [
-        path.resolve(__dirname, moduleRel + '.js'),
-        path.resolve(process.cwd(), moduleRel + '.js')
-      ];
-      const modulePath = candidatePaths.find(p => fs.existsSync(p));
+// 2. Existing dynamic Vercel-style /api/* function handlers
+app.use('/api', express.json({ limit: '5mb' }), async (req, res, next) => {
+  try {
+    const cleanPath = (req.path || '').replace(/^\/+/, '');
+    if (!cleanPath) return next();
 
-      if (!modulePath) {
-        res.statusCode = 404;
-        res.setHeader('Content-Type', 'application/json');
-        return res.end(JSON.stringify({ error: `API route not found: ${pathname}` }));
-      }
+    const moduleRel = `api/${cleanPath}`;
+    const candidatePaths = [
+      path.resolve(__dirname, moduleRel + '.js'),
+      path.resolve(process.cwd(), moduleRel + '.js')
+    ];
+    const modulePath = candidatePaths.find(p => fs.existsSync(p));
 
-      const handleRequest = async (bodyData) => {
-        if (bodyData) {
-          try { req.body = JSON.parse(bodyData); } catch (e) { req.body = bodyData; }
-        }
-        
-        const query = {};
-        for (const [k, v] of urlObj.searchParams.entries()) {
-          query[k] = v;
-        }
-        req.query = query;
+    if (!modulePath) {
+      return res.status(404).json({ error: `API route not found: /api/${cleanPath}` });
+    }
 
-        res.status = (code) => { res.statusCode = code; return res; };
-        res.json = (data) => {
-          res.setHeader('Content-Type', 'application/json');
-          res.end(JSON.stringify(data));
-        };
-
-        try {
-          const moduleUrl = pathToFileURL(modulePath).href + '?t=' + Date.now();
-          const { default: handler } = await import(moduleUrl);
-          await handler(req, res);
-        } catch (err) {
-          console.error(`[server.js] Error in ${pathname}:`, err);
-          if (!res.writableEnded) {
-            res.statusCode = 500;
-            res.setHeader('Content-Type', 'application/json');
-            res.end(JSON.stringify({ error: err.message || 'Internal Server Error' }));
-          }
-        }
-      };
-
-      if (req.method === 'GET' || req.method === 'HEAD') {
-        return await handleRequest();
-      } else {
-        let body = '';
-        req.on('data', chunk => { body += chunk.toString(); });
-        req.on('end', () => handleRequest(body));
-        return;
-      }
-    } catch (err) {
-      console.error('[server.js] API Dispatch Error:', err);
-      res.statusCode = 500;
-      res.setHeader('Content-Type', 'application/json');
-      return res.end(JSON.stringify({ error: err.message }));
+    const moduleUrl = pathToFileURL(modulePath).href + '?t=' + Date.now();
+    const { default: handler } = await import(moduleUrl);
+    await handler(req, res);
+  } catch (err) {
+    console.error(`[server.js] Error in /api${req.path}:`, err);
+    if (!res.headersSent) {
+      res.status(500).json({ error: err.message || 'Internal Server Error' });
     }
   }
+});
 
-  // 2. Direct data folder serving (data-source, data-cache, public/data)
+// 3. Direct data folder serving (block /data-source/uploads and /data-source/plans from raw static access)
+app.use((req, res, next) => {
+  const pathname = decodeURIComponent(req.path || '/');
+  if (pathname.startsWith('/data-source/uploads') || pathname.startsWith('/data-source/plans')) {
+    return res.status(403).json({ error: 'Direct access forbidden' });
+  }
   if (pathname.startsWith('/data-source/') || pathname.startsWith('/data-cache/') || pathname.startsWith('/data/')) {
     const rel = pathname.replace(/^\//, '');
     const dataCandidates = [
@@ -151,33 +125,37 @@ const server = http.createServer(async (req, res) => {
       }
     }
   }
+  next();
+});
 
-  // 3. Static files from dist/
-  let filePath = path.join(distDir, pathname === '/' ? 'index.html' : pathname);
-
+// 4. Static files from dist/ + SPA fallback
+app.use((req, res) => {
+  const pathname = decodeURIComponent(req.path || '/');
+  const filePath = path.join(distDir, pathname === '/' ? 'index.html' : pathname);
   if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
     const ext = path.extname(filePath).toLowerCase();
     res.setHeader('Content-Type', MIME_TYPES[ext] || 'application/octet-stream');
     return fs.createReadStream(filePath).pipe(res);
   }
 
-  // 4. SPA Fallback: Serve dist/index.html
   const indexPath = path.join(distDir, 'index.html');
   if (fs.existsSync(indexPath)) {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     return fs.createReadStream(indexPath).pipe(res);
   }
 
-  // Fallback if not built yet
-  res.statusCode = 404;
-  res.end('Not found. Please run "npm run build" first to generate the production dist/ bundle.');
+  res.status(404).send('Not found. Please run "npm run build" first to generate the production dist/ bundle.');
 });
 
-server.listen(PORT, HOST, () => {
+app.listen(PORT, HOST, () => {
   console.log(`====================================================`);
   console.log(` Mobileum Telecom Intelligence Platform`);
   console.log(` Running on: http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
   console.log(` Environment: DATA_SOURCE=${process.env.DATA_SOURCE || 'json'}`);
   console.log(` Serving static bundle from: ${distDir}`);
   console.log(`====================================================`);
+  // Refresh live macro demographics cache on server start (non-blocking)
+  refreshMacroData().catch(err => {
+    console.warn('[server.js] Initial macro refresh failed (will use cache if available):', err.message);
+  });
 });
