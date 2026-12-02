@@ -609,6 +609,7 @@ export default function App() {
   const [kamSearchQuery, setKamSearchQuery] = useState('');
   const lensDropdownRef = useRef(null);
   const kamDropdownRef = useRef(null);
+  const searchRef = useRef(null);
 
   // Outside click listener: only one list is open at a time, clicking outside closes it
   useEffect(() => {
@@ -620,10 +621,13 @@ export default function App() {
       ) {
         setOpenDropdown(null);
       }
+      if (searchResults.length > 0 && searchRef.current && !searchRef.current.contains(e.target)) {
+        setSearchResults([]);
+      }
     };
     document.addEventListener('mousedown', handleOutsideClick);
     return () => document.removeEventListener('mousedown', handleOutsideClick);
-  }, [openDropdown]);
+  }, [openDropdown, searchResults.length]);
 
   // When activeRegion is selected, get KAMs who handle countries in that region
   const availableKams = useMemo(() => {
@@ -1192,6 +1196,13 @@ export default function App() {
     const queryLower = q.toLowerCase().trim();
     const matches = Object.keys(countries)
       .filter(c => c.toLowerCase().includes(queryLower))
+      .sort((a, b) => {
+        const aStarts = a.toLowerCase().startsWith(queryLower);
+        const bStarts = b.toLowerCase().startsWith(queryLower);
+        if (aStarts && !bStarts) return -1;
+        if (!aStarts && bStarts) return 1;
+        return a.localeCompare(b);
+      })
       .slice(0, 10);
     setSearchResults(matches);
   };
@@ -1358,13 +1369,16 @@ export default function App() {
           {theme === 'light' ? 'Dark Mode' : 'Light Mode'}
         </button>
 
-        <div style={{ position: 'relative' }}>
+        <div style={{ position: 'relative' }} ref={searchRef}>
           <input
             type="text"
             id="search-box"
             placeholder="Search country..."
             value={searchQuery}
             onChange={handleSearchChange}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setSearchResults([]);
+            }}
             autoComplete="off"
           />
           {searchResults.length > 0 && (
