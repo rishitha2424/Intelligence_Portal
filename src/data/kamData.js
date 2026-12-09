@@ -38,6 +38,16 @@ Object.keys(kamMaster.website_operators || {}).forEach(fullKey => {
   }
 });
 
+const KAM_ONLY_OP_BY_CLEAN = {};
+Object.keys(kamMaster.kam_only_operators || {}).forEach(fullKey => {
+  const idx = fullKey.indexOf('||');
+  if (idx !== -1) {
+    const c = fullKey.slice(0, idx);
+    const op = fullKey.slice(idx + 2);
+    KAM_ONLY_OP_BY_CLEAN[`${cleanText(c)}||${cleanText(op)}`] = fullKey;
+  }
+});
+
 /**
  * Resolve any country string to its canonical website country key.
  */
@@ -139,7 +149,7 @@ export function getKamsByRegion(region) {
  */
 export function getCountryKamInfo(countryName) {
   const cKey = resolveWebsiteCountryKey(countryName) || countryName;
-  const entry = (kamMaster.website_countries || {})[cKey];
+  const entry = (kamMaster.website_countries || {})[cKey] || (kamMaster.non_website_territories || {})[cKey] || (kamMaster.non_website_territories || {})[countryName];
   if (entry) return entry;
   return {
     country: cKey || countryName || '',
@@ -212,6 +222,16 @@ export function getOperatorKamInfo(countryName, operatorName) {
 
   const resolvedKey = WEBSITE_OP_BY_CLEAN[`${cleanText(cKey)}||${cleanText(operatorName)}`];
   if (resolvedKey && opsMap[resolvedKey]) return opsMap[resolvedKey];
+
+  // Check KAM-only operators (e.g. TATA Communications (Canada) Ltd., InterAsia Taiwan)
+  const kamOnlyMap = kamMaster.kam_only_operators || {};
+  if (kamOnlyMap[exactKey]) return kamOnlyMap[exactKey];
+  const rawKey = `${countryName}||${operatorName}`;
+  if (kamOnlyMap[rawKey]) return kamOnlyMap[rawKey];
+  const kamOnlyCleanKey =
+    KAM_ONLY_OP_BY_CLEAN[`${cleanText(cKey)}||${cleanText(operatorName)}`] ||
+    KAM_ONLY_OP_BY_CLEAN[`${cleanText(countryName)}||${cleanText(operatorName)}`];
+  if (kamOnlyCleanKey && kamOnlyMap[kamOnlyCleanKey]) return kamOnlyMap[kamOnlyCleanKey];
 
   return {
     country: cKey,

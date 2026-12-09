@@ -161,48 +161,61 @@ export function generateSamplePlan({
     }
   };
 
-  // 2. Operator Profile (real if available in operatorData, else sample)
-  const shareReal = typeof operatorData?.market_share_pct === 'number' && !isNaN(operatorData.market_share_pct);
-  const subsReal = typeof operatorData?.sub_base_mln === 'number' && !isNaN(operatorData.sub_base_mln);
-  const op5gReal = typeof operatorData?.fiveG_pct === 'number' && !isNaN(operatorData.fiveG_pct);
-  const prepaidParsed = parsePrepaidPostpaid(operatorData?.prepaid_postpaid, rng);
+  // 2. Operator Profile (Enterprise shows '—' for MNO-only metrics; sample operators mark values as sample)
+  const isEnterprise = operatorData?.account_type === 'Enterprise';
+  const isSampleOperator = Boolean(operatorData?.is_sample_operator || String(operatorData?.data_type || '').toLowerCase() === 'sample');
+  const shareReal = !isEnterprise && typeof operatorData?.market_share_pct === 'number' && !isNaN(operatorData.market_share_pct);
+  const subsReal = !isEnterprise && typeof operatorData?.sub_base_mln === 'number' && !isNaN(operatorData.sub_base_mln);
+  const op5gReal = !isEnterprise && typeof operatorData?.fiveG_pct === 'number' && !isNaN(operatorData.fiveG_pct);
+  const prepaidParsed = isEnterprise
+    ? { prepaidPct: '—', postpaidPct: '—', isSample: false }
+    : parsePrepaidPostpaid(operatorData?.prepaid_postpaid, rng);
 
-  const operatorProfile = {
-    marketSharePct: {
-      value: shareReal ? Number(operatorData.market_share_pct.toFixed(1)) : randInt(rng, 12, 48),
-      isSample: !shareReal
-    },
-    subscribersMln: {
-      value: subsReal ? Number(operatorData.sub_base_mln.toFixed(1)) : Number((randInt(rng, 15, 320) / 10).toFixed(1)),
-      isSample: !subsReal
-    },
-    prepaidPct: {
-      value: prepaidParsed.prepaidPct,
-      isSample: prepaidParsed.isSample
-    },
-    postpaidPct: {
-      value: prepaidParsed.postpaidPct,
-      isSample: prepaidParsed.isSample
-    },
-    fiveGPenetrationPct: {
-      value: op5gReal ? Number(operatorData.fiveG_pct.toFixed(1)) : randInt(rng, 8, 60),
-      isSample: !op5gReal
-    },
-    handsetMix: {
-      value: pick(rng, SAMPLE_HANDSET_MIXES),
-      isSample: true
-    }
-  };
+  const operatorProfile = isEnterprise
+    ? {
+        marketSharePct: { value: '—', isSample: false },
+        subscribersMln: { value: '—', isSample: false },
+        prepaidPct: { value: '—', isSample: false },
+        postpaidPct: { value: '—', isSample: false },
+        fiveGPenetrationPct: { value: '—', isSample: false },
+        handsetMix: { value: '—', isSample: false }
+      }
+    : {
+        marketSharePct: {
+          value: shareReal ? Number(operatorData.market_share_pct.toFixed(1)) : randInt(rng, 12, 48),
+          isSample: isSampleOperator || !shareReal
+        },
+        subscribersMln: {
+          value: subsReal ? Number(operatorData.sub_base_mln.toFixed(1)) : Number((randInt(rng, 15, 320) / 10).toFixed(1)),
+          isSample: isSampleOperator || !subsReal
+        },
+        prepaidPct: {
+          value: prepaidParsed.prepaidPct,
+          isSample: isSampleOperator || prepaidParsed.isSample
+        },
+        postpaidPct: {
+          value: prepaidParsed.postpaidPct,
+          isSample: isSampleOperator || prepaidParsed.isSample
+        },
+        fiveGPenetrationPct: {
+          value: op5gReal ? Number(operatorData.fiveG_pct.toFixed(1)) : randInt(rng, 8, 60),
+          isSample: isSampleOperator || !op5gReal
+        },
+        handsetMix: {
+          value: pick(rng, SAMPLE_HANDSET_MIXES),
+          isSample: true
+        }
+      };
 
   // 3. Financial Profile (real if available in operatorData or groupFinancials, else sample)
-  const revReal = isRealValue(operatorData?.revenue_growth);
-  const profReal = isRealValue(operatorData?.profitability) || (groupFinancials && typeof groupFinancials.ebitda_margin_pct === 'number');
-  const arpuReal = isRealValue(operatorData?.arpu_growth) || (groupFinancials && isRealValue(groupFinancials.arpu));
-  const capexReal = isRealValue(operatorData?.capex_investment);
+  const revReal = !isSampleOperator && isRealValue(operatorData?.revenue_growth);
+  const profReal = (!isSampleOperator && isRealValue(operatorData?.profitability)) || (groupFinancials && typeof groupFinancials.ebitda_margin_pct === 'number');
+  const arpuReal = (!isSampleOperator && isRealValue(operatorData?.arpu_growth)) || (groupFinancials && isRealValue(groupFinancials.arpu));
+  const capexReal = !isSampleOperator && isRealValue(operatorData?.capex_investment);
 
   const financialProfile = {
     revenueGrowth: {
-      value: revReal ? String(operatorData.revenue_growth) : pick(rng, ['+2.8% YoY (sample)', '+4.1% YoY (sample)', '+1.5% YoY (sample)', 'Flat +0.6% (sample)']),
+      value: isRealValue(operatorData?.revenue_growth) ? String(operatorData.revenue_growth) : pick(rng, ['+2.8% YoY (sample)', '+4.1% YoY (sample)', '+1.5% YoY (sample)', 'Flat +0.6% (sample)']),
       isSample: !revReal
     },
     profitGrowth: {
@@ -214,15 +227,17 @@ export function generateSamplePlan({
       isSample: !profReal
     },
     arpuIncrease: {
-      value: isRealValue(operatorData?.arpu_growth)
-        ? String(operatorData.arpu_growth)
-        : (groupFinancials && isRealValue(groupFinancials.arpu)
-            ? `ARPU ${groupFinancials.arpu}`
-            : pick(rng, ['+1.8% YoY', 'Marginal Up (+0.9%)', 'Flat (5G uplift target)'])),
-      isSample: !arpuReal
+      value: isEnterprise
+        ? '—'
+        : isRealValue(operatorData?.arpu_growth)
+          ? String(operatorData.arpu_growth)
+          : (groupFinancials && isRealValue(groupFinancials.arpu)
+              ? `ARPU ${groupFinancials.arpu}`
+              : pick(rng, ['+1.8% YoY', 'Marginal Up (+0.9%)', 'Flat (5G uplift target)'])),
+      isSample: isEnterprise ? false : !arpuReal
     },
     capexPlan: {
-      value: capexReal ? String(operatorData.capex_investment) : pick(rng, ['5G Core & OSS Modernization', 'Network Expansion & Automation', 'Cloud-Native Core Upgrade']),
+      value: isRealValue(operatorData?.capex_investment) ? String(operatorData.capex_investment) : pick(rng, ['5G Core & OSS Modernization', 'Network Expansion & Automation', 'Cloud-Native Core Upgrade']),
       isSample: !capexReal
     }
   };

@@ -3,6 +3,7 @@ import CollapsibleList from './CollapsibleList';
 import CountryFlag from './CountryFlag';
 import { getCountryKamInfo, getOperatorKamInfo } from '../data/kamData';
 import { KamDot, KamLegend } from './KamStatusBadge';
+import { SampleDataBadge } from '../utils/dataProvenance';
 
 export default function StaticCountrySidebar({
   selectedCountry,
@@ -249,6 +250,9 @@ export default function StaticCountrySidebar({
                     <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
                       <KamDot confirmed={opKam.confirmed} confirmNote={opKam.confirm_note} />
                       <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o.operator}</span>
+                      {(o.is_sample_operator || o.data_type === 'Sample') && (
+                        <SampleDataBadge label="Sample data" style={{ marginLeft: 'auto', fontSize: '8.5px', padding: '1px 5px' }} />
+                      )}
                     </div>
                     <div style={{
                       fontSize: '9.5px',

@@ -299,18 +299,86 @@ export function buildKamMaster() {
     }
   });
 
+  // Collect Bhavia-only (unmatched) operators grouped by (country, operator)
+  const kamOnlyMap = new Map();
+  const kamOnlyByCountry = new Map();
+
+  records.forEach((rec, idx) => {
+    if (webMatchesByRecordIdx[idx].length > 0) return;
+    const kKey = makeOpKey(rec.country, rec.operator);
+    if (!kamOnlyMap.has(kKey)) {
+      kamOnlyMap.set(kKey, {
+        country: rec.country,
+        operator: rec.operator,
+        on_website_country_list: rec.on_website_country_list,
+        region: rec.region,
+        sub_region: rec.sub_region,
+        region_display: rec.region_display,
+        confirmed: true,
+        is_kam_only: true,
+        kams: new Set(),
+        gms: new Set(),
+        kam_matches: []
+      });
+    }
+    const entry = kamOnlyMap.get(kKey);
+    if (rec.kam) entry.kams.add(rec.kam);
+    if (rec.gm) {
+      rec.gm.split(';').map(s => s.trim()).filter(Boolean).forEach(g => entry.gms.add(g));
+    }
+    entry.kam_matches.push({
+      region: rec.region,
+      sub_region: rec.sub_region,
+      region_display: rec.region_display,
+      country: rec.country,
+      operator: rec.operator,
+      kam: rec.kam,
+      gm: rec.gm,
+      match_type: 'kam_only',
+      needs_confirmation: false,
+      confirm_note: ''
+    });
+  });
+
+  const kam_only_operators = {};
+  for (const [kKey, raw] of kamOnlyMap.entries()) {
+    const kams = Array.from(raw.kams).sort();
+    const gms = Array.from(raw.gms).sort();
+    const formatted = {
+      country: raw.country,
+      operator: raw.operator,
+      on_website_country_list: raw.on_website_country_list,
+      region: raw.region,
+      sub_region: raw.sub_region,
+      region_display: raw.region_display,
+      confirmed: true,
+      is_kam_only: true,
+      kams,
+      gms,
+      kam_text: kams.join(', '),
+      gm_text: gms.join('; '),
+      needs_confirmation: false,
+      confirm_note: '',
+      kam_matches: raw.kam_matches
+    };
+    kam_only_operators[kKey] = formatted;
+    if (!kamOnlyByCountry.has(raw.country)) kamOnlyByCountry.set(raw.country, []);
+    kamOnlyByCountry.get(raw.country).push(formatted);
+  }
+
   // Build website_operators and website_countries
   const website_operators = {};
   const website_countries = {};
   let matchedWebsiteOperators = 0;
   let unmatchedWebsiteOperators = 0;
+  let totalBhaviaOnlyInWebsiteCountries = 0;
   let mappedCountriesFull = 0;
   let mappedCountriesPartial = 0;
   let mappedCountriesNone = 0;
 
   for (const [cName, cObj] of Object.entries(websiteCountriesObj)) {
     const ops = (cObj.operators || []).map(o => o.operator);
-    let mappedCount = 0;
+    let mappedWebsiteCount = 0;
     const countryKams = new Set();
     const countryGms = new Set();
     const regInfo = resolveRegionForCountry(cName);
@@ -327,7 +395,7 @@ export function buildKamMaster() {
       const confNote = matches.map(m => m.confirm_note).filter(Boolean).join(' ');
 
       if (confirmed) {
-        mappedCount++;
+        mappedWebsiteCount++;
         matchedWebsiteOperators++;
         kams.forEach(k => countryKams.add(k));
         gms.forEach(g => countryGms.add(g));
@@ -352,9 +420,20 @@ export function buildKamMaster() {
       };
     }
 
-    const totalOps = ops.length;
-    if (totalOps > 0 && mappedCount === totalOps) mappedCountriesFull++;
-    else if (mappedCount > 0) mappedCountriesPartial++;
+    const kamOnlyInCountry = kamOnlyByCountry.get(cName) || [];
+    totalBhaviaOnlyInWebsiteCountries += kamOnlyInCountry.length;
+    for (const ko of kamOnlyInCountry) {
+      ko.kams.forEach(k => countryKams.add(k));
+      ko.gms.forEach(g => countryGms.add(g));
+    }
+
+    const totalWebsiteOps = ops.length;
+    const totalPortalOps = totalWebsiteOps + kamOnlyInCountry.length;
+    const totalMappedOps = mappedWebsiteCount + kamOnlyInCountry.length;
+    const totalUnmappedOps = totalWebsiteOps - mappedWebsiteCount;
+
+    if (totalPortalOps > 0 && totalMappedOps === totalPortalOps) mappedCountriesFull++;
+    else if (totalMappedOps > 0) mappedCountriesPartial++;
     else mappedCountriesNone++;
 
     const kamList = Array.from(countryKams).sort();
@@ -364,14 +443,45 @@ export function buildKamMaster() {
       region: regInfo.region,
       sub_region: regInfo.sub_region,
       region_display: regInfo.region_display,
-      total_operators: totalOps,
-      mapped_operators: mappedCount,
-      unmapped_operators: totalOps - mappedCount,
-      mapping_label: `${mappedCount} of ${totalOps} operators mapped`,
+      total_website_operators: totalWebsiteOps,
+      matched_website_operators: mappedWebsiteCount,
+      unmatched_website_operators: totalUnmappedOps,
+      kam_only_operators: kamOnlyInCountry.length,
+      total_operators: totalPortalOps,
+      mapped_operators: totalMappedOps,
+      unmapped_operators: totalUnmappedOps,
+      mapping_label: `${totalMappedOps} of ${totalPortalOps} operators mapped`,
       kams: kamList,
       gms: gmList,
       kam_text: kamList.length > 0 ? kamList.join(', ') : 'Not verified',
       gm_text: gmList.join('; ')
+    };
+  }
+
+  // Non-website territories (e.g. Aruba, Bahamas, Guam)
+  const non_website_territories = {};
+  for (const [cName, list] of kamOnlyByCountry.entries()) {
+    if (website_countries[cName]) continue;
+    const regInfo = resolveRegionForCountry(cName);
+    const tKams = Array.from(new Set(list.flatMap(x => x.kams))).sort();
+    const tGms = Array.from(new Set(list.flatMap(x => x.gms))).sort();
+    non_website_territories[cName] = {
+      country: cName,
+      region: regInfo.region,
+      sub_region: regInfo.sub_region,
+      region_display: regInfo.region_display,
+      total_website_operators: 0,
+      matched_website_operators: 0,
+      unmatched_website_operators: 0,
+      kam_only_operators: list.length,
+      total_operators: list.length,
+      mapped_operators: list.length,
+      unmapped_operators: 0,
+      mapping_label: `${list.length} of ${list.length} operators mapped`,
+      kams: tKams,
+      gms: tGms,
+      kam_text: tKams.join(', '),
+      gm_text: tGms.join('; ')
     };
   }
 
@@ -454,6 +564,10 @@ export function buildKamMaster() {
       total_website_operators: totalWebsiteOperators,
       matched_website_operators: matchedWebsiteOperators,
       unmatched_website_operators: unmatchedWebsiteOperators,
+      kam_only_operators: Object.keys(kam_only_operators).length,
+      kam_only_in_website_countries: totalBhaviaOnlyInWebsiteCountries,
+      total_portal_operators: totalWebsiteOperators + totalBhaviaOnlyInWebsiteCountries,
+      total_portal_operators_with_territories: totalWebsiteOperators + Object.keys(kam_only_operators).length,
       mapped_countries_full: mappedCountriesFull,
       mapped_countries_partial: mappedCountriesPartial,
       mapped_countries_none: mappedCountriesNone
@@ -461,7 +575,9 @@ export function buildKamMaster() {
     all_kams,
     kams,
     website_countries,
+    non_website_territories,
     website_operators,
+    kam_only_operators,
     records
   };
 

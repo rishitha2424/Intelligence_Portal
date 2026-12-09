@@ -3,7 +3,7 @@
     "source_file": "data-source/KAM_details_SkyGeni_format.xlsx",
     "source_sheet": "Sheet1",
     "source_header_row": 6,
-    "generated_at": "2026-12-09T07:42:36.668Z",
+    "generated_at": "2026-12-09T11:04:40.984Z",
     "raw_excel_rows": 534,
     "merged_duplicate_rows": 3,
     "total_rows": 531,
@@ -14,9 +14,13 @@
     "total_website_operators": 658,
     "matched_website_operators": 330,
     "unmatched_website_operators": 328,
+    "kam_only_operators": 98,
+    "kam_only_in_website_countries": 92,
+    "total_portal_operators": 750,
+    "total_portal_operators_with_territories": 756,
     "mapped_countries_full": 34,
-    "mapped_countries_partial": 97,
-    "mapped_countries_none": 61
+    "mapped_countries_partial": 101,
+    "mapped_countries_none": 57
   },
   "all_kams": [
     "Anabela Marques",
@@ -9569,6 +9573,10 @@
       "region": "LATAM",
       "sub_region": "South America",
       "region_display": "LATAM - South America",
+      "total_website_operators": 5,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 3,
+      "kam_only_operators": 0,
       "total_operators": 5,
       "mapped_operators": 2,
       "unmapped_operators": 3,
@@ -9587,10 +9595,14 @@
       "region": "APAC",
       "sub_region": "South Pacific / Oceania",
       "region_display": "APAC - South Pacific / Oceania",
-      "total_operators": 3,
-      "mapped_operators": 3,
+      "total_website_operators": 3,
+      "matched_website_operators": 3,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 2,
+      "total_operators": 5,
+      "mapped_operators": 5,
       "unmapped_operators": 0,
-      "mapping_label": "3 of 3 operators mapped",
+      "mapping_label": "5 of 5 operators mapped",
       "kams": [
         "Dalibor Mladenovski",
         "Shankar Maniraj"
@@ -9606,6 +9618,10 @@
       "region": "MENA",
       "sub_region": "South Asia",
       "region_display": "MENA - South Asia",
+      "total_website_operators": 4,
+      "matched_website_operators": 3,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 4,
       "mapped_operators": 3,
       "unmapped_operators": 1,
@@ -9626,6 +9642,10 @@
       "region": "Europe",
       "sub_region": "Southeast Europe / Balkans",
       "region_display": "Europe - Southeast Europe / Balkans",
+      "total_website_operators": 2,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 2,
       "unmapped_operators": 0,
@@ -9645,6 +9665,10 @@
       "region": "Africa",
       "sub_region": "North Africa",
       "region_display": "Africa - North Africa",
+      "total_website_operators": 3,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 2,
       "unmapped_operators": 1,
@@ -9665,6 +9689,10 @@
       "region": "Africa",
       "sub_region": "Southern Africa",
       "region_display": "Africa - Southern Africa",
+      "total_website_operators": 3,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 1,
       "unmapped_operators": 2,
@@ -9684,10 +9712,14 @@
       "region": "MENA",
       "sub_region": "South Caucasus",
       "region_display": "MENA - South Caucasus",
-      "total_operators": 5,
-      "mapped_operators": 5,
+      "total_website_operators": 5,
+      "matched_website_operators": 5,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 1,
+      "total_operators": 6,
+      "mapped_operators": 6,
       "unmapped_operators": 0,
-      "mapping_label": "5 of 5 operators mapped",
+      "mapping_label": "6 of 6 operators mapped",
       "kams": [
         "Kirill Sergienko",
         "Vladyslav Koba"
@@ -9703,6 +9735,10 @@
       "region": "Europe",
       "sub_region": "Central Europe",
       "region_display": "Europe - Central Europe",
+      "total_website_operators": 3,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 2,
       "unmapped_operators": 1,
@@ -9722,6 +9758,10 @@
       "region": "MENA",
       "sub_region": "South Caucasus",
       "region_display": "MENA - South Caucasus",
+      "total_website_operators": 5,
+      "matched_website_operators": 3,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 5,
       "mapped_operators": 3,
       "unmapped_operators": 2,
@@ -9741,6 +9781,10 @@
       "region": "LATAM",
       "sub_region": "Central America",
       "region_display": "LATAM - Central America",
+      "total_website_operators": 2,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 0,
       "unmapped_operators": 2,
@@ -9755,6 +9799,10 @@
       "region": "LATAM",
       "sub_region": "South America",
       "region_display": "LATAM - South America",
+      "total_website_operators": 3,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 3,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 0,
       "unmapped_operators": 3,
@@ -9769,10 +9817,14 @@
       "region": "LATAM",
       "sub_region": "South America",
       "region_display": "LATAM - South America",
-      "total_operators": 6,
-      "mapped_operators": 3,
+      "total_website_operators": 6,
+      "matched_website_operators": 3,
+      "unmatched_website_operators": 3,
+      "kam_only_operators": 3,
+      "total_operators": 9,
+      "mapped_operators": 6,
       "unmapped_operators": 3,
-      "mapping_label": "3 of 6 operators mapped",
+      "mapping_label": "6 of 9 operators mapped",
       "kams": [
         "Raphael Roale"
       ],
@@ -9787,20 +9839,32 @@
       "region": "APAC",
       "sub_region": "Southeast Asia",
       "region_display": "APAC - Southeast Asia",
-      "total_operators": 2,
-      "mapped_operators": 0,
+      "total_website_operators": 2,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 2,
+      "total_operators": 4,
+      "mapped_operators": 2,
       "unmapped_operators": 2,
-      "mapping_label": "0 of 2 operators mapped",
-      "kams": [],
-      "gms": [],
-      "kam_text": "Not verified",
-      "gm_text": ""
+      "mapping_label": "2 of 4 operators mapped",
+      "kams": [
+        "Dushendra Balakrishnan"
+      ],
+      "gms": [
+        "Albert Lee"
+      ],
+      "kam_text": "Dushendra Balakrishnan",
+      "gm_text": "Albert Lee"
     },
     "Bahrain": {
       "country": "Bahrain",
       "region": "MENA",
       "sub_region": "Gulf / GCC",
       "region_display": "MENA - Gulf / GCC",
+      "total_website_operators": 3,
+      "matched_website_operators": 3,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 3,
       "unmapped_operators": 0,
@@ -9820,6 +9884,10 @@
       "region": "MENA",
       "sub_region": "South Asia",
       "region_display": "MENA - South Asia",
+      "total_website_operators": 4,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 4,
       "mapped_operators": 2,
       "unmapped_operators": 2,
@@ -9838,6 +9906,10 @@
       "region": "Europe",
       "sub_region": "Eastern Europe",
       "region_display": "Europe - Eastern Europe",
+      "total_website_operators": 1,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 1,
       "mapped_operators": 0,
       "unmapped_operators": 1,
@@ -9852,24 +9924,34 @@
       "region": "Europe",
       "sub_region": "Western Europe",
       "region_display": "Europe - Western Europe",
-      "total_operators": 5,
-      "mapped_operators": 4,
+      "total_website_operators": 5,
+      "matched_website_operators": 4,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 1,
+      "total_operators": 6,
+      "mapped_operators": 5,
       "unmapped_operators": 1,
-      "mapping_label": "4 of 5 operators mapped",
+      "mapping_label": "5 of 6 operators mapped",
       "kams": [
+        "Dalibor Mladenovski",
         "Veronique Geluykens"
       ],
       "gms": [
+        "Albert Lee",
         "David Rottelman"
       ],
-      "kam_text": "Veronique Geluykens",
-      "gm_text": "David Rottelman"
+      "kam_text": "Dalibor Mladenovski, Veronique Geluykens",
+      "gm_text": "Albert Lee; David Rottelman"
     },
     "Benin": {
       "country": "Benin",
       "region": "Africa",
       "sub_region": "West Africa",
       "region_display": "Africa - West Africa",
+      "total_website_operators": 2,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 1,
       "unmapped_operators": 1,
@@ -9889,6 +9971,10 @@
       "region": "MENA",
       "sub_region": "South Asia",
       "region_display": "MENA - South Asia",
+      "total_website_operators": 2,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 0,
       "unmapped_operators": 2,
@@ -9903,6 +9989,10 @@
       "region": "Europe",
       "sub_region": "Southeast Europe / Balkans",
       "region_display": "Europe - Southeast Europe / Balkans",
+      "total_website_operators": 3,
+      "matched_website_operators": 3,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 3,
       "unmapped_operators": 0,
@@ -9921,20 +10011,32 @@
       "region": "Africa",
       "sub_region": "Southern Africa",
       "region_display": "Africa - Southern Africa",
-      "total_operators": 3,
-      "mapped_operators": 0,
+      "total_website_operators": 3,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 3,
+      "kam_only_operators": 1,
+      "total_operators": 4,
+      "mapped_operators": 1,
       "unmapped_operators": 3,
-      "mapping_label": "0 of 3 operators mapped",
-      "kams": [],
-      "gms": [],
-      "kam_text": "Not verified",
-      "gm_text": ""
+      "mapping_label": "1 of 4 operators mapped",
+      "kams": [
+        "George Moeng"
+      ],
+      "gms": [
+        "Sunil Prasad"
+      ],
+      "kam_text": "George Moeng",
+      "gm_text": "Sunil Prasad"
     },
     "Bulgaria": {
       "country": "Bulgaria",
       "region": "Europe",
       "sub_region": "Southeast Europe / Balkans",
       "region_display": "Europe - Southeast Europe / Balkans",
+      "total_website_operators": 1,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 0,
       "total_operators": 1,
       "mapped_operators": 1,
       "unmapped_operators": 0,
@@ -9953,6 +10055,10 @@
       "region": "Africa",
       "sub_region": "West Africa",
       "region_display": "Africa - West Africa",
+      "total_website_operators": 3,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 2,
       "unmapped_operators": 1,
@@ -9971,6 +10077,10 @@
       "region": "Africa",
       "sub_region": "East Africa",
       "region_display": "Africa - East Africa",
+      "total_website_operators": 3,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 3,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 0,
       "unmapped_operators": 3,
@@ -9985,6 +10095,10 @@
       "region": "APAC",
       "sub_region": "Southeast Asia",
       "region_display": "APAC - Southeast Asia",
+      "total_website_operators": 3,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 1,
       "unmapped_operators": 2,
@@ -10003,6 +10117,10 @@
       "region": "LATAM",
       "sub_region": "South America",
       "region_display": "LATAM - South America",
+      "total_website_operators": 6,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 4,
+      "kam_only_operators": 0,
       "total_operators": 6,
       "mapped_operators": 2,
       "unmapped_operators": 4,
@@ -10022,10 +10140,14 @@
       "region": "APAC",
       "sub_region": "East Asia",
       "region_display": "APAC - East Asia",
-      "total_operators": 3,
-      "mapped_operators": 1,
+      "total_website_operators": 3,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 2,
+      "total_operators": 5,
+      "mapped_operators": 3,
       "unmapped_operators": 2,
-      "mapping_label": "1 of 3 operators mapped",
+      "mapping_label": "3 of 5 operators mapped",
       "kams": [
         "Dalibor Mladenovski"
       ],
@@ -10040,6 +10162,10 @@
       "region": "LATAM",
       "sub_region": "South America",
       "region_display": "LATAM - South America",
+      "total_website_operators": 6,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 5,
+      "kam_only_operators": 0,
       "total_operators": 6,
       "mapped_operators": 1,
       "unmapped_operators": 5,
@@ -10058,6 +10184,10 @@
       "region": "LATAM",
       "sub_region": "Central America",
       "region_display": "LATAM - Central America",
+      "total_website_operators": 3,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 3,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 0,
       "unmapped_operators": 3,
@@ -10072,6 +10202,10 @@
       "region": "LATAM",
       "sub_region": "Caribbean",
       "region_display": "LATAM - Caribbean",
+      "total_website_operators": 1,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 1,
       "mapped_operators": 0,
       "unmapped_operators": 1,
@@ -10086,6 +10220,10 @@
       "region": "Africa",
       "sub_region": "Central Africa",
       "region_display": "Africa - Central Africa",
+      "total_website_operators": 4,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 3,
+      "kam_only_operators": 0,
       "total_operators": 4,
       "mapped_operators": 1,
       "unmapped_operators": 3,
@@ -10106,26 +10244,36 @@
       "region": "LATAM",
       "sub_region": "North America",
       "region_display": "LATAM - North America",
-      "total_operators": 4,
-      "mapped_operators": 4,
+      "total_website_operators": 4,
+      "matched_website_operators": 4,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 6,
+      "total_operators": 10,
+      "mapped_operators": 10,
       "unmapped_operators": 0,
-      "mapping_label": "4 of 4 operators mapped",
+      "mapping_label": "10 of 10 operators mapped",
       "kams": [
         "Deepak Gulati",
         "Ian Gebbett",
-        "Igor Angjusev"
+        "Igor Angjusev",
+        "Niraj Kumar"
       ],
       "gms": [
-        "Rajneesh Kapur"
+        "Rajneesh Kapur",
+        "Sunil Prasad"
       ],
-      "kam_text": "Deepak Gulati, Ian Gebbett, Igor Angjusev",
-      "gm_text": "Rajneesh Kapur"
+      "kam_text": "Deepak Gulati, Ian Gebbett, Igor Angjusev, Niraj Kumar",
+      "gm_text": "Rajneesh Kapur; Sunil Prasad"
     },
     "Cape Verde": {
       "country": "Cape Verde",
       "region": "Africa",
       "sub_region": "West Africa",
       "region_display": "Africa - West Africa",
+      "total_website_operators": 2,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 1,
       "unmapped_operators": 1,
@@ -10144,6 +10292,10 @@
       "region": "Africa",
       "sub_region": "Central Africa",
       "region_display": "Africa - Central Africa",
+      "total_website_operators": 3,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 3,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 0,
       "unmapped_operators": 3,
@@ -10158,6 +10310,10 @@
       "region": "Africa",
       "sub_region": "Central Africa",
       "region_display": "Africa - Central Africa",
+      "total_website_operators": 2,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 0,
       "unmapped_operators": 2,
@@ -10172,6 +10328,10 @@
       "region": "Africa",
       "sub_region": "East Africa",
       "region_display": "Africa - East Africa",
+      "total_website_operators": 2,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 0,
       "unmapped_operators": 2,
@@ -10186,6 +10346,10 @@
       "region": "Africa",
       "sub_region": "Central Africa",
       "region_display": "Africa - Central Africa",
+      "total_website_operators": 2,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 0,
       "unmapped_operators": 2,
@@ -10200,6 +10364,10 @@
       "region": "Africa",
       "sub_region": "West Africa",
       "region_display": "Africa - West Africa",
+      "total_website_operators": 3,
+      "matched_website_operators": 3,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 3,
       "unmapped_operators": 0,
@@ -10221,17 +10389,22 @@
       "region": "Europe",
       "sub_region": "Southeast Europe / Balkans",
       "region_display": "Europe - Southeast Europe / Balkans",
-      "total_operators": 2,
-      "mapped_operators": 2,
+      "total_website_operators": 2,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 1,
+      "total_operators": 3,
+      "mapped_operators": 3,
       "unmapped_operators": 0,
-      "mapping_label": "2 of 2 operators mapped",
+      "mapping_label": "3 of 3 operators mapped",
       "kams": [
-        "Vladyslav Koba"
+        "Vladyslav Koba",
+        "Zdravko Stambolov"
       ],
       "gms": [
         "David Rottelman"
       ],
-      "kam_text": "Vladyslav Koba",
+      "kam_text": "Vladyslav Koba, Zdravko Stambolov",
       "gm_text": "David Rottelman"
     },
     "Cyprus": {
@@ -10239,18 +10412,23 @@
       "region": "MENA",
       "sub_region": "MECA/EU Bridge",
       "region_display": "MENA - MECA/EU Bridge",
-      "total_operators": 10,
-      "mapped_operators": 6,
+      "total_website_operators": 10,
+      "matched_website_operators": 6,
+      "unmatched_website_operators": 4,
+      "kam_only_operators": 1,
+      "total_operators": 11,
+      "mapped_operators": 7,
       "unmapped_operators": 4,
-      "mapping_label": "6 of 10 operators mapped",
+      "mapping_label": "7 of 11 operators mapped",
       "kams": [
         "Kirill Sergienko",
+        "Veronique Geluykens",
         "Zdravko Stambolov"
       ],
       "gms": [
         "David Rottelman"
       ],
-      "kam_text": "Kirill Sergienko, Zdravko Stambolov",
+      "kam_text": "Kirill Sergienko, Veronique Geluykens, Zdravko Stambolov",
       "gm_text": "David Rottelman"
     },
     "Czech Republic": {
@@ -10258,6 +10436,10 @@
       "region": "Europe",
       "sub_region": "Central Europe",
       "region_display": "Europe - Central Europe",
+      "total_website_operators": 2,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 1,
       "unmapped_operators": 1,
@@ -10276,6 +10458,10 @@
       "region": "LATAM",
       "sub_region": "Caribbean",
       "region_display": "LATAM - Caribbean",
+      "total_website_operators": 4,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 4,
       "mapped_operators": 2,
       "unmapped_operators": 2,
@@ -10294,6 +10480,10 @@
       "region": "Africa",
       "sub_region": "Central Africa",
       "region_display": "Africa - Central Africa",
+      "total_website_operators": 4,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 3,
+      "kam_only_operators": 0,
       "total_operators": 4,
       "mapped_operators": 1,
       "unmapped_operators": 3,
@@ -10312,6 +10502,10 @@
       "region": "Europe",
       "sub_region": "Northern Europe",
       "region_display": "Europe - Northern Europe",
+      "total_website_operators": 4,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 4,
       "mapped_operators": 2,
       "unmapped_operators": 2,
@@ -10330,6 +10524,10 @@
       "region": "Africa",
       "sub_region": "East Africa",
       "region_display": "Africa - East Africa",
+      "total_website_operators": 1,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 1,
       "mapped_operators": 0,
       "unmapped_operators": 1,
@@ -10344,6 +10542,10 @@
       "region": "LATAM",
       "sub_region": "South America",
       "region_display": "LATAM - South America",
+      "total_website_operators": 3,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 1,
       "unmapped_operators": 2,
@@ -10362,6 +10564,10 @@
       "region": "LATAM",
       "sub_region": "Central America",
       "region_display": "LATAM - Central America",
+      "total_website_operators": 5,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 5,
+      "kam_only_operators": 0,
       "total_operators": 5,
       "mapped_operators": 0,
       "unmapped_operators": 5,
@@ -10376,10 +10582,14 @@
       "region": "Africa",
       "sub_region": "North Africa",
       "region_display": "Africa - North Africa",
-      "total_operators": 2,
-      "mapped_operators": 2,
+      "total_website_operators": 2,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 2,
+      "total_operators": 4,
+      "mapped_operators": 4,
       "unmapped_operators": 0,
-      "mapping_label": "2 of 2 operators mapped",
+      "mapping_label": "4 of 4 operators mapped",
       "kams": [
         "Eyad Amoum",
         "Mohammad Hajali",
@@ -10396,6 +10606,10 @@
       "region": "MENA",
       "sub_region": "North Africa",
       "region_display": "MENA - North Africa",
+      "total_website_operators": 4,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 4,
+      "kam_only_operators": 0,
       "total_operators": 4,
       "mapped_operators": 0,
       "unmapped_operators": 4,
@@ -10410,6 +10624,10 @@
       "region": "Africa",
       "sub_region": "Central Africa",
       "region_display": "Africa - Central Africa",
+      "total_website_operators": 2,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 1,
       "unmapped_operators": 1,
@@ -10428,6 +10646,10 @@
       "region": "Africa",
       "sub_region": "East Africa",
       "region_display": "Africa - East Africa",
+      "total_website_operators": 1,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 1,
       "mapped_operators": 0,
       "unmapped_operators": 1,
@@ -10442,10 +10664,14 @@
       "region": "Europe",
       "sub_region": "Northern Europe",
       "region_display": "Europe - Northern Europe",
-      "total_operators": 1,
-      "mapped_operators": 1,
+      "total_website_operators": 1,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 1,
+      "total_operators": 2,
+      "mapped_operators": 2,
       "unmapped_operators": 0,
-      "mapping_label": "1 of 1 operators mapped",
+      "mapping_label": "2 of 2 operators mapped",
       "kams": [
         "Kirill Sergienko"
       ],
@@ -10460,6 +10686,10 @@
       "region": "Africa",
       "sub_region": "Southern Africa",
       "region_display": "Africa - Southern Africa",
+      "total_website_operators": 2,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 0,
       "unmapped_operators": 2,
@@ -10474,6 +10704,10 @@
       "region": "Africa",
       "sub_region": "East Africa",
       "region_display": "Africa - East Africa",
+      "total_website_operators": 2,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 1,
       "unmapped_operators": 1,
@@ -10490,6 +10724,10 @@
       "region": "APAC",
       "sub_region": "South Pacific / Oceania",
       "region_display": "APAC - South Pacific / Oceania",
+      "total_website_operators": 2,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 1,
       "unmapped_operators": 1,
@@ -10508,6 +10746,10 @@
       "region": "Europe",
       "sub_region": "Northern Europe",
       "region_display": "Europe - Northern Europe",
+      "total_website_operators": 1,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 0,
       "total_operators": 1,
       "mapped_operators": 1,
       "unmapped_operators": 0,
@@ -10526,6 +10768,10 @@
       "region": "Europe",
       "sub_region": "Northern Europe",
       "region_display": "Europe - Northern Europe",
+      "total_website_operators": 2,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 1,
       "unmapped_operators": 1,
@@ -10544,18 +10790,23 @@
       "region": "Europe",
       "sub_region": "Western Europe",
       "region_display": "Europe - Western Europe",
-      "total_operators": 9,
-      "mapped_operators": 7,
+      "total_website_operators": 9,
+      "matched_website_operators": 7,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 2,
+      "total_operators": 11,
+      "mapped_operators": 9,
       "unmapped_operators": 2,
-      "mapping_label": "7 of 9 operators mapped",
+      "mapping_label": "9 of 11 operators mapped",
       "kams": [
         "Besma Bourjini",
-        "Branko Prskalo"
+        "Branko Prskalo",
+        "Veronique Geluykens"
       ],
       "gms": [
         "David Rottelman"
       ],
-      "kam_text": "Besma Bourjini, Branko Prskalo",
+      "kam_text": "Besma Bourjini, Branko Prskalo, Veronique Geluykens",
       "gm_text": "David Rottelman"
     },
     "GUATEMALA": {
@@ -10563,6 +10814,10 @@
       "region": "LATAM",
       "sub_region": "Central America",
       "region_display": "LATAM - Central America",
+      "total_website_operators": 3,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 2,
       "unmapped_operators": 1,
@@ -10582,6 +10837,10 @@
       "region": "LATAM",
       "sub_region": "South America",
       "region_display": "LATAM - South America",
+      "total_website_operators": 2,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 0,
       "unmapped_operators": 2,
@@ -10596,6 +10855,10 @@
       "region": "Africa",
       "sub_region": "Central Africa",
       "region_display": "Africa - Central Africa",
+      "total_website_operators": 2,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 1,
       "unmapped_operators": 1,
@@ -10614,6 +10877,10 @@
       "region": "Africa",
       "sub_region": "West Africa",
       "region_display": "Africa - West Africa",
+      "total_website_operators": 4,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 4,
+      "kam_only_operators": 0,
       "total_operators": 4,
       "mapped_operators": 0,
       "unmapped_operators": 4,
@@ -10628,6 +10895,10 @@
       "region": "MENA",
       "sub_region": "South Caucasus",
       "region_display": "MENA - South Caucasus",
+      "total_website_operators": 6,
+      "matched_website_operators": 4,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 6,
       "mapped_operators": 4,
       "unmapped_operators": 2,
@@ -10646,10 +10917,14 @@
       "region": "Europe",
       "sub_region": "Central Europe",
       "region_display": "Europe - Central Europe",
-      "total_operators": 15,
-      "mapped_operators": 12,
+      "total_website_operators": 15,
+      "matched_website_operators": 12,
+      "unmatched_website_operators": 3,
+      "kam_only_operators": 1,
+      "total_operators": 16,
+      "mapped_operators": 13,
       "unmapped_operators": 3,
-      "mapping_label": "12 of 15 operators mapped",
+      "mapping_label": "13 of 16 operators mapped",
       "kams": [
         "Anna Carolina Antunes",
         "Bernd Stottmeier",
@@ -10668,6 +10943,10 @@
       "region": "Africa",
       "sub_region": "West Africa",
       "region_display": "Africa - West Africa",
+      "total_website_operators": 3,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 1,
       "unmapped_operators": 2,
@@ -10687,6 +10966,10 @@
       "region": "Europe",
       "sub_region": "Southeast Europe / Balkans",
       "region_display": "Europe - Southeast Europe / Balkans",
+      "total_website_operators": 5,
+      "matched_website_operators": 3,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 5,
       "mapped_operators": 3,
       "unmapped_operators": 2,
@@ -10706,6 +10989,10 @@
       "region": "Europe",
       "sub_region": "Northern Europe",
       "region_display": "Europe - Northern Europe",
+      "total_website_operators": 1,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 0,
       "total_operators": 1,
       "mapped_operators": 1,
       "unmapped_operators": 0,
@@ -10724,6 +11011,10 @@
       "region": "Africa",
       "sub_region": "West Africa",
       "region_display": "Africa - West Africa",
+      "total_website_operators": 2,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 1,
       "unmapped_operators": 1,
@@ -10742,6 +11033,10 @@
       "region": "Africa",
       "sub_region": "West Africa",
       "region_display": "Africa - West Africa",
+      "total_website_operators": 2,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 0,
       "unmapped_operators": 2,
@@ -10756,6 +11051,10 @@
       "region": "LATAM",
       "sub_region": "Central America",
       "region_display": "LATAM - Central America",
+      "total_website_operators": 3,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 3,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 0,
       "unmapped_operators": 3,
@@ -10770,10 +11069,14 @@
       "region": "APAC",
       "sub_region": "East Asia",
       "region_display": "APAC - East Asia",
-      "total_operators": 3,
-      "mapped_operators": 3,
+      "total_website_operators": 3,
+      "matched_website_operators": 3,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 6,
+      "total_operators": 9,
+      "mapped_operators": 9,
       "unmapped_operators": 0,
-      "mapping_label": "3 of 3 operators mapped",
+      "mapping_label": "9 of 9 operators mapped",
       "kams": [
         "Dalibor Mladenovski"
       ],
@@ -10788,6 +11091,10 @@
       "region": "Europe",
       "sub_region": "Central Europe",
       "region_display": "Europe - Central Europe",
+      "total_website_operators": 1,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 0,
       "total_operators": 1,
       "mapped_operators": 1,
       "unmapped_operators": 0,
@@ -10806,10 +11113,14 @@
       "region": "APAC",
       "sub_region": "Southeast Asia",
       "region_display": "APAC - Southeast Asia",
-      "total_operators": 3,
-      "mapped_operators": 2,
+      "total_website_operators": 3,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 3,
+      "total_operators": 6,
+      "mapped_operators": 5,
       "unmapped_operators": 1,
-      "mapping_label": "2 of 3 operators mapped",
+      "mapping_label": "5 of 6 operators mapped",
       "kams": [
         "Dushendra Balakrishnan",
         "Nishad Majeed"
@@ -10825,6 +11136,10 @@
       "region": "Europe",
       "sub_region": "Northern Europe",
       "region_display": "Europe - Northern Europe",
+      "total_website_operators": 3,
+      "matched_website_operators": 3,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 3,
       "unmapped_operators": 0,
@@ -10843,10 +11158,14 @@
       "region": "MENA",
       "sub_region": "South Asia",
       "region_display": "MENA - South Asia",
-      "total_operators": 5,
-      "mapped_operators": 4,
+      "total_website_operators": 5,
+      "matched_website_operators": 4,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 2,
+      "total_operators": 7,
+      "mapped_operators": 6,
       "unmapped_operators": 1,
-      "mapping_label": "4 of 5 operators mapped",
+      "mapping_label": "6 of 7 operators mapped",
       "kams": [
         "Niraj Kumar"
       ],
@@ -10862,6 +11181,10 @@
       "region": "MENA",
       "sub_region": "Iran",
       "region_display": "MENA - Iran",
+      "total_website_operators": 3,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 3,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 0,
       "unmapped_operators": 3,
@@ -10876,6 +11199,10 @@
       "region": "MENA",
       "sub_region": "Levant",
       "region_display": "MENA - Levant",
+      "total_website_operators": 3,
+      "matched_website_operators": 3,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 3,
       "unmapped_operators": 0,
@@ -10897,6 +11224,10 @@
       "region": "Europe",
       "sub_region": "Western Europe",
       "region_display": "Europe - Western Europe",
+      "total_website_operators": 5,
+      "matched_website_operators": 5,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 0,
       "total_operators": 5,
       "mapped_operators": 5,
       "unmapped_operators": 0,
@@ -10916,6 +11247,10 @@
       "region": "Europe",
       "sub_region": "Northern Europe",
       "region_display": "Europe - Northern Europe",
+      "total_website_operators": 1,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 0,
       "total_operators": 1,
       "mapped_operators": 1,
       "unmapped_operators": 0,
@@ -10934,10 +11269,14 @@
       "region": "MENA",
       "sub_region": "Levant",
       "region_display": "MENA - Levant",
-      "total_operators": 5,
-      "mapped_operators": 3,
+      "total_website_operators": 5,
+      "matched_website_operators": 3,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 4,
+      "total_operators": 9,
+      "mapped_operators": 7,
       "unmapped_operators": 2,
-      "mapping_label": "3 of 5 operators mapped",
+      "mapping_label": "7 of 9 operators mapped",
       "kams": [
         "Eli Krakauer",
         "George Moeng",
@@ -10956,6 +11295,10 @@
       "region": "Europe",
       "sub_region": "Southern Europe / Islands",
       "region_display": "Europe - Southern Europe / Islands",
+      "total_website_operators": 7,
+      "matched_website_operators": 5,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 7,
       "mapped_operators": 5,
       "unmapped_operators": 2,
@@ -10978,6 +11321,10 @@
       "region": "LATAM",
       "sub_region": "Caribbean",
       "region_display": "LATAM - Caribbean",
+      "total_website_operators": 3,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 1,
       "unmapped_operators": 2,
@@ -10996,10 +11343,14 @@
       "region": "APAC",
       "sub_region": "East Asia",
       "region_display": "APAC - East Asia",
-      "total_operators": 3,
-      "mapped_operators": 3,
+      "total_website_operators": 3,
+      "matched_website_operators": 3,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 2,
+      "total_operators": 5,
+      "mapped_operators": 5,
       "unmapped_operators": 0,
-      "mapping_label": "3 of 3 operators mapped",
+      "mapping_label": "5 of 5 operators mapped",
       "kams": [
         "Dalibor Mladenovski",
         "Takashi Harada"
@@ -11015,6 +11366,10 @@
       "region": "Europe",
       "sub_region": "Northern Europe",
       "region_display": "Europe - Northern Europe",
+      "total_website_operators": 2,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 1,
       "unmapped_operators": 1,
@@ -11033,6 +11388,10 @@
       "region": "MENA",
       "sub_region": "Levant",
       "region_display": "MENA - Levant",
+      "total_website_operators": 3,
+      "matched_website_operators": 3,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 3,
       "unmapped_operators": 0,
@@ -11053,6 +11412,10 @@
       "region": "APAC",
       "sub_region": "South Pacific / Oceania",
       "region_display": "APAC - South Pacific / Oceania",
+      "total_website_operators": 1,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 1,
       "mapped_operators": 0,
       "unmapped_operators": 1,
@@ -11067,6 +11430,10 @@
       "region": "MENA",
       "sub_region": "Central Asia",
       "region_display": "MENA - Central Asia",
+      "total_website_operators": 7,
+      "matched_website_operators": 6,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 7,
       "mapped_operators": 6,
       "unmapped_operators": 1,
@@ -11085,24 +11452,34 @@
       "region": "Africa",
       "sub_region": "East Africa",
       "region_display": "Africa - East Africa",
-      "total_operators": 3,
-      "mapped_operators": 1,
+      "total_website_operators": 3,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 1,
+      "total_operators": 4,
+      "mapped_operators": 2,
       "unmapped_operators": 2,
-      "mapping_label": "1 of 3 operators mapped",
+      "mapping_label": "2 of 4 operators mapped",
       "kams": [
-        "Joseph Kariuki"
+        "Joseph Kariuki",
+        "Niraj Kumar"
       ],
       "gms": [
+        "Rajneesh Kapur",
         "Sunil Prasad"
       ],
-      "kam_text": "Joseph Kariuki",
-      "gm_text": "Sunil Prasad"
+      "kam_text": "Joseph Kariuki, Niraj Kumar",
+      "gm_text": "Rajneesh Kapur; Sunil Prasad"
     },
     "Kosovo": {
       "country": "Kosovo",
       "region": "Europe",
       "sub_region": "Southeast Europe / Balkans",
       "region_display": "Europe - Southeast Europe / Balkans",
+      "total_website_operators": 1,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 1,
       "mapped_operators": 0,
       "unmapped_operators": 1,
@@ -11117,6 +11494,10 @@
       "region": "MENA",
       "sub_region": "Gulf / GCC",
       "region_display": "MENA - Gulf / GCC",
+      "total_website_operators": 3,
+      "matched_website_operators": 3,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 3,
       "unmapped_operators": 0,
@@ -11137,6 +11518,10 @@
       "region": "MENA",
       "sub_region": "Central Asia",
       "region_display": "MENA - Central Asia",
+      "total_website_operators": 4,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 4,
       "mapped_operators": 2,
       "unmapped_operators": 2,
@@ -11155,6 +11540,10 @@
       "region": "APAC",
       "sub_region": "Southeast Asia",
       "region_display": "APAC - Southeast Asia",
+      "total_website_operators": 3,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 3,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 0,
       "unmapped_operators": 3,
@@ -11169,6 +11558,10 @@
       "region": "Europe",
       "sub_region": "Northern Europe",
       "region_display": "Europe - Northern Europe",
+      "total_website_operators": 4,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 4,
       "mapped_operators": 2,
       "unmapped_operators": 2,
@@ -11187,20 +11580,32 @@
       "region": "MENA",
       "sub_region": "Levant",
       "region_display": "MENA - Levant",
-      "total_operators": 2,
-      "mapped_operators": 0,
+      "total_website_operators": 2,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 1,
+      "total_operators": 3,
+      "mapped_operators": 1,
       "unmapped_operators": 2,
-      "mapping_label": "0 of 2 operators mapped",
-      "kams": [],
-      "gms": [],
-      "kam_text": "Not verified",
-      "gm_text": ""
+      "mapping_label": "1 of 3 operators mapped",
+      "kams": [
+        "Mohammad Hajali"
+      ],
+      "gms": [
+        "Bassam Madi"
+      ],
+      "kam_text": "Mohammad Hajali",
+      "gm_text": "Bassam Madi"
     },
     "Lesotho": {
       "country": "Lesotho",
       "region": "Africa",
       "sub_region": "Southern Africa",
       "region_display": "Africa - Southern Africa",
+      "total_website_operators": 2,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 0,
       "unmapped_operators": 2,
@@ -11215,6 +11620,10 @@
       "region": "Africa",
       "sub_region": "West Africa",
       "region_display": "Africa - West Africa",
+      "total_website_operators": 2,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 0,
       "unmapped_operators": 2,
@@ -11229,6 +11638,10 @@
       "region": "Africa",
       "sub_region": "North Africa",
       "region_display": "Africa - North Africa",
+      "total_website_operators": 2,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 1,
       "unmapped_operators": 1,
@@ -11245,6 +11658,10 @@
       "region": "Europe",
       "sub_region": "Central Europe",
       "region_display": "Europe - Central Europe",
+      "total_website_operators": 1,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 0,
       "total_operators": 1,
       "mapped_operators": 1,
       "unmapped_operators": 0,
@@ -11263,10 +11680,14 @@
       "region": "Europe",
       "sub_region": "Northern Europe",
       "region_display": "Europe - Northern Europe",
-      "total_operators": 2,
-      "mapped_operators": 1,
+      "total_website_operators": 2,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 1,
+      "total_operators": 3,
+      "mapped_operators": 2,
       "unmapped_operators": 1,
-      "mapping_label": "1 of 2 operators mapped",
+      "mapping_label": "2 of 3 operators mapped",
       "kams": [
         "Kirill Sergienko"
       ],
@@ -11281,25 +11702,35 @@
       "region": "Europe",
       "sub_region": "Western Europe",
       "region_display": "Europe - Western Europe",
-      "total_operators": 5,
-      "mapped_operators": 4,
+      "total_website_operators": 5,
+      "matched_website_operators": 4,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 1,
+      "total_operators": 6,
+      "mapped_operators": 5,
       "unmapped_operators": 1,
-      "mapping_label": "4 of 5 operators mapped",
+      "mapping_label": "5 of 6 operators mapped",
       "kams": [
         "Branko Prskalo",
+        "Omar D'Jesus Diaz",
         "Veronique Geluykens"
       ],
       "gms": [
+        "Barbara Gurjao",
         "David Rottelman"
       ],
-      "kam_text": "Branko Prskalo, Veronique Geluykens",
-      "gm_text": "David Rottelman"
+      "kam_text": "Branko Prskalo, Omar D'Jesus Diaz, Veronique Geluykens",
+      "gm_text": "Barbara Gurjao; David Rottelman"
     },
     "MACAU": {
       "country": "MACAU",
       "region": "APAC",
       "sub_region": "East Asia",
       "region_display": "APAC - East Asia",
+      "total_website_operators": 3,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 3,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 0,
       "unmapped_operators": 3,
@@ -11314,6 +11745,10 @@
       "region": "APAC",
       "sub_region": "Southeast Asia",
       "region_display": "APAC - Southeast Asia",
+      "total_website_operators": 3,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 2,
       "unmapped_operators": 1,
@@ -11332,6 +11767,10 @@
       "region": "APAC",
       "sub_region": "South Pacific / Oceania",
       "region_display": "APAC - South Pacific / Oceania",
+      "total_website_operators": 1,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 1,
       "mapped_operators": 0,
       "unmapped_operators": 1,
@@ -11346,10 +11785,14 @@
       "region": "LATAM",
       "sub_region": "North America (Latin)",
       "region_display": "LATAM - North America (Latin)",
-      "total_operators": 5,
-      "mapped_operators": 3,
+      "total_website_operators": 5,
+      "matched_website_operators": 3,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 2,
+      "total_operators": 7,
+      "mapped_operators": 5,
       "unmapped_operators": 2,
-      "mapping_label": "3 of 5 operators mapped",
+      "mapping_label": "5 of 7 operators mapped",
       "kams": [
         "Esteban Aguerre",
         "Gabriel Camarena",
@@ -11366,6 +11809,10 @@
       "region": "APAC",
       "sub_region": "South Pacific / Oceania",
       "region_display": "APAC - South Pacific / Oceania",
+      "total_website_operators": 2,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 0,
       "unmapped_operators": 2,
@@ -11380,6 +11827,10 @@
       "region": "APAC",
       "sub_region": "Southeast Asia",
       "region_display": "APAC - Southeast Asia",
+      "total_website_operators": 3,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 3,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 0,
       "unmapped_operators": 3,
@@ -11394,6 +11845,10 @@
       "region": "Africa",
       "sub_region": "East Africa",
       "region_display": "Africa - East Africa",
+      "total_website_operators": 3,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 1,
       "unmapped_operators": 2,
@@ -11412,6 +11867,10 @@
       "region": "Africa",
       "sub_region": "Southern Africa",
       "region_display": "Africa - Southern Africa",
+      "total_website_operators": 2,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 1,
       "unmapped_operators": 1,
@@ -11428,6 +11887,10 @@
       "region": "MENA",
       "sub_region": "South Asia",
       "region_display": "MENA - South Asia",
+      "total_website_operators": 2,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 2,
       "unmapped_operators": 0,
@@ -11446,6 +11909,10 @@
       "region": "Africa",
       "sub_region": "West Africa",
       "region_display": "Africa - West Africa",
+      "total_website_operators": 2,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 1,
       "unmapped_operators": 1,
@@ -11464,6 +11931,10 @@
       "region": "Europe",
       "sub_region": "Southern Europe / Islands",
       "region_display": "Europe - Southern Europe / Islands",
+      "total_website_operators": 4,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 3,
+      "kam_only_operators": 0,
       "total_operators": 4,
       "mapped_operators": 1,
       "unmapped_operators": 3,
@@ -11480,6 +11951,10 @@
       "region": "Africa",
       "sub_region": "North Africa",
       "region_display": "Africa - North Africa",
+      "total_website_operators": 3,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 3,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 0,
       "unmapped_operators": 3,
@@ -11494,6 +11969,10 @@
       "region": "Africa",
       "sub_region": "East Africa",
       "region_display": "Africa - East Africa",
+      "total_website_operators": 3,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 1,
       "unmapped_operators": 2,
@@ -11510,6 +11989,10 @@
       "region": "Europe",
       "sub_region": "Eastern Europe",
       "region_display": "Europe - Eastern Europe",
+      "total_website_operators": 3,
+      "matched_website_operators": 3,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 3,
       "unmapped_operators": 0,
@@ -11529,6 +12012,10 @@
       "region": "Europe",
       "sub_region": "Southeast Europe / Balkans",
       "region_display": "Europe - Southeast Europe / Balkans",
+      "total_website_operators": 1,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 1,
       "mapped_operators": 0,
       "unmapped_operators": 1,
@@ -11543,6 +12030,10 @@
       "region": "Africa",
       "sub_region": "North Africa",
       "region_display": "Africa - North Africa",
+      "total_website_operators": 3,
+      "matched_website_operators": 3,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 3,
       "unmapped_operators": 0,
@@ -11564,6 +12055,10 @@
       "region": "Africa",
       "sub_region": "Southern Africa",
       "region_display": "Africa - Southern Africa",
+      "total_website_operators": 3,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 1,
       "unmapped_operators": 2,
@@ -11582,6 +12077,10 @@
       "region": "APAC",
       "sub_region": "South Pacific / Oceania",
       "region_display": "APAC - South Pacific / Oceania",
+      "total_website_operators": 1,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 1,
       "mapped_operators": 0,
       "unmapped_operators": 1,
@@ -11596,6 +12095,10 @@
       "region": "APAC",
       "sub_region": "South Pacific / Oceania",
       "region_display": "APAC - South Pacific / Oceania",
+      "total_website_operators": 3,
+      "matched_website_operators": 3,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 3,
       "unmapped_operators": 0,
@@ -11615,6 +12118,10 @@
       "region": "LATAM",
       "sub_region": "Central America",
       "region_display": "LATAM - Central America",
+      "total_website_operators": 3,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 3,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 0,
       "unmapped_operators": 3,
@@ -11629,6 +12136,10 @@
       "region": "APAC",
       "sub_region": "East Asia",
       "region_display": "APAC - East Asia",
+      "total_website_operators": 1,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 1,
       "mapped_operators": 0,
       "unmapped_operators": 1,
@@ -11643,6 +12154,10 @@
       "region": "Africa",
       "sub_region": "Southern Africa",
       "region_display": "Africa - Southern Africa",
+      "total_website_operators": 2,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 2,
       "unmapped_operators": 0,
@@ -11661,6 +12176,10 @@
       "region": "MENA",
       "sub_region": "South Asia",
       "region_display": "MENA - South Asia",
+      "total_website_operators": 2,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 0,
       "unmapped_operators": 2,
@@ -11675,6 +12194,10 @@
       "region": "Europe",
       "sub_region": "Western Europe",
       "region_display": "Europe - Western Europe",
+      "total_website_operators": 11,
+      "matched_website_operators": 8,
+      "unmatched_website_operators": 3,
+      "kam_only_operators": 0,
       "total_operators": 11,
       "mapped_operators": 8,
       "unmapped_operators": 3,
@@ -11697,6 +12220,10 @@
       "region": "Africa",
       "sub_region": "West Africa",
       "region_display": "Africa - West Africa",
+      "total_website_operators": 3,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 1,
       "unmapped_operators": 2,
@@ -11715,10 +12242,14 @@
       "region": "Africa",
       "sub_region": "West Africa",
       "region_display": "Africa - West Africa",
-      "total_operators": 4,
-      "mapped_operators": 2,
+      "total_website_operators": 4,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 1,
+      "total_operators": 5,
+      "mapped_operators": 3,
       "unmapped_operators": 2,
-      "mapping_label": "2 of 4 operators mapped",
+      "mapping_label": "3 of 5 operators mapped",
       "kams": [
         "Eli Krakauer",
         "George Moeng",
@@ -11735,6 +12266,10 @@
       "region": "Europe",
       "sub_region": "Southeast Europe / Balkans",
       "region_display": "Europe - Southeast Europe / Balkans",
+      "total_website_operators": 3,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 1,
       "unmapped_operators": 2,
@@ -11753,6 +12288,10 @@
       "region": "Europe",
       "sub_region": "Northern Europe",
       "region_display": "Europe - Northern Europe",
+      "total_website_operators": 5,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 3,
+      "kam_only_operators": 0,
       "total_operators": 5,
       "mapped_operators": 2,
       "unmapped_operators": 3,
@@ -11771,6 +12310,10 @@
       "region": "MENA",
       "sub_region": "Gulf / GCC",
       "region_display": "MENA - Gulf / GCC",
+      "total_website_operators": 3,
+      "matched_website_operators": 3,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 3,
       "unmapped_operators": 0,
@@ -11791,6 +12334,10 @@
       "region": "APAC",
       "sub_region": "South Pacific / Oceania",
       "region_display": "APAC - South Pacific / Oceania",
+      "total_website_operators": 1,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 1,
       "mapped_operators": 0,
       "unmapped_operators": 1,
@@ -11805,20 +12352,32 @@
       "region": "LATAM",
       "sub_region": "Central America",
       "region_display": "LATAM - Central America",
-      "total_operators": 4,
-      "mapped_operators": 0,
+      "total_website_operators": 4,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 4,
+      "kam_only_operators": 2,
+      "total_operators": 6,
+      "mapped_operators": 2,
       "unmapped_operators": 4,
-      "mapping_label": "0 of 4 operators mapped",
-      "kams": [],
-      "gms": [],
-      "kam_text": "Not verified",
-      "gm_text": ""
+      "mapping_label": "2 of 6 operators mapped",
+      "kams": [
+        "Esteban Aguerre"
+      ],
+      "gms": [
+        "Barbara Gurjao"
+      ],
+      "kam_text": "Esteban Aguerre",
+      "gm_text": "Barbara Gurjao"
     },
     "PAPUA NEW GUINEA": {
       "country": "PAPUA NEW GUINEA",
       "region": "APAC",
       "sub_region": "South Pacific / Oceania",
       "region_display": "APAC - South Pacific / Oceania",
+      "total_website_operators": 2,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 0,
       "unmapped_operators": 2,
@@ -11833,6 +12392,10 @@
       "region": "LATAM",
       "sub_region": "South America",
       "region_display": "LATAM - South America",
+      "total_website_operators": 4,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 4,
+      "kam_only_operators": 0,
       "total_operators": 4,
       "mapped_operators": 0,
       "unmapped_operators": 4,
@@ -11847,6 +12410,10 @@
       "region": "LATAM",
       "sub_region": "South America",
       "region_display": "LATAM - South America",
+      "total_website_operators": 4,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 4,
       "mapped_operators": 2,
       "unmapped_operators": 2,
@@ -11866,6 +12433,10 @@
       "region": "APAC",
       "sub_region": "Southeast Asia",
       "region_display": "APAC - Southeast Asia",
+      "total_website_operators": 3,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 1,
       "unmapped_operators": 2,
@@ -11886,6 +12457,10 @@
       "region": "LATAM",
       "sub_region": "Caribbean",
       "region_display": "LATAM - Caribbean",
+      "total_website_operators": 4,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 3,
+      "kam_only_operators": 0,
       "total_operators": 4,
       "mapped_operators": 1,
       "unmapped_operators": 3,
@@ -11904,6 +12479,10 @@
       "region": "MENA",
       "sub_region": "South Asia",
       "region_display": "MENA - South Asia",
+      "total_website_operators": 4,
+      "matched_website_operators": 4,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 0,
       "total_operators": 4,
       "mapped_operators": 4,
       "unmapped_operators": 0,
@@ -11923,6 +12502,10 @@
       "region": "MENA",
       "sub_region": "Levant",
       "region_display": "MENA - Levant",
+      "total_website_operators": 2,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 1,
       "unmapped_operators": 1,
@@ -11941,6 +12524,10 @@
       "region": "Europe",
       "sub_region": "Central Europe",
       "region_display": "Europe - Central Europe",
+      "total_website_operators": 4,
+      "matched_website_operators": 3,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 4,
       "mapped_operators": 3,
       "unmapped_operators": 1,
@@ -11959,11 +12546,16 @@
       "region": "Europe",
       "sub_region": "Western Europe",
       "region_display": "Europe - Western Europe",
-      "total_operators": 16,
-      "mapped_operators": 15,
+      "total_website_operators": 16,
+      "matched_website_operators": 15,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 2,
+      "total_operators": 18,
+      "mapped_operators": 17,
       "unmapped_operators": 1,
-      "mapping_label": "15 of 16 operators mapped",
+      "mapping_label": "17 of 18 operators mapped",
       "kams": [
+        "Branko Prskalo",
         "David Rottelman",
         "Ines Ferreira",
         "Joao Cabral",
@@ -11972,7 +12564,7 @@
       "gms": [
         "David Rottelman"
       ],
-      "kam_text": "David Rottelman, Ines Ferreira, Joao Cabral, Pietro Saia",
+      "kam_text": "Branko Prskalo, David Rottelman, Ines Ferreira, Joao Cabral, Pietro Saia",
       "gm_text": "David Rottelman"
     },
     "Qatar": {
@@ -11980,6 +12572,10 @@
       "region": "MENA",
       "sub_region": "Gulf / GCC",
       "region_display": "MENA - Gulf / GCC",
+      "total_website_operators": 2,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 2,
       "unmapped_operators": 0,
@@ -12000,6 +12596,10 @@
       "region": "APAC",
       "sub_region": "East Asia",
       "region_display": "APAC - East Asia",
+      "total_website_operators": 3,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 3,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 0,
       "unmapped_operators": 3,
@@ -12014,6 +12614,10 @@
       "region": "Europe",
       "sub_region": "Southeast Europe / Balkans",
       "region_display": "Europe - Southeast Europe / Balkans",
+      "total_website_operators": 4,
+      "matched_website_operators": 3,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 4,
       "mapped_operators": 3,
       "unmapped_operators": 1,
@@ -12032,6 +12636,10 @@
       "region": "Africa",
       "sub_region": "East Africa",
       "region_display": "Africa - East Africa",
+      "total_website_operators": 2,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 0,
       "unmapped_operators": 2,
@@ -12046,6 +12654,10 @@
       "region": "APAC",
       "sub_region": "South Pacific / Oceania",
       "region_display": "APAC - South Pacific / Oceania",
+      "total_website_operators": 2,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 0,
       "unmapped_operators": 2,
@@ -12060,19 +12672,24 @@
       "region": "APAC",
       "sub_region": "Southeast Asia",
       "region_display": "APAC - Southeast Asia",
-      "total_operators": 3,
-      "mapped_operators": 2,
+      "total_website_operators": 3,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 1,
+      "total_operators": 4,
+      "mapped_operators": 3,
       "unmapped_operators": 1,
-      "mapping_label": "2 of 3 operators mapped",
+      "mapping_label": "3 of 4 operators mapped",
       "kams": [
         "Ian Koh",
         "Nishad Majeed",
-        "Shankar Maniraj"
+        "Shankar Maniraj",
+        "Takashi Harada"
       ],
       "gms": [
         "Albert Lee"
       ],
-      "kam_text": "Ian Koh, Nishad Majeed, Shankar Maniraj",
+      "kam_text": "Ian Koh, Nishad Majeed, Shankar Maniraj, Takashi Harada",
       "gm_text": "Albert Lee"
     },
     "SOLOMON ISLANDS": {
@@ -12080,6 +12697,10 @@
       "region": "APAC",
       "sub_region": "South Pacific / Oceania",
       "region_display": "APAC - South Pacific / Oceania",
+      "total_website_operators": 2,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 0,
       "unmapped_operators": 2,
@@ -12094,6 +12715,10 @@
       "region": "APAC",
       "sub_region": "East Asia",
       "region_display": "APAC - East Asia",
+      "total_website_operators": 3,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 2,
       "unmapped_operators": 1,
@@ -12113,6 +12738,10 @@
       "region": "LATAM",
       "sub_region": "South America",
       "region_display": "LATAM - South America",
+      "total_website_operators": 2,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 0,
       "unmapped_operators": 2,
@@ -12127,6 +12756,10 @@
       "region": "Africa",
       "sub_region": "Central Africa",
       "region_display": "Africa - Central Africa",
+      "total_website_operators": 2,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 0,
       "unmapped_operators": 2,
@@ -12141,10 +12774,14 @@
       "region": "MENA",
       "sub_region": "Gulf / GCC",
       "region_display": "MENA - Gulf / GCC",
-      "total_operators": 3,
-      "mapped_operators": 3,
+      "total_website_operators": 3,
+      "matched_website_operators": 3,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 1,
+      "total_operators": 4,
+      "mapped_operators": 4,
       "unmapped_operators": 0,
-      "mapping_label": "3 of 3 operators mapped",
+      "mapping_label": "4 of 4 operators mapped",
       "kams": [
         "Eyad Amoum",
         "Luay Arabi",
@@ -12162,6 +12799,10 @@
       "region": "Africa",
       "sub_region": "West Africa",
       "region_display": "Africa - West Africa",
+      "total_website_operators": 3,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 1,
       "unmapped_operators": 2,
@@ -12180,17 +12821,22 @@
       "region": "Europe",
       "sub_region": "Southeast Europe / Balkans",
       "region_display": "Europe - Southeast Europe / Balkans",
-      "total_operators": 4,
-      "mapped_operators": 4,
+      "total_website_operators": 4,
+      "matched_website_operators": 4,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 1,
+      "total_operators": 5,
+      "mapped_operators": 5,
       "unmapped_operators": 0,
-      "mapping_label": "4 of 4 operators mapped",
+      "mapping_label": "5 of 5 operators mapped",
       "kams": [
+        "Dalibor Mladenovski",
         "Vladyslav Koba"
       ],
       "gms": [
         "David Rottelman"
       ],
-      "kam_text": "Vladyslav Koba",
+      "kam_text": "Dalibor Mladenovski, Vladyslav Koba",
       "gm_text": "David Rottelman"
     },
     "Seychelles": {
@@ -12198,6 +12844,10 @@
       "region": "Africa",
       "sub_region": "East Africa",
       "region_display": "Africa - East Africa",
+      "total_website_operators": 2,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 1,
       "unmapped_operators": 1,
@@ -12214,6 +12864,10 @@
       "region": "Africa",
       "sub_region": "West Africa",
       "region_display": "Africa - West Africa",
+      "total_website_operators": 2,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 1,
       "unmapped_operators": 1,
@@ -12232,10 +12886,14 @@
       "region": "Europe",
       "sub_region": "Central Europe",
       "region_display": "Europe - Central Europe",
-      "total_operators": 3,
-      "mapped_operators": 2,
+      "total_website_operators": 3,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 1,
+      "total_operators": 4,
+      "mapped_operators": 3,
       "unmapped_operators": 1,
-      "mapping_label": "2 of 3 operators mapped",
+      "mapping_label": "3 of 4 operators mapped",
       "kams": [
         "Vladyslav Koba",
         "Zdravko Stambolov"
@@ -12251,10 +12909,14 @@
       "region": "Europe",
       "sub_region": "Southeast Europe / Balkans",
       "region_display": "Europe - Southeast Europe / Balkans",
-      "total_operators": 3,
-      "mapped_operators": 1,
+      "total_website_operators": 3,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 1,
+      "total_operators": 4,
+      "mapped_operators": 2,
       "unmapped_operators": 2,
-      "mapping_label": "1 of 3 operators mapped",
+      "mapping_label": "2 of 4 operators mapped",
       "kams": [
         "Zdravko Stambolov"
       ],
@@ -12269,6 +12931,10 @@
       "region": "Africa",
       "sub_region": "East Africa",
       "region_display": "Africa - East Africa",
+      "total_website_operators": 4,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 4,
+      "kam_only_operators": 0,
       "total_operators": 4,
       "mapped_operators": 0,
       "unmapped_operators": 4,
@@ -12283,20 +12949,25 @@
       "region": "Africa",
       "sub_region": "Southern Africa",
       "region_display": "Africa - Southern Africa",
-      "total_operators": 5,
-      "mapped_operators": 2,
+      "total_website_operators": 5,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 3,
+      "kam_only_operators": 1,
+      "total_operators": 6,
+      "mapped_operators": 3,
       "unmapped_operators": 3,
-      "mapping_label": "2 of 5 operators mapped",
+      "mapping_label": "3 of 6 operators mapped",
       "kams": [
         "Eli Krakauer",
         "George Moeng",
-        "Joseph Kariuki"
+        "Joseph Kariuki",
+        "Niraj Kumar"
       ],
       "gms": [
         "Rajneesh Kapur",
         "Sunil Prasad"
       ],
-      "kam_text": "Eli Krakauer, George Moeng, Joseph Kariuki",
+      "kam_text": "Eli Krakauer, George Moeng, Joseph Kariuki, Niraj Kumar",
       "gm_text": "Rajneesh Kapur; Sunil Prasad"
     },
     "South Sudan": {
@@ -12304,6 +12975,10 @@
       "region": "Africa",
       "sub_region": "East Africa",
       "region_display": "Africa - East Africa",
+      "total_website_operators": 3,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 3,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 0,
       "unmapped_operators": 3,
@@ -12318,10 +12993,14 @@
       "region": "Europe",
       "sub_region": "Western Europe",
       "region_display": "Europe - Western Europe",
-      "total_operators": 12,
-      "mapped_operators": 7,
+      "total_website_operators": 12,
+      "matched_website_operators": 7,
+      "unmatched_website_operators": 5,
+      "kam_only_operators": 1,
+      "total_operators": 13,
+      "mapped_operators": 8,
       "unmapped_operators": 5,
-      "mapping_label": "7 of 12 operators mapped",
+      "mapping_label": "8 of 13 operators mapped",
       "kams": [
         "Anna Carolina Antunes",
         "Besma Bourjini",
@@ -12341,6 +13020,10 @@
       "region": "MENA",
       "sub_region": "South Asia",
       "region_display": "MENA - South Asia",
+      "total_website_operators": 4,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 4,
       "mapped_operators": 2,
       "unmapped_operators": 2,
@@ -12359,6 +13042,10 @@
       "region": "Africa",
       "sub_region": "North Africa",
       "region_display": "Africa - North Africa",
+      "total_website_operators": 3,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 3,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 0,
       "unmapped_operators": 3,
@@ -12373,6 +13060,10 @@
       "region": "Europe",
       "sub_region": "Northern Europe",
       "region_display": "Europe - Northern Europe",
+      "total_website_operators": 7,
+      "matched_website_operators": 3,
+      "unmatched_website_operators": 4,
+      "kam_only_operators": 0,
       "total_operators": 7,
       "mapped_operators": 3,
       "unmapped_operators": 4,
@@ -12391,6 +13082,10 @@
       "region": "Europe",
       "sub_region": "Central Europe",
       "region_display": "Europe - Central Europe",
+      "total_website_operators": 6,
+      "matched_website_operators": 5,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 6,
       "mapped_operators": 5,
       "unmapped_operators": 1,
@@ -12412,6 +13107,10 @@
       "region": "MENA",
       "sub_region": "Levant",
       "region_display": "MENA - Levant",
+      "total_website_operators": 2,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 0,
       "unmapped_operators": 2,
@@ -12426,10 +13125,14 @@
       "region": "APAC",
       "sub_region": "East Asia",
       "region_display": "APAC - East Asia",
-      "total_operators": 3,
-      "mapped_operators": 1,
+      "total_website_operators": 3,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 1,
+      "total_operators": 4,
+      "mapped_operators": 2,
       "unmapped_operators": 2,
-      "mapping_label": "1 of 3 operators mapped",
+      "mapping_label": "2 of 4 operators mapped",
       "kams": [
         "Bernard Sin"
       ],
@@ -12444,10 +13147,14 @@
       "region": "APAC",
       "sub_region": "Southeast Asia",
       "region_display": "APAC - Southeast Asia",
-      "total_operators": 3,
-      "mapped_operators": 2,
+      "total_website_operators": 3,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 1,
+      "total_operators": 4,
+      "mapped_operators": 3,
       "unmapped_operators": 1,
-      "mapping_label": "2 of 3 operators mapped",
+      "mapping_label": "3 of 4 operators mapped",
       "kams": [
         "Nishad Majeed"
       ],
@@ -12462,6 +13169,10 @@
       "region": "APAC",
       "sub_region": "Southeast Asia",
       "region_display": "APAC - Southeast Asia",
+      "total_website_operators": 2,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 0,
       "unmapped_operators": 2,
@@ -12476,6 +13187,10 @@
       "region": "APAC",
       "sub_region": "South Pacific / Oceania",
       "region_display": "APAC - South Pacific / Oceania",
+      "total_website_operators": 2,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 0,
       "unmapped_operators": 2,
@@ -12490,6 +13205,10 @@
       "region": "LATAM",
       "sub_region": "Caribbean",
       "region_display": "LATAM - Caribbean",
+      "total_website_operators": 3,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 3,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 0,
       "unmapped_operators": 3,
@@ -12504,6 +13223,10 @@
       "region": "APAC",
       "sub_region": "South Pacific / Oceania",
       "region_display": "APAC - South Pacific / Oceania",
+      "total_website_operators": 1,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 1,
       "mapped_operators": 0,
       "unmapped_operators": 1,
@@ -12518,6 +13241,10 @@
       "region": "MENA",
       "sub_region": "Central Asia",
       "region_display": "MENA - Central Asia",
+      "total_website_operators": 7,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 5,
+      "kam_only_operators": 0,
       "total_operators": 7,
       "mapped_operators": 2,
       "unmapped_operators": 5,
@@ -12536,6 +13263,10 @@
       "region": "Africa",
       "sub_region": "East Africa",
       "region_display": "Africa - East Africa",
+      "total_website_operators": 4,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 3,
+      "kam_only_operators": 0,
       "total_operators": 4,
       "mapped_operators": 1,
       "unmapped_operators": 3,
@@ -12554,6 +13285,10 @@
       "region": "Africa",
       "sub_region": "West Africa",
       "region_display": "Africa - West Africa",
+      "total_website_operators": 2,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 1,
       "unmapped_operators": 1,
@@ -12572,6 +13307,10 @@
       "region": "Africa",
       "sub_region": "North Africa",
       "region_display": "Africa - North Africa",
+      "total_website_operators": 3,
+      "matched_website_operators": 3,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 3,
       "unmapped_operators": 0,
@@ -12591,6 +13330,10 @@
       "region": "MENA",
       "sub_region": "MECA/EU Bridge",
       "region_display": "MENA - MECA/EU Bridge",
+      "total_website_operators": 7,
+      "matched_website_operators": 4,
+      "unmatched_website_operators": 3,
+      "kam_only_operators": 0,
       "total_operators": 7,
       "mapped_operators": 4,
       "unmapped_operators": 3,
@@ -12609,6 +13352,10 @@
       "region": "MENA",
       "sub_region": "Central Asia",
       "region_display": "MENA - Central Asia",
+      "total_website_operators": 2,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 0,
       "unmapped_operators": 2,
@@ -12623,26 +13370,40 @@
       "region": "MENA",
       "sub_region": "Gulf / GCC",
       "region_display": "MENA - Gulf / GCC",
-      "total_operators": 3,
-      "mapped_operators": 2,
+      "total_website_operators": 3,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 4,
+      "total_operators": 7,
+      "mapped_operators": 6,
       "unmapped_operators": 1,
-      "mapping_label": "2 of 3 operators mapped",
+      "mapping_label": "6 of 7 operators mapped",
       "kams": [
+        "Dalibor Mladenovski",
+        "Eli Krakauer",
         "Eyad Amoum",
+        "George Moeng",
         "Mohammad Hajali",
+        "Nishad Majeed",
         "Sherif Malaty"
       ],
       "gms": [
-        "Bassam Madi"
+        "Albert Lee",
+        "Bassam Madi",
+        "Sunil Prasad"
       ],
-      "kam_text": "Eyad Amoum, Mohammad Hajali, Sherif Malaty",
-      "gm_text": "Bassam Madi"
+      "kam_text": "Dalibor Mladenovski, Eli Krakauer, Eyad Amoum, George Moeng, Mohammad Hajali, Nishad Majeed, Sherif Malaty",
+      "gm_text": "Albert Lee; Bassam Madi; Sunil Prasad"
     },
     "URUGUAY": {
       "country": "URUGUAY",
       "region": "LATAM",
       "sub_region": "South America",
       "region_display": "LATAM - South America",
+      "total_website_operators": 3,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 3,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 0,
       "unmapped_operators": 3,
@@ -12657,6 +13418,10 @@
       "region": "Africa",
       "sub_region": "East Africa",
       "region_display": "Africa - East Africa",
+      "total_website_operators": 3,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 2,
       "unmapped_operators": 1,
@@ -12678,6 +13443,10 @@
       "region": "MENA",
       "sub_region": "Eastern Europe",
       "region_display": "MENA - Eastern Europe",
+      "total_website_operators": 4,
+      "matched_website_operators": 3,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 4,
       "mapped_operators": 3,
       "unmapped_operators": 1,
@@ -12696,10 +13465,14 @@
       "region": "Europe",
       "sub_region": "Western Europe",
       "region_display": "Europe - Western Europe",
-      "total_operators": 26,
-      "mapped_operators": 17,
+      "total_website_operators": 26,
+      "matched_website_operators": 17,
+      "unmatched_website_operators": 9,
+      "kam_only_operators": 1,
+      "total_operators": 27,
+      "mapped_operators": 18,
       "unmapped_operators": 9,
-      "mapping_label": "17 of 26 operators mapped",
+      "mapping_label": "18 of 27 operators mapped",
       "kams": [
         "Branko Prskalo",
         "Pietro Saia"
@@ -12715,28 +13488,43 @@
       "region": "LATAM",
       "sub_region": "North America",
       "region_display": "LATAM - North America",
-      "total_operators": 4,
-      "mapped_operators": 3,
+      "total_website_operators": 4,
+      "matched_website_operators": 3,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 24,
+      "total_operators": 28,
+      "mapped_operators": 27,
       "unmapped_operators": 1,
-      "mapping_label": "3 of 4 operators mapped",
+      "mapping_label": "27 of 28 operators mapped",
       "kams": [
+        "Dalibor Mladenovski",
         "Daniel Cunnie",
         "Deepak Gulati",
+        "Esteban Aguerre",
         "Ian Gebbett",
         "Igor Angjusev",
-        "Saba Raja"
+        "Nermin Akyildiz",
+        "Saba Raja",
+        "Veronique Geluykens"
       ],
       "gms": [
+        "Albert Lee",
+        "Barbara Gurjao",
+        "David Rottelman",
         "Rajneesh Kapur"
       ],
-      "kam_text": "Daniel Cunnie, Deepak Gulati, Ian Gebbett, Igor Angjusev, Saba Raja",
-      "gm_text": "Rajneesh Kapur"
+      "kam_text": "Dalibor Mladenovski, Daniel Cunnie, Deepak Gulati, Esteban Aguerre, Ian Gebbett, Igor Angjusev, Nermin Akyildiz, Saba Raja, Veronique Geluykens",
+      "gm_text": "Albert Lee; Barbara Gurjao; David Rottelman; Rajneesh Kapur"
     },
     "Uzbekistan": {
       "country": "Uzbekistan",
       "region": "MENA",
       "sub_region": "Central Asia",
       "region_display": "MENA - Central Asia",
+      "total_website_operators": 7,
+      "matched_website_operators": 3,
+      "unmatched_website_operators": 4,
+      "kam_only_operators": 0,
       "total_operators": 7,
       "mapped_operators": 3,
       "unmapped_operators": 4,
@@ -12755,6 +13543,10 @@
       "region": "APAC",
       "sub_region": "South Pacific / Oceania",
       "region_display": "APAC - South Pacific / Oceania",
+      "total_website_operators": 2,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 2,
       "mapped_operators": 0,
       "unmapped_operators": 2,
@@ -12769,6 +13561,10 @@
       "region": "LATAM",
       "sub_region": "South America",
       "region_display": "LATAM - South America",
+      "total_website_operators": 3,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 1,
       "unmapped_operators": 2,
@@ -12787,6 +13583,10 @@
       "region": "APAC",
       "sub_region": "Southeast Asia",
       "region_display": "APAC - Southeast Asia",
+      "total_website_operators": 3,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 2,
       "unmapped_operators": 1,
@@ -12805,6 +13605,10 @@
       "region": "MENA",
       "sub_region": "Yemen",
       "region_display": "MENA - Yemen",
+      "total_website_operators": 3,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 3,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 0,
       "unmapped_operators": 3,
@@ -12819,6 +13623,10 @@
       "region": "Africa",
       "sub_region": "Southern Africa",
       "region_display": "Africa - Southern Africa",
+      "total_website_operators": 3,
+      "matched_website_operators": 2,
+      "unmatched_website_operators": 1,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 2,
       "unmapped_operators": 1,
@@ -12838,6 +13646,10 @@
       "region": "Africa",
       "sub_region": "Southern Africa",
       "region_display": "Africa - Southern Africa",
+      "total_website_operators": 3,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 1,
       "unmapped_operators": 2,
@@ -12856,6 +13668,10 @@
       "region": "APAC",
       "sub_region": "East Asia",
       "region_display": "APAC - East Asia",
+      "total_website_operators": 3,
+      "matched_website_operators": 1,
+      "unmatched_website_operators": 2,
+      "kam_only_operators": 0,
       "total_operators": 3,
       "mapped_operators": 1,
       "unmapped_operators": 2,
@@ -12868,6 +13684,76 @@
       ],
       "kam_text": "Vladyslav Koba",
       "gm_text": "David Rottelman"
+    }
+  },
+  "non_website_territories": {
+    "Guam": {
+      "country": "Guam",
+      "region": "APAC",
+      "sub_region": "Pacific",
+      "region_display": "APAC - Pacific",
+      "total_website_operators": 0,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 1,
+      "total_operators": 1,
+      "mapped_operators": 1,
+      "unmapped_operators": 0,
+      "mapping_label": "1 of 1 operators mapped",
+      "kams": [
+        "Dalibor Mladenovski"
+      ],
+      "gms": [
+        "Albert Lee"
+      ],
+      "kam_text": "Dalibor Mladenovski",
+      "gm_text": "Albert Lee"
+    },
+    "Aruba": {
+      "country": "Aruba",
+      "region": "LATAM",
+      "sub_region": "Caribbean",
+      "region_display": "LATAM - Caribbean",
+      "total_website_operators": 0,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 1,
+      "total_operators": 1,
+      "mapped_operators": 1,
+      "unmapped_operators": 0,
+      "mapping_label": "1 of 1 operators mapped",
+      "kams": [
+        "Igor Angjusev"
+      ],
+      "gms": [
+        "Rajneesh Kapur"
+      ],
+      "kam_text": "Igor Angjusev",
+      "gm_text": "Rajneesh Kapur"
+    },
+    "Bahamas": {
+      "country": "Bahamas",
+      "region": "LATAM",
+      "sub_region": "Caribbean",
+      "region_display": "LATAM - Caribbean",
+      "total_website_operators": 0,
+      "matched_website_operators": 0,
+      "unmatched_website_operators": 0,
+      "kam_only_operators": 4,
+      "total_operators": 4,
+      "mapped_operators": 4,
+      "unmapped_operators": 0,
+      "mapping_label": "4 of 4 operators mapped",
+      "kams": [
+        "Esteban Aguerre",
+        "Ian Gebbett"
+      ],
+      "gms": [
+        "Barbara Gurjao",
+        "Rajneesh Kapur"
+      ],
+      "kam_text": "Esteban Aguerre, Ian Gebbett",
+      "gm_text": "Barbara Gurjao; Rajneesh Kapur"
     }
   },
   "website_operators": {
@@ -29700,6 +30586,3456 @@
       "needs_confirmation": false,
       "confirm_note": "",
       "kam_matches": []
+    }
+  },
+  "kam_only_operators": {
+    "Kenya||Airtel Africa HQ": {
+      "country": "Kenya",
+      "operator": "Airtel Africa HQ",
+      "on_website_country_list": true,
+      "region": "Africa",
+      "sub_region": "East Africa",
+      "region_display": "Africa - East Africa",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Niraj Kumar"
+      ],
+      "gms": [
+        "Rajneesh Kapur",
+        "Sunil Prasad"
+      ],
+      "kam_text": "Niraj Kumar",
+      "gm_text": "Rajneesh Kapur; Sunil Prasad",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "Africa",
+          "sub_region": "East Africa",
+          "region_display": "Africa - East Africa",
+          "country": "Kenya",
+          "operator": "Airtel Africa HQ",
+          "kam": "Niraj Kumar",
+          "gm": "Rajneesh Kapur; Sunil Prasad",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Botswana||BoFiNet (Botswana Fibre Networks)": {
+      "country": "Botswana",
+      "operator": "BoFiNet (Botswana Fibre Networks)",
+      "on_website_country_list": true,
+      "region": "Africa",
+      "sub_region": "Southern Africa",
+      "region_display": "Africa - Southern Africa",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "George Moeng"
+      ],
+      "gms": [
+        "Sunil Prasad"
+      ],
+      "kam_text": "George Moeng",
+      "gm_text": "Sunil Prasad",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "Africa",
+          "sub_region": "Southern Africa",
+          "region_display": "Africa - Southern Africa",
+          "country": "Botswana",
+          "operator": "BoFiNet (Botswana Fibre Networks)",
+          "kam": "George Moeng",
+          "gm": "Sunil Prasad",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Canada||TATA Communications (Canada) Ltd.": {
+      "country": "Canada",
+      "operator": "TATA Communications (Canada) Ltd.",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "North America",
+      "region_display": "LATAM - North America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Niraj Kumar"
+      ],
+      "gms": [
+        "Sunil Prasad"
+      ],
+      "kam_text": "Niraj Kumar",
+      "gm_text": "Sunil Prasad",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "North America",
+          "region_display": "LATAM - North America",
+          "country": "Canada",
+          "operator": "TATA Communications (Canada) Ltd.",
+          "kam": "Niraj Kumar",
+          "gm": "Sunil Prasad",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "India||Nokia Siemens Networks India": {
+      "country": "India",
+      "operator": "Nokia Siemens Networks India",
+      "on_website_country_list": true,
+      "region": "MENA",
+      "sub_region": "South Asia",
+      "region_display": "MENA - South Asia",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Niraj Kumar"
+      ],
+      "gms": [
+        "Sunil Prasad"
+      ],
+      "kam_text": "Niraj Kumar",
+      "gm_text": "Sunil Prasad",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "MENA",
+          "sub_region": "South Asia",
+          "region_display": "MENA - South Asia",
+          "country": "India",
+          "operator": "Nokia Siemens Networks India",
+          "kam": "Niraj Kumar",
+          "gm": "Sunil Prasad",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "India||Tata Communications India": {
+      "country": "India",
+      "operator": "Tata Communications India",
+      "on_website_country_list": true,
+      "region": "MENA",
+      "sub_region": "South Asia",
+      "region_display": "MENA - South Asia",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Niraj Kumar"
+      ],
+      "gms": [
+        "Sunil Prasad"
+      ],
+      "kam_text": "Niraj Kumar",
+      "gm_text": "Sunil Prasad",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "MENA",
+          "sub_region": "South Asia",
+          "region_display": "MENA - South Asia",
+          "country": "India",
+          "operator": "Tata Communications India",
+          "kam": "Niraj Kumar",
+          "gm": "Sunil Prasad",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Israel||Monogoto Israel": {
+      "country": "Israel",
+      "operator": "Monogoto Israel",
+      "on_website_country_list": true,
+      "region": "MENA",
+      "sub_region": "Levant",
+      "region_display": "MENA - Levant",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Eli Krakauer",
+        "Veronique Geluykens"
+      ],
+      "gms": [
+        "David Rottelman",
+        "Sunil Prasad"
+      ],
+      "kam_text": "Eli Krakauer, Veronique Geluykens",
+      "gm_text": "David Rottelman; Sunil Prasad",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "MENA",
+          "sub_region": "Levant",
+          "region_display": "MENA - Levant",
+          "country": "Israel",
+          "operator": "Monogoto Israel",
+          "kam": "Eli Krakauer",
+          "gm": "Sunil Prasad",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        },
+        {
+          "region": "MENA",
+          "sub_region": "Levant",
+          "region_display": "MENA - Levant",
+          "country": "Israel",
+          "operator": "Monogoto Israel",
+          "kam": "Veronique Geluykens",
+          "gm": "David Rottelman",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Israel||Voye Global Connectivity Ltd Israel": {
+      "country": "Israel",
+      "operator": "Voye Global Connectivity Ltd Israel",
+      "on_website_country_list": true,
+      "region": "MENA",
+      "sub_region": "Levant",
+      "region_display": "MENA - Levant",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "George Moeng"
+      ],
+      "gms": [],
+      "kam_text": "George Moeng",
+      "gm_text": "",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "MENA",
+          "sub_region": "Levant",
+          "region_display": "MENA - Levant",
+          "country": "Israel",
+          "operator": "Voye Global Connectivity Ltd Israel",
+          "kam": "George Moeng",
+          "gm": "",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Israel||Webbing_Telroaming Advanced Communication Solution Ltd.": {
+      "country": "Israel",
+      "operator": "Webbing_Telroaming Advanced Communication Solution Ltd.",
+      "on_website_country_list": true,
+      "region": "MENA",
+      "sub_region": "Levant",
+      "region_display": "MENA - Levant",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Eli Krakauer",
+        "George Moeng",
+        "Veronique Geluykens"
+      ],
+      "gms": [
+        "David Rottelman",
+        "Sunil Prasad"
+      ],
+      "kam_text": "Eli Krakauer, George Moeng, Veronique Geluykens",
+      "gm_text": "David Rottelman; Sunil Prasad",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "MENA",
+          "sub_region": "Levant",
+          "region_display": "MENA - Levant",
+          "country": "Israel",
+          "operator": "Webbing_Telroaming Advanced Communication Solution Ltd.",
+          "kam": "Eli Krakauer",
+          "gm": "Sunil Prasad",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        },
+        {
+          "region": "MENA",
+          "sub_region": "Levant",
+          "region_display": "MENA - Levant",
+          "country": "Israel",
+          "operator": "Webbing_Telroaming Advanced Communication Solution Ltd.",
+          "kam": "George Moeng",
+          "gm": "Sunil Prasad",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        },
+        {
+          "region": "MENA",
+          "sub_region": "Levant",
+          "region_display": "MENA - Levant",
+          "country": "Israel",
+          "operator": "Webbing_Telroaming Advanced Communication Solution Ltd.",
+          "kam": "Veronique Geluykens",
+          "gm": "David Rottelman",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Nigeria||Systegra Technologies Ltd": {
+      "country": "Nigeria",
+      "operator": "Systegra Technologies Ltd",
+      "on_website_country_list": true,
+      "region": "Africa",
+      "sub_region": "West Africa",
+      "region_display": "Africa - West Africa",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Niraj Kumar"
+      ],
+      "gms": [],
+      "kam_text": "Niraj Kumar",
+      "gm_text": "",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "Africa",
+          "sub_region": "West Africa",
+          "region_display": "Africa - West Africa",
+          "country": "Nigeria",
+          "operator": "Systegra Technologies Ltd",
+          "kam": "Niraj Kumar",
+          "gm": "",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "South Africa||MTN Group": {
+      "country": "South Africa",
+      "operator": "MTN Group",
+      "on_website_country_list": true,
+      "region": "Africa",
+      "sub_region": "Southern Africa",
+      "region_display": "Africa - Southern Africa",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Niraj Kumar"
+      ],
+      "gms": [
+        "Sunil Prasad"
+      ],
+      "kam_text": "Niraj Kumar",
+      "gm_text": "Sunil Prasad",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "Africa",
+          "sub_region": "Southern Africa",
+          "region_display": "Africa - Southern Africa",
+          "country": "South Africa",
+          "operator": "MTN Group",
+          "kam": "Niraj Kumar",
+          "gm": "Sunil Prasad",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "UAE||Bayobab (former MTN GlobalConnect)": {
+      "country": "UAE",
+      "operator": "Bayobab (former MTN GlobalConnect)",
+      "on_website_country_list": true,
+      "region": "MENA",
+      "sub_region": "Gulf / GCC",
+      "region_display": "MENA - Gulf / GCC",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Eli Krakauer",
+        "George Moeng"
+      ],
+      "gms": [
+        "Sunil Prasad"
+      ],
+      "kam_text": "Eli Krakauer, George Moeng",
+      "gm_text": "Sunil Prasad",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "MENA",
+          "sub_region": "Gulf / GCC",
+          "region_display": "MENA - Gulf / GCC",
+          "country": "UAE",
+          "operator": "Bayobab (former MTN GlobalConnect)",
+          "kam": "Eli Krakauer",
+          "gm": "Sunil Prasad",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        },
+        {
+          "region": "MENA",
+          "sub_region": "Gulf / GCC",
+          "region_display": "MENA - Gulf / GCC",
+          "country": "UAE",
+          "operator": "Bayobab (former MTN GlobalConnect)",
+          "kam": "George Moeng",
+          "gm": "",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "AUSTRALIA||KDDI Australia Pty Limited": {
+      "country": "AUSTRALIA",
+      "operator": "KDDI Australia Pty Limited",
+      "on_website_country_list": true,
+      "region": "APAC",
+      "sub_region": "South Pacific / Oceania",
+      "region_display": "APAC - South Pacific / Oceania",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Dalibor Mladenovski"
+      ],
+      "gms": [
+        "Albert Lee"
+      ],
+      "kam_text": "Dalibor Mladenovski",
+      "gm_text": "Albert Lee",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "APAC",
+          "sub_region": "South Pacific / Oceania",
+          "region_display": "APAC - South Pacific / Oceania",
+          "country": "AUSTRALIA",
+          "operator": "KDDI Australia Pty Limited",
+          "kam": "Dalibor Mladenovski",
+          "gm": "Albert Lee",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "AUSTRALIA||Vocus Communications Australia": {
+      "country": "AUSTRALIA",
+      "operator": "Vocus Communications Australia",
+      "on_website_country_list": true,
+      "region": "APAC",
+      "sub_region": "South Pacific / Oceania",
+      "region_display": "APAC - South Pacific / Oceania",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Shankar Maniraj"
+      ],
+      "gms": [
+        "Albert Lee"
+      ],
+      "kam_text": "Shankar Maniraj",
+      "gm_text": "Albert Lee",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "APAC",
+          "sub_region": "South Pacific / Oceania",
+          "region_display": "APAC - South Pacific / Oceania",
+          "country": "AUSTRALIA",
+          "operator": "Vocus Communications Australia",
+          "kam": "Shankar Maniraj",
+          "gm": "Albert Lee",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Belgium||KDDI Europe Limited": {
+      "country": "Belgium",
+      "operator": "KDDI Europe Limited",
+      "on_website_country_list": true,
+      "region": "Europe",
+      "sub_region": "Western Europe",
+      "region_display": "Europe - Western Europe",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Dalibor Mladenovski"
+      ],
+      "gms": [
+        "Albert Lee"
+      ],
+      "kam_text": "Dalibor Mladenovski",
+      "gm_text": "Albert Lee",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "Europe",
+          "sub_region": "Western Europe",
+          "region_display": "Europe - Western Europe",
+          "country": "Belgium",
+          "operator": "KDDI Europe Limited",
+          "kam": "Dalibor Mladenovski",
+          "gm": "Albert Lee",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "BRUNEI||Unified National Networks (UNN) Brunei": {
+      "country": "BRUNEI",
+      "operator": "Unified National Networks (UNN) Brunei",
+      "on_website_country_list": true,
+      "region": "APAC",
+      "sub_region": "Southeast Asia",
+      "region_display": "APAC - Southeast Asia",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Dushendra Balakrishnan"
+      ],
+      "gms": [
+        "Albert Lee"
+      ],
+      "kam_text": "Dushendra Balakrishnan",
+      "gm_text": "Albert Lee",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "APAC",
+          "sub_region": "Southeast Asia",
+          "region_display": "APAC - Southeast Asia",
+          "country": "BRUNEI",
+          "operator": "Unified National Networks (UNN) Brunei",
+          "kam": "Dushendra Balakrishnan",
+          "gm": "Albert Lee",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "BRUNEI||Unified National Networks Sdn Bhd": {
+      "country": "BRUNEI",
+      "operator": "Unified National Networks Sdn Bhd",
+      "on_website_country_list": true,
+      "region": "APAC",
+      "sub_region": "Southeast Asia",
+      "region_display": "APAC - Southeast Asia",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Dushendra Balakrishnan"
+      ],
+      "gms": [
+        "Albert Lee"
+      ],
+      "kam_text": "Dushendra Balakrishnan",
+      "gm_text": "Albert Lee",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "APAC",
+          "sub_region": "Southeast Asia",
+          "region_display": "APAC - Southeast Asia",
+          "country": "BRUNEI",
+          "operator": "Unified National Networks Sdn Bhd",
+          "kam": "Dushendra Balakrishnan",
+          "gm": "Albert Lee",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "CHINA||263.com": {
+      "country": "CHINA",
+      "operator": "263.com",
+      "on_website_country_list": true,
+      "region": "APAC",
+      "sub_region": "East Asia",
+      "region_display": "APAC - East Asia",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Dalibor Mladenovski"
+      ],
+      "gms": [
+        "Albert Lee"
+      ],
+      "kam_text": "Dalibor Mladenovski",
+      "gm_text": "Albert Lee",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "APAC",
+          "sub_region": "East Asia",
+          "region_display": "APAC - East Asia",
+          "country": "CHINA",
+          "operator": "263.com",
+          "kam": "Dalibor Mladenovski",
+          "gm": "Albert Lee",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "CHINA||MTX Connect Hong Kong": {
+      "country": "CHINA",
+      "operator": "MTX Connect Hong Kong",
+      "on_website_country_list": true,
+      "region": "APAC",
+      "sub_region": "East Asia",
+      "region_display": "APAC - East Asia",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Dalibor Mladenovski"
+      ],
+      "gms": [
+        "Albert Lee"
+      ],
+      "kam_text": "Dalibor Mladenovski",
+      "gm_text": "Albert Lee",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "APAC",
+          "sub_region": "East Asia",
+          "region_display": "APAC - East Asia",
+          "country": "CHINA",
+          "operator": "MTX Connect Hong Kong",
+          "kam": "Dalibor Mladenovski",
+          "gm": "Albert Lee",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Guam||Docomo Pacífic": {
+      "country": "Guam",
+      "operator": "Docomo Pacífic",
+      "on_website_country_list": false,
+      "region": "APAC",
+      "sub_region": "Pacific",
+      "region_display": "APAC - Pacific",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Dalibor Mladenovski"
+      ],
+      "gms": [
+        "Albert Lee"
+      ],
+      "kam_text": "Dalibor Mladenovski",
+      "gm_text": "Albert Lee",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "APAC",
+          "sub_region": "Pacific",
+          "region_display": "APAC - Pacific",
+          "country": "Guam",
+          "operator": "Docomo Pacífic",
+          "kam": "Dalibor Mladenovski",
+          "gm": "Albert Lee",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "HONG KONG||China Telecom Global": {
+      "country": "HONG KONG",
+      "operator": "China Telecom Global",
+      "on_website_country_list": true,
+      "region": "APAC",
+      "sub_region": "East Asia",
+      "region_display": "APAC - East Asia",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Dalibor Mladenovski"
+      ],
+      "gms": [
+        "Albert Lee"
+      ],
+      "kam_text": "Dalibor Mladenovski",
+      "gm_text": "Albert Lee",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "APAC",
+          "sub_region": "East Asia",
+          "region_display": "APAC - East Asia",
+          "country": "HONG KONG",
+          "operator": "China Telecom Global",
+          "kam": "Dalibor Mladenovski",
+          "gm": "Albert Lee",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "HONG KONG||EIOTCLUB TECHNOLOGY CO., LIMITED": {
+      "country": "HONG KONG",
+      "operator": "EIOTCLUB TECHNOLOGY CO., LIMITED",
+      "on_website_country_list": true,
+      "region": "APAC",
+      "sub_region": "East Asia",
+      "region_display": "APAC - East Asia",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Dalibor Mladenovski"
+      ],
+      "gms": [
+        "Albert Lee"
+      ],
+      "kam_text": "Dalibor Mladenovski",
+      "gm_text": "Albert Lee",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "APAC",
+          "sub_region": "East Asia",
+          "region_display": "APAC - East Asia",
+          "country": "HONG KONG",
+          "operator": "EIOTCLUB TECHNOLOGY CO., LIMITED",
+          "kam": "Dalibor Mladenovski",
+          "gm": "Albert Lee",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "HONG KONG||Globex Telecom Group (V-TELL)": {
+      "country": "HONG KONG",
+      "operator": "Globex Telecom Group (V-TELL)",
+      "on_website_country_list": true,
+      "region": "APAC",
+      "sub_region": "East Asia",
+      "region_display": "APAC - East Asia",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Dalibor Mladenovski"
+      ],
+      "gms": [
+        "Albert Lee"
+      ],
+      "kam_text": "Dalibor Mladenovski",
+      "gm_text": "Albert Lee",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "APAC",
+          "sub_region": "East Asia",
+          "region_display": "APAC - East Asia",
+          "country": "HONG KONG",
+          "operator": "Globex Telecom Group (V-TELL)",
+          "kam": "Dalibor Mladenovski",
+          "gm": "Albert Lee",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "HONG KONG||Huawei Services (Hong Kong) Co., Ltd.": {
+      "country": "HONG KONG",
+      "operator": "Huawei Services (Hong Kong) Co., Ltd.",
+      "on_website_country_list": true,
+      "region": "APAC",
+      "sub_region": "East Asia",
+      "region_display": "APAC - East Asia",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Dalibor Mladenovski"
+      ],
+      "gms": [
+        "Albert Lee"
+      ],
+      "kam_text": "Dalibor Mladenovski",
+      "gm_text": "Albert Lee",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "APAC",
+          "sub_region": "East Asia",
+          "region_display": "APAC - East Asia",
+          "country": "HONG KONG",
+          "operator": "Huawei Services (Hong Kong) Co., Ltd.",
+          "kam": "Dalibor Mladenovski",
+          "gm": "Albert Lee",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "HONG KONG||Links Field Networks Limited": {
+      "country": "HONG KONG",
+      "operator": "Links Field Networks Limited",
+      "on_website_country_list": true,
+      "region": "APAC",
+      "sub_region": "East Asia",
+      "region_display": "APAC - East Asia",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Dalibor Mladenovski"
+      ],
+      "gms": [
+        "Albert Lee"
+      ],
+      "kam_text": "Dalibor Mladenovski",
+      "gm_text": "Albert Lee",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "APAC",
+          "sub_region": "East Asia",
+          "region_display": "APAC - East Asia",
+          "country": "HONG KONG",
+          "operator": "Links Field Networks Limited",
+          "kam": "Dalibor Mladenovski",
+          "gm": "Albert Lee",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "HONG KONG||Multibyte Info Technology Hong Kong": {
+      "country": "HONG KONG",
+      "operator": "Multibyte Info Technology Hong Kong",
+      "on_website_country_list": true,
+      "region": "APAC",
+      "sub_region": "East Asia",
+      "region_display": "APAC - East Asia",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Dalibor Mladenovski"
+      ],
+      "gms": [
+        "Albert Lee"
+      ],
+      "kam_text": "Dalibor Mladenovski",
+      "gm_text": "Albert Lee",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "APAC",
+          "sub_region": "East Asia",
+          "region_display": "APAC - East Asia",
+          "country": "HONG KONG",
+          "operator": "Multibyte Info Technology Hong Kong",
+          "kam": "Dalibor Mladenovski",
+          "gm": "Albert Lee",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "INDONESIA||PT ARGA SOLUSI TECHNOLOGIES": {
+      "country": "INDONESIA",
+      "operator": "PT ARGA SOLUSI TECHNOLOGIES",
+      "on_website_country_list": true,
+      "region": "APAC",
+      "sub_region": "Southeast Asia",
+      "region_display": "APAC - Southeast Asia",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Dushendra Balakrishnan",
+        "Nishad Majeed"
+      ],
+      "gms": [
+        "Albert Lee"
+      ],
+      "kam_text": "Dushendra Balakrishnan, Nishad Majeed",
+      "gm_text": "Albert Lee",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "APAC",
+          "sub_region": "Southeast Asia",
+          "region_display": "APAC - Southeast Asia",
+          "country": "INDONESIA",
+          "operator": "PT ARGA SOLUSI TECHNOLOGIES",
+          "kam": "Dushendra Balakrishnan",
+          "gm": "Albert Lee",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        },
+        {
+          "region": "APAC",
+          "sub_region": "Southeast Asia",
+          "region_display": "APAC - Southeast Asia",
+          "country": "INDONESIA",
+          "operator": "PT ARGA SOLUSI TECHNOLOGIES",
+          "kam": "Nishad Majeed",
+          "gm": "Albert Lee",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "INDONESIA||Smartfren": {
+      "country": "INDONESIA",
+      "operator": "Smartfren",
+      "on_website_country_list": true,
+      "region": "APAC",
+      "sub_region": "Southeast Asia",
+      "region_display": "APAC - Southeast Asia",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Dushendra Balakrishnan"
+      ],
+      "gms": [
+        "Albert Lee"
+      ],
+      "kam_text": "Dushendra Balakrishnan",
+      "gm_text": "Albert Lee",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "APAC",
+          "sub_region": "Southeast Asia",
+          "region_display": "APAC - Southeast Asia",
+          "country": "INDONESIA",
+          "operator": "Smartfren",
+          "kam": "Dushendra Balakrishnan",
+          "gm": "Albert Lee",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "INDONESIA||Telkom Indonesia": {
+      "country": "INDONESIA",
+      "operator": "Telkom Indonesia",
+      "on_website_country_list": true,
+      "region": "APAC",
+      "sub_region": "Southeast Asia",
+      "region_display": "APAC - Southeast Asia",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Nishad Majeed"
+      ],
+      "gms": [
+        "Albert Lee"
+      ],
+      "kam_text": "Nishad Majeed",
+      "gm_text": "Albert Lee",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "APAC",
+          "sub_region": "Southeast Asia",
+          "region_display": "APAC - Southeast Asia",
+          "country": "INDONESIA",
+          "operator": "Telkom Indonesia",
+          "kam": "Nishad Majeed",
+          "gm": "Albert Lee",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "JAPAN||Internet Initiative Japan": {
+      "country": "JAPAN",
+      "operator": "Internet Initiative Japan",
+      "on_website_country_list": true,
+      "region": "APAC",
+      "sub_region": "East Asia",
+      "region_display": "APAC - East Asia",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Dalibor Mladenovski"
+      ],
+      "gms": [
+        "Albert Lee"
+      ],
+      "kam_text": "Dalibor Mladenovski",
+      "gm_text": "Albert Lee",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "APAC",
+          "sub_region": "East Asia",
+          "region_display": "APAC - East Asia",
+          "country": "JAPAN",
+          "operator": "Internet Initiative Japan",
+          "kam": "Dalibor Mladenovski",
+          "gm": "Albert Lee",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "JAPAN||Rakuten Japan": {
+      "country": "JAPAN",
+      "operator": "Rakuten Japan",
+      "on_website_country_list": true,
+      "region": "APAC",
+      "sub_region": "East Asia",
+      "region_display": "APAC - East Asia",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Dalibor Mladenovski",
+        "Takashi Harada"
+      ],
+      "gms": [
+        "Albert Lee"
+      ],
+      "kam_text": "Dalibor Mladenovski, Takashi Harada",
+      "gm_text": "Albert Lee",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "APAC",
+          "sub_region": "East Asia",
+          "region_display": "APAC - East Asia",
+          "country": "JAPAN",
+          "operator": "Rakuten Japan",
+          "kam": "Dalibor Mladenovski",
+          "gm": "Albert Lee",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        },
+        {
+          "region": "APAC",
+          "sub_region": "East Asia",
+          "region_display": "APAC - East Asia",
+          "country": "JAPAN",
+          "operator": "Rakuten Japan",
+          "kam": "Takashi Harada",
+          "gm": "Albert Lee",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Serbia||Quectel Connectivity Solutions": {
+      "country": "Serbia",
+      "operator": "Quectel Connectivity Solutions",
+      "on_website_country_list": true,
+      "region": "Europe",
+      "sub_region": "Southeast Europe / Balkans",
+      "region_display": "Europe - Southeast Europe / Balkans",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Dalibor Mladenovski"
+      ],
+      "gms": [],
+      "kam_text": "Dalibor Mladenovski",
+      "gm_text": "",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "Europe",
+          "sub_region": "Southeast Europe / Balkans",
+          "region_display": "Europe - Southeast Europe / Balkans",
+          "country": "Serbia",
+          "operator": "Quectel Connectivity Solutions",
+          "kam": "Dalibor Mladenovski",
+          "gm": "",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "SINGAPORE||Rakuten Symphony Singapore": {
+      "country": "SINGAPORE",
+      "operator": "Rakuten Symphony Singapore",
+      "on_website_country_list": true,
+      "region": "APAC",
+      "sub_region": "Southeast Asia",
+      "region_display": "APAC - Southeast Asia",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Takashi Harada"
+      ],
+      "gms": [
+        "Albert Lee"
+      ],
+      "kam_text": "Takashi Harada",
+      "gm_text": "Albert Lee",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "APAC",
+          "sub_region": "Southeast Asia",
+          "region_display": "APAC - Southeast Asia",
+          "country": "SINGAPORE",
+          "operator": "Rakuten Symphony Singapore",
+          "kam": "Takashi Harada",
+          "gm": "Albert Lee",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "TAIWAN||InterAsia Taiwan": {
+      "country": "TAIWAN",
+      "operator": "InterAsia Taiwan",
+      "on_website_country_list": true,
+      "region": "APAC",
+      "sub_region": "East Asia",
+      "region_display": "APAC - East Asia",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Bernard Sin"
+      ],
+      "gms": [],
+      "kam_text": "Bernard Sin",
+      "gm_text": "",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "APAC",
+          "sub_region": "East Asia",
+          "region_display": "APAC - East Asia",
+          "country": "TAIWAN",
+          "operator": "InterAsia Taiwan",
+          "kam": "Bernard Sin",
+          "gm": "",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "THAILAND||Ericsson (Thailand) Limited": {
+      "country": "THAILAND",
+      "operator": "Ericsson (Thailand) Limited",
+      "on_website_country_list": true,
+      "region": "APAC",
+      "sub_region": "Southeast Asia",
+      "region_display": "APAC - Southeast Asia",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Nishad Majeed"
+      ],
+      "gms": [
+        "Albert Lee"
+      ],
+      "kam_text": "Nishad Majeed",
+      "gm_text": "Albert Lee",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "APAC",
+          "sub_region": "Southeast Asia",
+          "region_display": "APAC - Southeast Asia",
+          "country": "THAILAND",
+          "operator": "Ericsson (Thailand) Limited",
+          "kam": "Nishad Majeed",
+          "gm": "Albert Lee",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "UAE||DTAC DUBAI": {
+      "country": "UAE",
+      "operator": "DTAC DUBAI",
+      "on_website_country_list": true,
+      "region": "MENA",
+      "sub_region": "Gulf / GCC",
+      "region_display": "MENA - Gulf / GCC",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Nishad Majeed"
+      ],
+      "gms": [
+        "Albert Lee"
+      ],
+      "kam_text": "Nishad Majeed",
+      "gm_text": "Albert Lee",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "MENA",
+          "sub_region": "Gulf / GCC",
+          "region_display": "MENA - Gulf / GCC",
+          "country": "UAE",
+          "operator": "DTAC DUBAI",
+          "kam": "Nishad Majeed",
+          "gm": "Albert Lee",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "UAE||KDDI Asia Pacific Pte Ltd UAE": {
+      "country": "UAE",
+      "operator": "KDDI Asia Pacific Pte Ltd UAE",
+      "on_website_country_list": true,
+      "region": "MENA",
+      "sub_region": "Gulf / GCC",
+      "region_display": "MENA - Gulf / GCC",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Dalibor Mladenovski"
+      ],
+      "gms": [
+        "Albert Lee"
+      ],
+      "kam_text": "Dalibor Mladenovski",
+      "gm_text": "Albert Lee",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "MENA",
+          "sub_region": "Gulf / GCC",
+          "region_display": "MENA - Gulf / GCC",
+          "country": "UAE",
+          "operator": "KDDI Asia Pacific Pte Ltd UAE",
+          "kam": "Dalibor Mladenovski",
+          "gm": "Albert Lee",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "UAE||KDDI MIDDLE EAST UAE": {
+      "country": "UAE",
+      "operator": "KDDI MIDDLE EAST UAE",
+      "on_website_country_list": true,
+      "region": "MENA",
+      "sub_region": "Gulf / GCC",
+      "region_display": "MENA - Gulf / GCC",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Dalibor Mladenovski"
+      ],
+      "gms": [
+        "Albert Lee"
+      ],
+      "kam_text": "Dalibor Mladenovski",
+      "gm_text": "Albert Lee",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "MENA",
+          "sub_region": "Gulf / GCC",
+          "region_display": "MENA - Gulf / GCC",
+          "country": "UAE",
+          "operator": "KDDI MIDDLE EAST UAE",
+          "kam": "Dalibor Mladenovski",
+          "gm": "Albert Lee",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "United States||KDDI America": {
+      "country": "United States",
+      "operator": "KDDI America",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "North America",
+      "region_display": "LATAM - North America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Dalibor Mladenovski"
+      ],
+      "gms": [
+        "Albert Lee"
+      ],
+      "kam_text": "Dalibor Mladenovski",
+      "gm_text": "Albert Lee",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "North America",
+          "region_display": "LATAM - North America",
+          "country": "United States",
+          "operator": "KDDI America",
+          "kam": "Dalibor Mladenovski",
+          "gm": "Albert Lee",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Armenia||NOVATECH LLC": {
+      "country": "Armenia",
+      "operator": "NOVATECH LLC",
+      "on_website_country_list": true,
+      "region": "MENA",
+      "sub_region": "South Caucasus",
+      "region_display": "MENA - South Caucasus",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Vladyslav Koba"
+      ],
+      "gms": [
+        "David Rottelman"
+      ],
+      "kam_text": "Vladyslav Koba",
+      "gm_text": "David Rottelman",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "MENA",
+          "sub_region": "South Caucasus",
+          "region_display": "MENA - South Caucasus",
+          "country": "Armenia",
+          "operator": "NOVATECH LLC",
+          "kam": "Vladyslav Koba",
+          "gm": "David Rottelman",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Croatia||Telemach Croatia (formerly Tele2)": {
+      "country": "Croatia",
+      "operator": "Telemach Croatia (formerly Tele2)",
+      "on_website_country_list": true,
+      "region": "Europe",
+      "sub_region": "Southeast Europe / Balkans",
+      "region_display": "Europe - Southeast Europe / Balkans",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Zdravko Stambolov"
+      ],
+      "gms": [],
+      "kam_text": "Zdravko Stambolov",
+      "gm_text": "",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "Europe",
+          "sub_region": "Southeast Europe / Balkans",
+          "region_display": "Europe - Southeast Europe / Balkans",
+          "country": "Croatia",
+          "operator": "Telemach Croatia (formerly Tele2)",
+          "kam": "Zdravko Stambolov",
+          "gm": "",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Cyprus||Flo Live Cyprus": {
+      "country": "Cyprus",
+      "operator": "Flo Live Cyprus",
+      "on_website_country_list": true,
+      "region": "MENA",
+      "sub_region": "MECA/EU Bridge",
+      "region_display": "MENA - MECA/EU Bridge",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Veronique Geluykens"
+      ],
+      "gms": [
+        "David Rottelman"
+      ],
+      "kam_text": "Veronique Geluykens",
+      "gm_text": "David Rottelman",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "MENA",
+          "sub_region": "MECA/EU Bridge",
+          "region_display": "MENA - MECA/EU Bridge",
+          "country": "Cyprus",
+          "operator": "Flo Live Cyprus",
+          "kam": "Veronique Geluykens",
+          "gm": "David Rottelman",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Estonia||Narayana OU Estonia": {
+      "country": "Estonia",
+      "operator": "Narayana OU Estonia",
+      "on_website_country_list": true,
+      "region": "Europe",
+      "sub_region": "Northern Europe",
+      "region_display": "Europe - Northern Europe",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Kirill Sergienko"
+      ],
+      "gms": [],
+      "kam_text": "Kirill Sergienko",
+      "gm_text": "",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "Europe",
+          "sub_region": "Northern Europe",
+          "region_display": "Europe - Northern Europe",
+          "country": "Estonia",
+          "operator": "Narayana OU Estonia",
+          "kam": "Kirill Sergienko",
+          "gm": "",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "France||Airnity France": {
+      "country": "France",
+      "operator": "Airnity France",
+      "on_website_country_list": true,
+      "region": "Europe",
+      "sub_region": "Western Europe",
+      "region_display": "Europe - Western Europe",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Veronique Geluykens"
+      ],
+      "gms": [
+        "David Rottelman"
+      ],
+      "kam_text": "Veronique Geluykens",
+      "gm_text": "David Rottelman",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "Europe",
+          "sub_region": "Western Europe",
+          "region_display": "Europe - Western Europe",
+          "country": "France",
+          "operator": "Airnity France",
+          "kam": "Veronique Geluykens",
+          "gm": "David Rottelman",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "France||Free Mobile France (Iliad)": {
+      "country": "France",
+      "operator": "Free Mobile France (Iliad)",
+      "on_website_country_list": true,
+      "region": "Europe",
+      "sub_region": "Western Europe",
+      "region_display": "Europe - Western Europe",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Besma Bourjini"
+      ],
+      "gms": [],
+      "kam_text": "Besma Bourjini",
+      "gm_text": "",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "Europe",
+          "sub_region": "Western Europe",
+          "region_display": "Europe - Western Europe",
+          "country": "France",
+          "operator": "Free Mobile France (Iliad)",
+          "kam": "Besma Bourjini",
+          "gm": "",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Germany||INVERS Germany": {
+      "country": "Germany",
+      "operator": "INVERS Germany",
+      "on_website_country_list": true,
+      "region": "Europe",
+      "sub_region": "Central Europe",
+      "region_display": "Europe - Central Europe",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Veronique Geluykens"
+      ],
+      "gms": [
+        "David Rottelman"
+      ],
+      "kam_text": "Veronique Geluykens",
+      "gm_text": "David Rottelman",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "Europe",
+          "sub_region": "Central Europe",
+          "region_display": "Europe - Central Europe",
+          "country": "Germany",
+          "operator": "INVERS Germany",
+          "kam": "Veronique Geluykens",
+          "gm": "David Rottelman",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Israel||Telit Communications PLC Israel": {
+      "country": "Israel",
+      "operator": "Telit Communications PLC Israel",
+      "on_website_country_list": true,
+      "region": "MENA",
+      "sub_region": "Levant",
+      "region_display": "MENA - Levant",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Veronique Geluykens"
+      ],
+      "gms": [
+        "David Rottelman"
+      ],
+      "kam_text": "Veronique Geluykens",
+      "gm_text": "David Rottelman",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "MENA",
+          "sub_region": "Levant",
+          "region_display": "MENA - Levant",
+          "country": "Israel",
+          "operator": "Telit Communications PLC Israel",
+          "kam": "Veronique Geluykens",
+          "gm": "David Rottelman",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Lithuania||Viaota UAB Lithuania": {
+      "country": "Lithuania",
+      "operator": "Viaota UAB Lithuania",
+      "on_website_country_list": true,
+      "region": "Europe",
+      "sub_region": "Northern Europe",
+      "region_display": "Europe - Northern Europe",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Kirill Sergienko"
+      ],
+      "gms": [],
+      "kam_text": "Kirill Sergienko",
+      "gm_text": "",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "Europe",
+          "sub_region": "Northern Europe",
+          "region_display": "Europe - Northern Europe",
+          "country": "Lithuania",
+          "operator": "Viaota UAB Lithuania",
+          "kam": "Kirill Sergienko",
+          "gm": "",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Portugal||1GLOBAL Portugal (former Truphone)": {
+      "country": "Portugal",
+      "operator": "1GLOBAL Portugal (former Truphone)",
+      "on_website_country_list": true,
+      "region": "Europe",
+      "sub_region": "Western Europe",
+      "region_display": "Europe - Western Europe",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Branko Prskalo"
+      ],
+      "gms": [],
+      "kam_text": "Branko Prskalo",
+      "gm_text": "",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "Europe",
+          "sub_region": "Western Europe",
+          "region_display": "Europe - Western Europe",
+          "country": "Portugal",
+          "operator": "1GLOBAL Portugal (former Truphone)",
+          "kam": "Branko Prskalo",
+          "gm": "",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Portugal||Fidelidade": {
+      "country": "Portugal",
+      "operator": "Fidelidade",
+      "on_website_country_list": true,
+      "region": "Europe",
+      "sub_region": "Western Europe",
+      "region_display": "Europe - Western Europe",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Joao Cabral"
+      ],
+      "gms": [],
+      "kam_text": "Joao Cabral",
+      "gm_text": "",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "Europe",
+          "sub_region": "Western Europe",
+          "region_display": "Europe - Western Europe",
+          "country": "Portugal",
+          "operator": "Fidelidade",
+          "kam": "Joao Cabral",
+          "gm": "",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Slovakia||SWAN a.s.": {
+      "country": "Slovakia",
+      "operator": "SWAN a.s.",
+      "on_website_country_list": true,
+      "region": "Europe",
+      "sub_region": "Central Europe",
+      "region_display": "Europe - Central Europe",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Zdravko Stambolov"
+      ],
+      "gms": [],
+      "kam_text": "Zdravko Stambolov",
+      "gm_text": "",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "Europe",
+          "sub_region": "Central Europe",
+          "region_display": "Europe - Central Europe",
+          "country": "Slovakia",
+          "operator": "SWAN a.s.",
+          "kam": "Zdravko Stambolov",
+          "gm": "",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Slovenia||Telemach Slovenia": {
+      "country": "Slovenia",
+      "operator": "Telemach Slovenia",
+      "on_website_country_list": true,
+      "region": "Europe",
+      "sub_region": "Southeast Europe / Balkans",
+      "region_display": "Europe - Southeast Europe / Balkans",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Zdravko Stambolov"
+      ],
+      "gms": [],
+      "kam_text": "Zdravko Stambolov",
+      "gm_text": "",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "Europe",
+          "sub_region": "Southeast Europe / Balkans",
+          "region_display": "Europe - Southeast Europe / Balkans",
+          "country": "Slovenia",
+          "operator": "Telemach Slovenia",
+          "kam": "Zdravko Stambolov",
+          "gm": "",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Spain||GIESECKE + DEVRIENT MOBILE SECURITY TCD IBERIA SL": {
+      "country": "Spain",
+      "operator": "GIESECKE + DEVRIENT MOBILE SECURITY TCD IBERIA SL",
+      "on_website_country_list": true,
+      "region": "Europe",
+      "sub_region": "Western Europe",
+      "region_display": "Europe - Western Europe",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Branko Prskalo"
+      ],
+      "gms": [],
+      "kam_text": "Branko Prskalo",
+      "gm_text": "",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "Europe",
+          "sub_region": "Western Europe",
+          "region_display": "Europe - Western Europe",
+          "country": "Spain",
+          "operator": "GIESECKE + DEVRIENT MOBILE SECURITY TCD IBERIA SL",
+          "kam": "Branko Prskalo",
+          "gm": "",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "United Kingdom||Giffgaff": {
+      "country": "United Kingdom",
+      "operator": "Giffgaff",
+      "on_website_country_list": true,
+      "region": "Europe",
+      "sub_region": "Western Europe",
+      "region_display": "Europe - Western Europe",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Pietro Saia"
+      ],
+      "gms": [],
+      "kam_text": "Pietro Saia",
+      "gm_text": "",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "Europe",
+          "sub_region": "Western Europe",
+          "region_display": "Europe - Western Europe",
+          "country": "United Kingdom",
+          "operator": "Giffgaff",
+          "kam": "Pietro Saia",
+          "gm": "",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "United States||iBasis": {
+      "country": "United States",
+      "operator": "iBasis",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "North America",
+      "region_display": "LATAM - North America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Veronique Geluykens"
+      ],
+      "gms": [
+        "David Rottelman"
+      ],
+      "kam_text": "Veronique Geluykens",
+      "gm_text": "David Rottelman",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "North America",
+          "region_display": "LATAM - North America",
+          "country": "United States",
+          "operator": "iBasis",
+          "kam": "Veronique Geluykens",
+          "gm": "David Rottelman",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Egypt||Orange Egypt": {
+      "country": "Egypt",
+      "operator": "Orange Egypt",
+      "on_website_country_list": true,
+      "region": "Africa",
+      "sub_region": "North Africa",
+      "region_display": "Africa - North Africa",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Eyad Amoum",
+        "Sherif Malaty"
+      ],
+      "gms": [
+        "Bassam Madi"
+      ],
+      "kam_text": "Eyad Amoum, Sherif Malaty",
+      "gm_text": "Bassam Madi",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "Africa",
+          "sub_region": "North Africa",
+          "region_display": "Africa - North Africa",
+          "country": "Egypt",
+          "operator": "Orange Egypt",
+          "kam": "Eyad Amoum",
+          "gm": "Bassam Madi",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        },
+        {
+          "region": "Africa",
+          "sub_region": "North Africa",
+          "region_display": "Africa - North Africa",
+          "country": "Egypt",
+          "operator": "Orange Egypt",
+          "kam": "Sherif Malaty",
+          "gm": "Bassam Madi",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Egypt||Vodafone Egypt": {
+      "country": "Egypt",
+      "operator": "Vodafone Egypt",
+      "on_website_country_list": true,
+      "region": "Africa",
+      "sub_region": "North Africa",
+      "region_display": "Africa - North Africa",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Eyad Amoum",
+        "Mohammad Hajali",
+        "Sherif Malaty"
+      ],
+      "gms": [
+        "Bassam Madi"
+      ],
+      "kam_text": "Eyad Amoum, Mohammad Hajali, Sherif Malaty",
+      "gm_text": "Bassam Madi",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "Africa",
+          "sub_region": "North Africa",
+          "region_display": "Africa - North Africa",
+          "country": "Egypt",
+          "operator": "Vodafone Egypt",
+          "kam": "Eyad Amoum",
+          "gm": "Bassam Madi",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        },
+        {
+          "region": "Africa",
+          "sub_region": "North Africa",
+          "region_display": "Africa - North Africa",
+          "country": "Egypt",
+          "operator": "Vodafone Egypt",
+          "kam": "Mohammad Hajali",
+          "gm": "Bassam Madi",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        },
+        {
+          "region": "Africa",
+          "sub_region": "North Africa",
+          "region_display": "Africa - North Africa",
+          "country": "Egypt",
+          "operator": "Vodafone Egypt",
+          "kam": "Sherif Malaty",
+          "gm": "Bassam Madi",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Lebanon||Monty Mobile Lebanon": {
+      "country": "Lebanon",
+      "operator": "Monty Mobile Lebanon",
+      "on_website_country_list": true,
+      "region": "MENA",
+      "sub_region": "Levant",
+      "region_display": "MENA - Levant",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Mohammad Hajali"
+      ],
+      "gms": [
+        "Bassam Madi"
+      ],
+      "kam_text": "Mohammad Hajali",
+      "gm_text": "Bassam Madi",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "MENA",
+          "sub_region": "Levant",
+          "region_display": "MENA - Levant",
+          "country": "Lebanon",
+          "operator": "Monty Mobile Lebanon",
+          "kam": "Mohammad Hajali",
+          "gm": "Bassam Madi",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Saudi Arabia||Baud Telecom Saudi Arabia": {
+      "country": "Saudi Arabia",
+      "operator": "Baud Telecom Saudi Arabia",
+      "on_website_country_list": true,
+      "region": "MENA",
+      "sub_region": "Gulf / GCC",
+      "region_display": "MENA - Gulf / GCC",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Luay Arabi"
+      ],
+      "gms": [
+        "Bassam Madi"
+      ],
+      "kam_text": "Luay Arabi",
+      "gm_text": "Bassam Madi",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "MENA",
+          "sub_region": "Gulf / GCC",
+          "region_display": "MENA - Gulf / GCC",
+          "country": "Saudi Arabia",
+          "operator": "Baud Telecom Saudi Arabia",
+          "kam": "Luay Arabi",
+          "gm": "Bassam Madi",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Aruba||Setar Aruba": {
+      "country": "Aruba",
+      "operator": "Setar Aruba",
+      "on_website_country_list": false,
+      "region": "LATAM",
+      "sub_region": "Caribbean",
+      "region_display": "LATAM - Caribbean",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Igor Angjusev"
+      ],
+      "gms": [
+        "Rajneesh Kapur"
+      ],
+      "kam_text": "Igor Angjusev",
+      "gm_text": "Rajneesh Kapur",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "Caribbean",
+          "region_display": "LATAM - Caribbean",
+          "country": "Aruba",
+          "operator": "Setar Aruba",
+          "kam": "Igor Angjusev",
+          "gm": "Rajneesh Kapur",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Bahamas||Aliv Bahamas": {
+      "country": "Bahamas",
+      "operator": "Aliv Bahamas",
+      "on_website_country_list": false,
+      "region": "LATAM",
+      "sub_region": "Caribbean",
+      "region_display": "LATAM - Caribbean",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Ian Gebbett"
+      ],
+      "gms": [],
+      "kam_text": "Ian Gebbett",
+      "gm_text": "",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "Caribbean",
+          "region_display": "LATAM - Caribbean",
+          "country": "Bahamas",
+          "operator": "Aliv Bahamas",
+          "kam": "Ian Gebbett",
+          "gm": "",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Bahamas||Be Aliv Limited": {
+      "country": "Bahamas",
+      "operator": "Be Aliv Limited",
+      "on_website_country_list": false,
+      "region": "LATAM",
+      "sub_region": "Caribbean",
+      "region_display": "LATAM - Caribbean",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Ian Gebbett"
+      ],
+      "gms": [
+        "Rajneesh Kapur"
+      ],
+      "kam_text": "Ian Gebbett",
+      "gm_text": "Rajneesh Kapur",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "Caribbean",
+          "region_display": "LATAM - Caribbean",
+          "country": "Bahamas",
+          "operator": "Be Aliv Limited",
+          "kam": "Ian Gebbett",
+          "gm": "Rajneesh Kapur",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Bahamas||Cable Bahamas": {
+      "country": "Bahamas",
+      "operator": "Cable Bahamas",
+      "on_website_country_list": false,
+      "region": "LATAM",
+      "sub_region": "Caribbean",
+      "region_display": "LATAM - Caribbean",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Ian Gebbett"
+      ],
+      "gms": [
+        "Rajneesh Kapur"
+      ],
+      "kam_text": "Ian Gebbett",
+      "gm_text": "Rajneesh Kapur",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "Caribbean",
+          "region_display": "LATAM - Caribbean",
+          "country": "Bahamas",
+          "operator": "Cable Bahamas",
+          "kam": "Ian Gebbett",
+          "gm": "Rajneesh Kapur",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Canada||Cogeco Canada": {
+      "country": "Canada",
+      "operator": "Cogeco Canada",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "North America",
+      "region_display": "LATAM - North America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Igor Angjusev"
+      ],
+      "gms": [
+        "Rajneesh Kapur"
+      ],
+      "kam_text": "Igor Angjusev",
+      "gm_text": "Rajneesh Kapur",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "North America",
+          "region_display": "LATAM - North America",
+          "country": "Canada",
+          "operator": "Cogeco Canada",
+          "kam": "Igor Angjusev",
+          "gm": "Rajneesh Kapur",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Canada||Eastlink Canada": {
+      "country": "Canada",
+      "operator": "Eastlink Canada",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "North America",
+      "region_display": "LATAM - North America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Igor Angjusev"
+      ],
+      "gms": [
+        "Rajneesh Kapur"
+      ],
+      "kam_text": "Igor Angjusev",
+      "gm_text": "Rajneesh Kapur",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "North America",
+          "region_display": "LATAM - North America",
+          "country": "Canada",
+          "operator": "Eastlink Canada",
+          "kam": "Igor Angjusev",
+          "gm": "Rajneesh Kapur",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Canada||SaskTel Canada": {
+      "country": "Canada",
+      "operator": "SaskTel Canada",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "North America",
+      "region_display": "LATAM - North America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Igor Angjusev"
+      ],
+      "gms": [
+        "Rajneesh Kapur"
+      ],
+      "kam_text": "Igor Angjusev",
+      "gm_text": "Rajneesh Kapur",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "North America",
+          "region_display": "LATAM - North America",
+          "country": "Canada",
+          "operator": "SaskTel Canada",
+          "kam": "Igor Angjusev",
+          "gm": "Rajneesh Kapur",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Canada||Telna Inc": {
+      "country": "Canada",
+      "operator": "Telna Inc",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "North America",
+      "region_display": "LATAM - North America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Igor Angjusev"
+      ],
+      "gms": [
+        "Rajneesh Kapur"
+      ],
+      "kam_text": "Igor Angjusev",
+      "gm_text": "Rajneesh Kapur",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "North America",
+          "region_display": "LATAM - North America",
+          "country": "Canada",
+          "operator": "Telna Inc",
+          "kam": "Igor Angjusev",
+          "gm": "Rajneesh Kapur",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Canada||Videotron Canada": {
+      "country": "Canada",
+      "operator": "Videotron Canada",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "North America",
+      "region_display": "LATAM - North America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Igor Angjusev"
+      ],
+      "gms": [
+        "Rajneesh Kapur"
+      ],
+      "kam_text": "Igor Angjusev",
+      "gm_text": "Rajneesh Kapur",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "North America",
+          "region_display": "LATAM - North America",
+          "country": "Canada",
+          "operator": "Videotron Canada",
+          "kam": "Igor Angjusev",
+          "gm": "Rajneesh Kapur",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "United States||Aeris Communications USA": {
+      "country": "United States",
+      "operator": "Aeris Communications USA",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "North America",
+      "region_display": "LATAM - North America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Igor Angjusev"
+      ],
+      "gms": [
+        "Rajneesh Kapur"
+      ],
+      "kam_text": "Igor Angjusev",
+      "gm_text": "Rajneesh Kapur",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "North America",
+          "region_display": "LATAM - North America",
+          "country": "United States",
+          "operator": "Aeris Communications USA",
+          "kam": "Igor Angjusev",
+          "gm": "Rajneesh Kapur",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "United States||Akamai Technologies (FLEX) USA": {
+      "country": "United States",
+      "operator": "Akamai Technologies (FLEX) USA",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "North America",
+      "region_display": "LATAM - North America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Igor Angjusev"
+      ],
+      "gms": [
+        "Rajneesh Kapur"
+      ],
+      "kam_text": "Igor Angjusev",
+      "gm_text": "Rajneesh Kapur",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "North America",
+          "region_display": "LATAM - North America",
+          "country": "United States",
+          "operator": "Akamai Technologies (FLEX) USA",
+          "kam": "Igor Angjusev",
+          "gm": "Rajneesh Kapur",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "United States||ATN USA": {
+      "country": "United States",
+      "operator": "ATN USA",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "North America",
+      "region_display": "LATAM - North America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Igor Angjusev"
+      ],
+      "gms": [
+        "Rajneesh Kapur"
+      ],
+      "kam_text": "Igor Angjusev",
+      "gm_text": "Rajneesh Kapur",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "North America",
+          "region_display": "LATAM - North America",
+          "country": "United States",
+          "operator": "ATN USA",
+          "kam": "Igor Angjusev",
+          "gm": "Rajneesh Kapur",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "United States||Cape Co. USA": {
+      "country": "United States",
+      "operator": "Cape Co. USA",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "North America",
+      "region_display": "LATAM - North America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Igor Angjusev"
+      ],
+      "gms": [
+        "Rajneesh Kapur"
+      ],
+      "kam_text": "Igor Angjusev",
+      "gm_text": "Rajneesh Kapur",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "North America",
+          "region_display": "LATAM - North America",
+          "country": "United States",
+          "operator": "Cape Co. USA",
+          "kam": "Igor Angjusev",
+          "gm": "Rajneesh Kapur",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "United States||Cellular South Inc. dba C Spire": {
+      "country": "United States",
+      "operator": "Cellular South Inc. dba C Spire",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "North America",
+      "region_display": "LATAM - North America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Igor Angjusev"
+      ],
+      "gms": [
+        "Rajneesh Kapur"
+      ],
+      "kam_text": "Igor Angjusev",
+      "gm_text": "Rajneesh Kapur",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "North America",
+          "region_display": "LATAM - North America",
+          "country": "United States",
+          "operator": "Cellular South Inc. dba C Spire",
+          "kam": "Igor Angjusev",
+          "gm": "Rajneesh Kapur",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "United States||Comcast Cable USA": {
+      "country": "United States",
+      "operator": "Comcast Cable USA",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "North America",
+      "region_display": "LATAM - North America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Ian Gebbett",
+        "Igor Angjusev"
+      ],
+      "gms": [
+        "Rajneesh Kapur"
+      ],
+      "kam_text": "Ian Gebbett, Igor Angjusev",
+      "gm_text": "Rajneesh Kapur",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "North America",
+          "region_display": "LATAM - North America",
+          "country": "United States",
+          "operator": "Comcast Cable USA",
+          "kam": "Ian Gebbett",
+          "gm": "Rajneesh Kapur",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        },
+        {
+          "region": "LATAM",
+          "sub_region": "North America",
+          "region_display": "LATAM - North America",
+          "country": "United States",
+          "operator": "Comcast Cable USA",
+          "kam": "Igor Angjusev",
+          "gm": "Rajneesh Kapur",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "United States||Dish Network US": {
+      "country": "United States",
+      "operator": "Dish Network US",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "North America",
+      "region_display": "LATAM - North America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Ian Gebbett"
+      ],
+      "gms": [
+        "Rajneesh Kapur"
+      ],
+      "kam_text": "Ian Gebbett",
+      "gm_text": "Rajneesh Kapur",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "North America",
+          "region_display": "LATAM - North America",
+          "country": "United States",
+          "operator": "Dish Network US",
+          "kam": "Ian Gebbett",
+          "gm": "Rajneesh Kapur",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "United States||GCI USA": {
+      "country": "United States",
+      "operator": "GCI USA",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "North America",
+      "region_display": "LATAM - North America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Igor Angjusev"
+      ],
+      "gms": [
+        "Rajneesh Kapur"
+      ],
+      "kam_text": "Igor Angjusev",
+      "gm_text": "Rajneesh Kapur",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "North America",
+          "region_display": "LATAM - North America",
+          "country": "United States",
+          "operator": "GCI USA",
+          "kam": "Igor Angjusev",
+          "gm": "Rajneesh Kapur",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "United States||Gigsky": {
+      "country": "United States",
+      "operator": "Gigsky",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "North America",
+      "region_display": "LATAM - North America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Igor Angjusev"
+      ],
+      "gms": [
+        "Rajneesh Kapur"
+      ],
+      "kam_text": "Igor Angjusev",
+      "gm_text": "Rajneesh Kapur",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "North America",
+          "region_display": "LATAM - North America",
+          "country": "United States",
+          "operator": "Gigsky",
+          "kam": "Igor Angjusev",
+          "gm": "Rajneesh Kapur",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "United States||Google Fi Wireless": {
+      "country": "United States",
+      "operator": "Google Fi Wireless",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "North America",
+      "region_display": "LATAM - North America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Daniel Cunnie"
+      ],
+      "gms": [
+        "Rajneesh Kapur"
+      ],
+      "kam_text": "Daniel Cunnie",
+      "gm_text": "Rajneesh Kapur",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "North America",
+          "region_display": "LATAM - North America",
+          "country": "United States",
+          "operator": "Google Fi Wireless",
+          "kam": "Daniel Cunnie",
+          "gm": "Rajneesh Kapur",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "United States||Keysight Technologies USA": {
+      "country": "United States",
+      "operator": "Keysight Technologies USA",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "North America",
+      "region_display": "LATAM - North America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Igor Angjusev",
+        "Nermin Akyildiz"
+      ],
+      "gms": [
+        "Rajneesh Kapur"
+      ],
+      "kam_text": "Igor Angjusev, Nermin Akyildiz",
+      "gm_text": "Rajneesh Kapur",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "North America",
+          "region_display": "LATAM - North America",
+          "country": "United States",
+          "operator": "Keysight Technologies USA",
+          "kam": "Igor Angjusev",
+          "gm": "Rajneesh Kapur",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        },
+        {
+          "region": "LATAM",
+          "sub_region": "North America",
+          "region_display": "LATAM - North America",
+          "country": "United States",
+          "operator": "Keysight Technologies USA",
+          "kam": "Nermin Akyildiz",
+          "gm": "Rajneesh Kapur",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "United States||Kore Wireless USA": {
+      "country": "United States",
+      "operator": "Kore Wireless USA",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "North America",
+      "region_display": "LATAM - North America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Deepak Gulati"
+      ],
+      "gms": [
+        "Rajneesh Kapur"
+      ],
+      "kam_text": "Deepak Gulati",
+      "gm_text": "Rajneesh Kapur",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "North America",
+          "region_display": "LATAM - North America",
+          "country": "United States",
+          "operator": "Kore Wireless USA",
+          "kam": "Deepak Gulati",
+          "gm": "Rajneesh Kapur",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "United States||Lumen Technologies USA": {
+      "country": "United States",
+      "operator": "Lumen Technologies USA",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "North America",
+      "region_display": "LATAM - North America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Ian Gebbett"
+      ],
+      "gms": [
+        "Rajneesh Kapur"
+      ],
+      "kam_text": "Ian Gebbett",
+      "gm_text": "Rajneesh Kapur",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "North America",
+          "region_display": "LATAM - North America",
+          "country": "United States",
+          "operator": "Lumen Technologies USA",
+          "kam": "Ian Gebbett",
+          "gm": "Rajneesh Kapur",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "United States||Mavenir Systems USA": {
+      "country": "United States",
+      "operator": "Mavenir Systems USA",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "North America",
+      "region_display": "LATAM - North America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Deepak Gulati"
+      ],
+      "gms": [
+        "Rajneesh Kapur"
+      ],
+      "kam_text": "Deepak Gulati",
+      "gm_text": "Rajneesh Kapur",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "North America",
+          "region_display": "LATAM - North America",
+          "country": "United States",
+          "operator": "Mavenir Systems USA",
+          "kam": "Deepak Gulati",
+          "gm": "Rajneesh Kapur",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "United States||Microsoft USA": {
+      "country": "United States",
+      "operator": "Microsoft USA",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "North America",
+      "region_display": "LATAM - North America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Nermin Akyildiz"
+      ],
+      "gms": [
+        "Rajneesh Kapur"
+      ],
+      "kam_text": "Nermin Akyildiz",
+      "gm_text": "Rajneesh Kapur",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "North America",
+          "region_display": "LATAM - North America",
+          "country": "United States",
+          "operator": "Microsoft USA",
+          "kam": "Nermin Akyildiz",
+          "gm": "Rajneesh Kapur",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "United States||Popcorn Labs, Inc.": {
+      "country": "United States",
+      "operator": "Popcorn Labs, Inc.",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "North America",
+      "region_display": "LATAM - North America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Igor Angjusev"
+      ],
+      "gms": [
+        "Rajneesh Kapur"
+      ],
+      "kam_text": "Igor Angjusev",
+      "gm_text": "Rajneesh Kapur",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "North America",
+          "region_display": "LATAM - North America",
+          "country": "United States",
+          "operator": "Popcorn Labs, Inc.",
+          "kam": "Igor Angjusev",
+          "gm": "Rajneesh Kapur",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "United States||Syniverse USA": {
+      "country": "United States",
+      "operator": "Syniverse USA",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "North America",
+      "region_display": "LATAM - North America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Igor Angjusev"
+      ],
+      "gms": [
+        "Rajneesh Kapur"
+      ],
+      "kam_text": "Igor Angjusev",
+      "gm_text": "Rajneesh Kapur",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "North America",
+          "region_display": "LATAM - North America",
+          "country": "United States",
+          "operator": "Syniverse USA",
+          "kam": "Igor Angjusev",
+          "gm": "Rajneesh Kapur",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "United States||Tata Communications USA": {
+      "country": "United States",
+      "operator": "Tata Communications USA",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "North America",
+      "region_display": "LATAM - North America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Igor Angjusev"
+      ],
+      "gms": [
+        "Rajneesh Kapur"
+      ],
+      "kam_text": "Igor Angjusev",
+      "gm_text": "Rajneesh Kapur",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "North America",
+          "region_display": "LATAM - North America",
+          "country": "United States",
+          "operator": "Tata Communications USA",
+          "kam": "Igor Angjusev",
+          "gm": "Rajneesh Kapur",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "United States||TeleSign Corporation": {
+      "country": "United States",
+      "operator": "TeleSign Corporation",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "North America",
+      "region_display": "LATAM - North America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Igor Angjusev"
+      ],
+      "gms": [
+        "Rajneesh Kapur"
+      ],
+      "kam_text": "Igor Angjusev",
+      "gm_text": "Rajneesh Kapur",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "North America",
+          "region_display": "LATAM - North America",
+          "country": "United States",
+          "operator": "TeleSign Corporation",
+          "kam": "Igor Angjusev",
+          "gm": "Rajneesh Kapur",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "United States||TNSI USA": {
+      "country": "United States",
+      "operator": "TNSI USA",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "North America",
+      "region_display": "LATAM - North America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Igor Angjusev"
+      ],
+      "gms": [
+        "Rajneesh Kapur"
+      ],
+      "kam_text": "Igor Angjusev",
+      "gm_text": "Rajneesh Kapur",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "North America",
+          "region_display": "LATAM - North America",
+          "country": "United States",
+          "operator": "TNSI USA",
+          "kam": "Igor Angjusev",
+          "gm": "Rajneesh Kapur",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "United States||Wireless Maritime Services USA": {
+      "country": "United States",
+      "operator": "Wireless Maritime Services USA",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "North America",
+      "region_display": "LATAM - North America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Deepak Gulati"
+      ],
+      "gms": [
+        "Rajneesh Kapur"
+      ],
+      "kam_text": "Deepak Gulati",
+      "gm_text": "Rajneesh Kapur",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "North America",
+          "region_display": "LATAM - North America",
+          "country": "United States",
+          "operator": "Wireless Maritime Services USA",
+          "kam": "Deepak Gulati",
+          "gm": "Rajneesh Kapur",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Bahamas||Cable & Wireless Bahamas": {
+      "country": "Bahamas",
+      "operator": "Cable & Wireless Bahamas",
+      "on_website_country_list": false,
+      "region": "LATAM",
+      "sub_region": "Caribbean",
+      "region_display": "LATAM - Caribbean",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Esteban Aguerre"
+      ],
+      "gms": [
+        "Barbara Gurjao"
+      ],
+      "kam_text": "Esteban Aguerre",
+      "gm_text": "Barbara Gurjao",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "Caribbean",
+          "region_display": "LATAM - Caribbean",
+          "country": "Bahamas",
+          "operator": "Cable & Wireless Bahamas",
+          "kam": "Esteban Aguerre",
+          "gm": "Barbara Gurjao",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "BRAZIL||ABR Telecom": {
+      "country": "BRAZIL",
+      "operator": "ABR Telecom",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "South America",
+      "region_display": "LATAM - South America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Raphael Roale"
+      ],
+      "gms": [
+        "Barbara Gurjao"
+      ],
+      "kam_text": "Raphael Roale",
+      "gm_text": "Barbara Gurjao",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "South America",
+          "region_display": "LATAM - South America",
+          "country": "BRAZIL",
+          "operator": "ABR Telecom",
+          "kam": "Raphael Roale",
+          "gm": "Barbara Gurjao",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "BRAZIL||SORTech Brazil": {
+      "country": "BRAZIL",
+      "operator": "SORTech Brazil",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "South America",
+      "region_display": "LATAM - South America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Raphael Roale"
+      ],
+      "gms": [
+        "Barbara Gurjao"
+      ],
+      "kam_text": "Raphael Roale",
+      "gm_text": "Barbara Gurjao",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "South America",
+          "region_display": "LATAM - South America",
+          "country": "BRAZIL",
+          "operator": "SORTech Brazil",
+          "kam": "Raphael Roale",
+          "gm": "Barbara Gurjao",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "BRAZIL||Surf Telecom Brazil": {
+      "country": "BRAZIL",
+      "operator": "Surf Telecom Brazil",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "South America",
+      "region_display": "LATAM - South America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Raphael Roale"
+      ],
+      "gms": [
+        "Barbara Gurjao"
+      ],
+      "kam_text": "Raphael Roale",
+      "gm_text": "Barbara Gurjao",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "South America",
+          "region_display": "LATAM - South America",
+          "country": "BRAZIL",
+          "operator": "Surf Telecom Brazil",
+          "kam": "Raphael Roale",
+          "gm": "Barbara Gurjao",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "Luxembourg||Millicom Luxembourg": {
+      "country": "Luxembourg",
+      "operator": "Millicom Luxembourg",
+      "on_website_country_list": true,
+      "region": "Europe",
+      "sub_region": "Western Europe",
+      "region_display": "Europe - Western Europe",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Omar D'Jesus Diaz"
+      ],
+      "gms": [
+        "Barbara Gurjao"
+      ],
+      "kam_text": "Omar D'Jesus Diaz",
+      "gm_text": "Barbara Gurjao",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "Europe",
+          "sub_region": "Western Europe",
+          "region_display": "Europe - Western Europe",
+          "country": "Luxembourg",
+          "operator": "Millicom Luxembourg",
+          "kam": "Omar D'Jesus Diaz",
+          "gm": "Barbara Gurjao",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "MEXICO||iZZi Telecom_Cablevision Mexico": {
+      "country": "MEXICO",
+      "operator": "iZZi Telecom_Cablevision Mexico",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "North America (Latin)",
+      "region_display": "LATAM - North America (Latin)",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Omar D'Jesus Diaz"
+      ],
+      "gms": [
+        "Barbara Gurjao"
+      ],
+      "kam_text": "Omar D'Jesus Diaz",
+      "gm_text": "Barbara Gurjao",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "North America (Latin)",
+          "region_display": "LATAM - North America (Latin)",
+          "country": "MEXICO",
+          "operator": "iZZi Telecom_Cablevision Mexico",
+          "kam": "Omar D'Jesus Diaz",
+          "gm": "Barbara Gurjao",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "MEXICO||Oxio Mexico": {
+      "country": "MEXICO",
+      "operator": "Oxio Mexico",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "North America (Latin)",
+      "region_display": "LATAM - North America (Latin)",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Omar D'Jesus Diaz"
+      ],
+      "gms": [
+        "Barbara Gurjao"
+      ],
+      "kam_text": "Omar D'Jesus Diaz",
+      "gm_text": "Barbara Gurjao",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "North America (Latin)",
+          "region_display": "LATAM - North America (Latin)",
+          "country": "MEXICO",
+          "operator": "Oxio Mexico",
+          "kam": "Omar D'Jesus Diaz",
+          "gm": "Barbara Gurjao",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "PANAMA||Cable & Wireless Panama": {
+      "country": "PANAMA",
+      "operator": "Cable & Wireless Panama",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "Central America",
+      "region_display": "LATAM - Central America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Esteban Aguerre"
+      ],
+      "gms": [
+        "Barbara Gurjao"
+      ],
+      "kam_text": "Esteban Aguerre",
+      "gm_text": "Barbara Gurjao",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "Central America",
+          "region_display": "LATAM - Central America",
+          "country": "PANAMA",
+          "operator": "Cable & Wireless Panama",
+          "kam": "Esteban Aguerre",
+          "gm": "Barbara Gurjao",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "PANAMA||Liberty Latin America": {
+      "country": "PANAMA",
+      "operator": "Liberty Latin America",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "Central America",
+      "region_display": "LATAM - Central America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Esteban Aguerre"
+      ],
+      "gms": [
+        "Barbara Gurjao"
+      ],
+      "kam_text": "Esteban Aguerre",
+      "gm_text": "Barbara Gurjao",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "Central America",
+          "region_display": "LATAM - Central America",
+          "country": "PANAMA",
+          "operator": "Liberty Latin America",
+          "kam": "Esteban Aguerre",
+          "gm": "Barbara Gurjao",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
+    },
+    "United States||Cable & Wireless USA": {
+      "country": "United States",
+      "operator": "Cable & Wireless USA",
+      "on_website_country_list": true,
+      "region": "LATAM",
+      "sub_region": "North America",
+      "region_display": "LATAM - North America",
+      "confirmed": true,
+      "is_kam_only": true,
+      "kams": [
+        "Esteban Aguerre"
+      ],
+      "gms": [
+        "Barbara Gurjao"
+      ],
+      "kam_text": "Esteban Aguerre",
+      "gm_text": "Barbara Gurjao",
+      "needs_confirmation": false,
+      "confirm_note": "",
+      "kam_matches": [
+        {
+          "region": "LATAM",
+          "sub_region": "North America",
+          "region_display": "LATAM - North America",
+          "country": "United States",
+          "operator": "Cable & Wireless USA",
+          "kam": "Esteban Aguerre",
+          "gm": "Barbara Gurjao",
+          "match_type": "kam_only",
+          "needs_confirmation": false,
+          "confirm_note": ""
+        }
+      ]
     }
   },
   "records": [

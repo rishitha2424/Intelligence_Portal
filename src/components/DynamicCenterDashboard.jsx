@@ -15,6 +15,7 @@ import finData from '../data/operator_financials.json';
 import { computePlanMetrics } from '../../shared/planGenerator';
 import { getCountryKamInfo, getOperatorKamInfo, triggerKamCsvDownload } from '../data/kamData';
 import { KamDot, KamLegend } from './KamStatusBadge';
+import { SampleDataBadge } from '../utils/dataProvenance';
 
 const CLUSTER_COLORS = {
   'Frontier': '#E74C3C',
@@ -844,14 +845,14 @@ export default function DynamicCenterDashboard({
                         const rowCountry = op.countryName || selectedCountry;
                         const opKam = getOperatorKamInfo(rowCountry, op.operator);
                         const cells = [
-                          { val: op.sub_base_mln, fmt: v => v ? v + 'M' : '—', score: null },
-                          { val: op.fiveG_pct, fmt: v => v !== null ? v + '%' : '—', score: op.fiveG_pct },
-                          { val: op.subscriber_growth_pct, fmt: v => v !== null ? v + '%' : '—', score: (op.subscriber_growth_pct || 0) + 5 },
-                          { val: op.arpu_growth_score, fmt: () => op.arpu_growth || '—', score: op.arpu_growth_score * 20 },
-                          { val: op.revenue_growth_score, fmt: () => op.revenue_growth || '—', score: op.revenue_growth_score * 20 },
-                          { val: op.profitability_score, fmt: () => op.profitability || '—', score: op.profitability_score * 20 },
-                          { val: op.outbound_roaming_score, fmt: () => op.outbound_roaming || '—', score: op.outbound_roaming_score * 20 },
-                          { val: op.inbound_roaming_score, fmt: () => op.inbound_roaming || '—', score: op.inbound_roaming_score * 20 },
+                          { val: op.sub_base_mln, fmt: v => (v !== null && v !== undefined && v !== '') ? v + 'M' : '—', score: null },
+                          { val: op.fiveG_pct, fmt: v => (v !== null && v !== undefined && v !== '') ? v + '%' : '—', score: (op.fiveG_pct !== null && op.fiveG_pct !== undefined) ? op.fiveG_pct : null },
+                          { val: op.subscriber_growth_pct, fmt: v => (v !== null && v !== undefined && v !== '') ? v + '%' : '—', score: (op.subscriber_growth_pct !== null && op.subscriber_growth_pct !== undefined) ? (op.subscriber_growth_pct + 5) : null },
+                          { val: op.arpu_growth_score, fmt: () => op.arpu_growth || '—', score: (op.arpu_growth_score !== null && op.arpu_growth_score !== undefined) ? op.arpu_growth_score * 20 : null },
+                          { val: op.revenue_growth_score, fmt: () => op.revenue_growth || '—', score: (op.revenue_growth_score !== null && op.revenue_growth_score !== undefined) ? op.revenue_growth_score * 20 : null },
+                          { val: op.profitability_score, fmt: () => op.profitability || '—', score: (op.profitability_score !== null && op.profitability_score !== undefined) ? op.profitability_score * 20 : null },
+                          { val: op.outbound_roaming_score, fmt: () => op.outbound_roaming || '—', score: (op.outbound_roaming_score !== null && op.outbound_roaming_score !== undefined) ? op.outbound_roaming_score * 20 : null },
+                          { val: op.inbound_roaming_score, fmt: () => op.inbound_roaming || '—', score: (op.inbound_roaming_score !== null && op.inbound_roaming_score !== undefined) ? op.inbound_roaming_score * 20 : null },
                         ];
 
                         const isSelected = selectedOperator === op.operator;
@@ -869,6 +870,9 @@ export default function DynamicCenterDashboard({
                               <div className="op-name" style={{ fontSize: '11px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                 <KamDot confirmed={opKam.confirmed} confirmNote={opKam.confirm_note} />
                                 <span>{op.operator}</span>
+                                {(op.is_sample_operator || op.data_type === 'Sample') && (
+                                  <SampleDataBadge label="Sample data" style={{ fontSize: '8.5px', padding: '1px 5px', marginLeft: '4px' }} />
+                                )}
                               </div>
                               <div className="op-sub">
                                 {op.prepaid_postpaid || ''}
@@ -1089,10 +1093,14 @@ export default function DynamicCenterDashboard({
                           <div className="product-name" style={{ fontSize: '14px', display: 'flex', alignItems: 'center', gap: '7px' }}>
                             <KamDot confirmed={opKam.confirmed} confirmNote={opKam.confirm_note} />
                             <span>{op.operator}</span>
+                            {(op.is_sample_operator || op.data_type === 'Sample') && (
+                              <SampleDataBadge label="Sample data" style={{ fontSize: '8.5px', padding: '1px 5px', marginLeft: '2px' }} />
+                            )}
                           </div>
                           <div className="product-cat">
-                            {op.sub_base_mln ? op.sub_base_mln + 'M subs · ' : ''}
-                            {op.market_share_pct || '?'}% share
+                            {op.account_type === 'Enterprise'
+                              ? 'Enterprise Account'
+                              : `${op.sub_base_mln ? op.sub_base_mln + 'M subs · ' : ''}${op.market_share_pct ?? '—'}% share`}
                           </div>
                           <div style={{ fontSize: '10px', fontWeight: '600', marginTop: '4px', color: opKam.confirmed ? 'var(--blue)' : '#d97706' }}>
                             KAM: {opKam.kam_text}
@@ -1102,23 +1110,23 @@ export default function DynamicCenterDashboard({
                         <div
                           className="score-circle"
                           style={{
-                            borderColor: getBadgeColor(op.profitability_score * 20).border,
-                            backgroundColor: getBadgeColor(op.profitability_score * 20).bg,
-                            color: getBadgeColor(op.profitability_score * 20).text,
+                            borderColor: getBadgeColor((op.profitability_score ?? 3) * 20).border,
+                            backgroundColor: getBadgeColor((op.profitability_score ?? 3) * 20).bg,
+                            color: getBadgeColor((op.profitability_score ?? 3) * 20).text,
                             width: '44px',
                             height: '44px',
                             flexDirection: 'column',
                             gap: '2px'
                           }}
                         >
-                          <div style={{ fontSize: '13px' }}>{op.profitability_score}/5</div>
+                          <div style={{ fontSize: '13px' }}>{op.profitability_score != null ? `${op.profitability_score}/5` : '—'}</div>
                           <div style={{ fontSize: '9px', color: 'var(--text-muted)' }}>HLTH</div>
                         </div>
                       </div>
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '10px', fontSize: '10px', color: 'var(--text-secondary)' }}>
-                        <div>5G: <strong style={{ color: 'var(--text-primary)' }}>{op.fiveG_pct !== null ? op.fiveG_pct + '%' : '—'}</strong></div>
+                        <div>5G: <strong style={{ color: 'var(--text-primary)' }}>{(op.fiveG_pct !== null && op.fiveG_pct !== undefined) ? op.fiveG_pct + '%' : '—'}</strong></div>
                         <div>ARPU: <strong style={{ color: 'var(--text-primary)' }}>{op.arpu_growth || '—'}</strong></div>
-                        <div>Sub Growth: <strong style={{ color: 'var(--text-primary)' }}>{op.subscriber_growth_pct !== null ? op.subscriber_growth_pct + '%' : '—'}</strong></div>
+                        <div>Sub Growth: <strong style={{ color: 'var(--text-primary)' }}>{(op.subscriber_growth_pct !== null && op.subscriber_growth_pct !== undefined) ? op.subscriber_growth_pct + '%' : '—'}</strong></div>
                         <div>Capex: <strong style={{ color: 'var(--text-primary)' }}>{capexText.length > 25 ? capexText.substring(0, 22) + '…' : capexText}</strong></div>
                         <div>Outbound: <strong style={{ color: 'var(--text-primary)' }}>{(op.outbound_roaming || '—').substring(0, 15)}</strong></div>
                         <div>Top Routes: <strong style={{ color: 'var(--text-primary)' }}>{(op.top_roaming_countries || '—').substring(0, 20)}</strong></div>

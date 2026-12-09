@@ -175,8 +175,8 @@ assert.strictEqual(getOperatorKamInfo('Angola', 'Movicel').kam_text, UNMAPPED_ST
 const checks = [
   { country: 'Cape Verde', label: '1 of 2 operators mapped', op: 'CVMovel (Unitel T+)', confirmed: true, kam: 'Anabela Marques' },
   { country: 'Cape Verde', label: '1 of 2 operators mapped', op: 'Unitel T+', confirmed: false, kam: 'Not verified' },
-  { country: 'Armenia', label: '5 of 5 operators mapped', op: 'VivaCell-MTS', confirmed: true, kam: 'Kirill Sergienko' },
-  { country: 'Armenia', label: '5 of 5 operators mapped', op: 'Team Telecom Armenia', confirmed: true, kam: 'Vladyslav Koba' },
+  { country: 'Armenia', label: '6 of 6 operators mapped', op: 'VivaCell-MTS', confirmed: true, kam: 'Kirill Sergienko' },
+  { country: 'Armenia', label: '6 of 6 operators mapped', op: 'Team Telecom Armenia', confirmed: true, kam: 'Vladyslav Koba' },
   { country: 'Cyprus', op: 'MTN Cyprus (Epic)', confirmed: true, kam: 'Zdravko Stambolov' },
   { country: 'Georgia', label: '4 of 6 operators mapped', op: 'Cellfie Mobile', confirmed: true, kam: 'Vladyslav Koba' },
   { country: 'Germany', op: '1 und 1 Germany (1&1)', confirmed: true, kam: 'Branko Prskalo' },

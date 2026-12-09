@@ -7,6 +7,9 @@ import { exportReport, getFlagEmoji } from './utils/exportReport';
 import { exportPPT } from './utils/exportPPT';
 import CountryFlag from './components/CountryFlag';
 import masterData from './data/master_telecom.json';
+import sampleOperatorsData from './data/sample_operators.json';
+import { getOperatorKamInfo, getCountryKamInfo, getAllKams, getKamDetails, getWebsiteCountriesByKam, getKamsByRegion, getRegionsByKam, resolveWebsiteCountryKey, triggerKamCsvDownload } from './data/kamData';
+import { SHOW_SAMPLE_BADGE } from './utils/dataProvenance';
 import HealthOverview from './components/HealthOverview';
 import HealthDetail from './components/HealthDetail';
 import AccountExplorer from './components/AccountExplorer';
@@ -27,16 +30,34 @@ import {
 import { generateSamplePlan, computePlanMetrics } from '../shared/planGenerator';
 import { makeOperatorKey } from './utils/operatorKey';
 import { KamDot } from './components/KamStatusBadge';
-import {
-  getAllKams,
-  getKamDetails,
-  getWebsiteCountriesByKam,
-  getKamsByRegion,
-  getRegionsByKam,
-  getCountryKamInfo,
-  resolveWebsiteCountryKey,
-  triggerKamCsvDownload
-} from './data/kamData';
+
+function buildInitialCountries() {
+  const base = {};
+  for (const [cName, cObj] of Object.entries(masterData.countries || {})) {
+    const baseOps = (cObj.operators || []).map(op => ({ ...op }));
+    const seenLow = new Set(baseOps.map(o => String(o.operator || '').toLowerCase().trim()));
+    const extraOps = (sampleOperatorsData?.by_country?.[cName] || []).filter(
+      so => !seenLow.has(String(so.operator || '').toLowerCase().trim())
+    );
+    const mergedOps = [...baseOps, ...extraOps].sort((a, b) => String(a.operator || '').localeCompare(String(b.operator || '')));
+    base[cName] = {
+      ...cObj,
+      on_map: true,
+      operators: mergedOps,
+      num_operators: mergedOps.length
+    };
+  }
+  for (const [tName, tObj] of Object.entries(sampleOperatorsData?.territories || {})) {
+    if (!base[tName]) {
+      base[tName] = {
+        ...tObj,
+        on_map: false,
+        num_operators: (tObj.operators || []).length
+      };
+    }
+  }
+  return base;
+}
 
 // =====================================================================
 // ILLUSTRATIVE / SYNTHETIC SAMPLE DATA — NOT REAL.
@@ -150,7 +171,7 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
   const canRefreshMacro = !isKamUser;
 
   const [isUserManagementOpen, setIsUserManagementOpen] = useState(false);
-  const [loadedCountries, setLoadedCountries] = useState(masterData.countries || {});
+  const [loadedCountries, setLoadedCountries] = useState(() => buildInitialCountries());
   const [macroData, setMacroData] = useState(null);
   const [isMacroRefreshing, setIsMacroRefreshing] = useState(false);
   const [metadata, setMetadata] = useState(DEFAULT_METADATA);
@@ -208,18 +229,15 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
       }
 
       let filteredOperators = c.operators || [];
-      if (isKamUser && kamOpsByCountry) {
-        const allowedList =
-          kamOpsByCountry[name] ||
-          kamOpsByCountry[resolvedName] ||
-          Object.entries(kamOpsByCountry).find(([k]) => k.toLowerCase().trim() === lower || k.toLowerCase().trim() === resolvedName.toLowerCase().trim())?.[1] ||
-          [];
-        const allowedSet = new Set(allowedList.map(o => String(o).toLowerCase().trim()));
+      if (isKamUser && currentUser?.kamName) {
+        // Unified rule: KAM sees ONLY operators assigned to that KAM in kam_master.json (no "Not verified")
         filteredOperators = filteredOperators.filter(op => {
-          const opLow = String(op.operator || '').toLowerCase().trim();
+          const opKam = getOperatorKamInfo(resolvedName, op.operator);
+          if (opKam.confirmed && opKam.kams.includes(currentUser.kamName)) return true;
           const opKey = makeOperatorKey(resolvedName, op.operator);
-          return allowedSet.has(opLow) || (kamOpKeys && kamOpKeys.has(opKey));
+          return Boolean(kamOpKeys && kamOpKeys.has(opKey));
         });
+        if (filteredOperators.length === 0) return;
       }
 
       let reg = c.region;
@@ -245,7 +263,7 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
       result[name] = {
         ...c,
         operators: filteredOperators,
-        num_operators: isKamUser ? filteredOperators.length : (c.num_operators ?? filteredOperators.length),
+        num_operators: filteredOperators.length,
         region: reg,
         sub_region: subReg,
         cluster_name: cluster,
@@ -298,7 +316,7 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
   }, [loadedCountries, macroData, isKamUser, currentUser]);
 
   const totalCountriesCount = useMemo(() => {
-    return Object.keys(countries).length;
+    return Object.values(countries).filter(c => c.on_map !== false).length;
   }, [countries]);
 
   const totalOperatorsCount = useMemo(() => {
@@ -306,7 +324,7 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
   }, [countries]);
 
   const totalRegionsCount = useMemo(() => {
-    return new Set(Object.values(countries).map(c => c.region).filter(Boolean)).size;
+    return new Set(Object.values(countries).filter(c => c.on_map !== false).map(c => c.region).filter(Boolean)).size;
   }, [countries]);
 
   // Fetch initial metadata and status
@@ -607,19 +625,22 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
       .then(res => res.ok ? res.json() : null)
       .then(data => {
         if (data && data.country) {
+          const apiOps = (data.operators || []).map(op => {
+            if (typeof op.impact_analysis === 'object' && op.impact_analysis) {
+              return { ...op.impact_analysis, ...op, operator: op.operator_name || op.operator };
+            }
+            return { ...op, operator: op.operator_name || op.operator };
+          });
           const countryObj = {
             ...(loadedCountries[cName] || {}),
             ...data.country,
             isDbFetched: true,
-            operators: (data.operators && data.operators.length > 0
-              ? data.operators
-              : (loadedCountries[cName]?.operators || [])
-            ).map(op => {
-              if (typeof op.impact_analysis === 'object' && op.impact_analysis) {
-                return { ...op.impact_analysis, ...op, operator: op.operator_name || op.operator };
-              }
-              return { ...op, operator: op.operator_name || op.operator };
-            })
+            sampleBundle: {
+              tickets_by_operator: data.tickets_by_operator || {},
+              amc_by_operator: data.amc_by_operator || {},
+              competitors_by_operator: data.competitors_by_operator || {}
+            },
+            operators: apiOps.length > 0 ? apiOps : (isKamUser ? [] : (loadedCountries[cName]?.operators || []))
           };
           setLoadedCountries(prev => ({
             ...prev,
@@ -628,7 +649,7 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
         }
       })
       .catch(err => console.error(`Error fetching country data for ${cName}:`, err));
-  }, [selectedCountry, loadedCountries]);
+  }, [selectedCountry, loadedCountries, isKamUser]);
 
   const [currentLens, setCurrentLens] = useState('cluster');
   const [activeRegion, setActiveRegion] = useState('all');
@@ -1064,7 +1085,8 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
         const opInsight = buildOperatorInsight(selectedCountry, op);
         if (opInsight) {
           opInsight.renewalSection.amcRenewal.forEach((amc, idx) => {
-            const val = parseFloat(amc.value.replace(/[^0-9.]/g, '')) * 1000;
+            const parsedVal = parseFloat(String(amc.value || '').replace(/[^0-9.]/g, '')) * 1000;
+            const val = Number.isFinite(parsedVal) && parsedVal > 0 ? parsedVal : 120000;
             amcs.push({
               contract_id: `AMC-2027-OP${opIdx}-${idx}`,
               business_unit: amc.name.replace(' AMC Support', ''),
@@ -1077,10 +1099,43 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
       });
 
       let opInsight = buildCountryInsight(selectedCountry, cData);
+      let opSpecificCompetitors = MOCK_COMPETITORS;
       if (selectedOperator) {
         setIsPlanLoading(true);
         setPlanLoadError('');
         const opData = ops.find(o => o.operator === selectedOperator) || { operator: selectedOperator };
+        const opKey = makeOperatorKey(selectedCountry, selectedOperator);
+
+        const sampleTicketsRec = cData?.sampleBundle?.tickets_by_operator?.[opKey] || sampleOperatorsData?.tickets_by_operator?.[opKey];
+        if (sampleTicketsRec) {
+          const months = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May'];
+          const tot = Math.max(12, sampleTicketsRec.total_tickets || 24);
+          tickets = {
+            total_tickets: tot,
+            trend_12_months: months.map((m, idx) => ({
+              month: m,
+              count: Math.max(1, Math.round((tot / 12) * (0.85 + ((idx % 4) * 0.1))))
+            })),
+            business_units: [
+              { unit: 'Risk', tickets: sampleTicketsRec.bu_risk || 1, color: '#7c3aed' },
+              { unit: 'Fraud', tickets: sampleTicketsRec.bu_fraud || 1, color: '#ef4444' },
+              { unit: 'Roaming Management', tickets: sampleTicketsRec.bu_roaming || 1, color: '#10b981' },
+              { unit: 'Network Security', tickets: sampleTicketsRec.bu_network_security || 1, color: '#3b82f6' },
+              { unit: 'Customer Intelligence', tickets: sampleTicketsRec.bu_customer_intelligence || 1, color: '#ea580c' }
+            ]
+          };
+        }
+
+        const sampleAmcList = cData?.sampleBundle?.amc_by_operator?.[opKey] || sampleOperatorsData?.amc_by_operator?.[opKey];
+        if (Array.isArray(sampleAmcList) && sampleAmcList.length > 0) {
+          amcs.length = 0;
+          amcs.push(...sampleAmcList);
+        }
+
+        const sampleCompList = cData?.sampleBundle?.competitors_by_operator?.[opKey] || sampleOperatorsData?.competitors_by_operator?.[opKey];
+        if (Array.isArray(sampleCompList) && sampleCompList.length > 0) {
+          opSpecificCompetitors = sampleCompList;
+        }
 
         try {
           const [loadedPlan, wsData, healthData] = await Promise.all([
@@ -1170,7 +1225,7 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
 
       setTicketData(tickets);
       setAmcData(amcs);
-      setCompetitorData(MOCK_COMPETITORS);
+      setCompetitorData(opSpecificCompetitors);
 
       // Merge backend overrides onto opInsight (2027 plan remains source of truth for strategies, focus areas & gaps)
       let mergedInsight = { ...opInsight };
@@ -1816,7 +1871,7 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
                           return Array.from(byCountry.entries()).map(([kamCountry, opItems]) => {
                             const webCountryKey = resolveWebsiteCountryKey(kamCountry) ||
                               (opItems.find(x => x.website_matches && x.website_matches.length > 0)?.website_matches[0]?.country) ||
-                              null;
+                              (countries[kamCountry] ? kamCountry : null);
                             const c = webCountryKey ? countries[webCountryKey] : null;
                             const cKam = webCountryKey ? getCountryKamInfo(webCountryKey) : null;
                             const clr = c ? (CLUSTER_COLORS[c.cluster_name] || '#3b82f6') : '#64748b';
@@ -1868,19 +1923,20 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
                                   {opItems.map((opItem, oIdx) => {
                                     const firstWebMatch = (opItem.website_matches && opItem.website_matches[0]) || null;
                                     const hasWebMatch = Boolean(firstWebMatch);
+                                    const targetCountry = (firstWebMatch && firstWebMatch.country) || webCountryKey;
+                                    const targetOp = (firstWebMatch && firstWebMatch.operator) || opItem.operator;
+                                    const isSampleOp = Boolean(!hasWebMatch);
                                     return (
                                       <div
                                         key={`${opItem.row_num}-${oIdx}`}
                                         onClick={() => {
-                                          if (firstWebMatch && countries[firstWebMatch.country]) {
-                                            setSelectedCountry(firstWebMatch.country);
-                                            setSelectedOperator(firstWebMatch.operator);
+                                          if (targetCountry && countries[targetCountry]) {
+                                            setSelectedCountry(targetCountry);
+                                            setSelectedOperator(targetOp);
                                             setActiveTab('account');
-                                          } else if (webCountryKey && countries[webCountryKey]) {
-                                            setSelectedCountry(webCountryKey);
                                           }
                                         }}
-                                        title={hasWebMatch ? `Confirmed in KAM data — ${firstWebMatch.operator} (${firstWebMatch.country})` : 'Confirmed in KAM data'}
+                                        title={hasWebMatch ? `Confirmed in KAM data — ${firstWebMatch.operator} (${firstWebMatch.country})` : 'Confirmed in KAM data (Sample operator profile)'}
                                         style={{
                                           display: 'flex',
                                           flexDirection: 'column',
@@ -1889,12 +1945,17 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
                                           borderRadius: '6px',
                                           background: 'var(--bg-card)',
                                           border: '1px solid var(--border)',
-                                          cursor: (hasWebMatch || webCountryKey) ? 'pointer' : 'default'
+                                          cursor: (targetCountry && countries[targetCountry]) ? 'pointer' : 'default'
                                         }}
                                       >
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', fontWeight: '600', color: 'var(--text-primary)' }}>
                                           <KamDot confirmed={true} />
                                           <span>{opItem.operator}</span>
+                                          {SHOW_SAMPLE_BADGE && isSampleOp && (
+                                            <span style={{ fontSize: '8.5px', fontWeight: '700', color: '#d97706', background: '#fef3c7', border: '1px solid #f59e0b', padding: '0 4px', borderRadius: '4px', marginLeft: 'auto' }}>
+                                              Sample data
+                                            </span>
+                                          )}
                                         </div>
                                         <div style={{ fontSize: '9.5px', color: 'var(--text-muted)', paddingLeft: '14px' }}>
                                           {opItem.region_display || opItem.region}{opItem.gm ? ` · GM: ${opItem.gm}` : ''}

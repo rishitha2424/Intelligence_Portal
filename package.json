@@ -13,6 +13,8 @@
     "check:data": "node scripts/check_data.js",
     "build:kam": "node scripts/build_kam_master.mjs",
     "audit:kam": "node scripts/verify_kam_audit.js",
+    "build:sample": "node scripts/generate_sample_operator_data.mjs",
+    "load:sample": "node scripts/load_sample_operators.mjs",
     "migrate:auth": "node scripts/migrate_auth.js",
     "auth:setup": "node scripts/setup_auth.js"
   },

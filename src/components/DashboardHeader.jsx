@@ -2,6 +2,7 @@ import React from 'react';
 import CountryFlag from './CountryFlag';
 import { getCountryKamInfo, getOperatorKamInfo } from '../data/kamData';
 import { KamDot } from './KamStatusBadge';
+import { SampleDataBadge } from '../utils/dataProvenance';
 
 /**
  * DashboardHeader - Shared reusable header component for Country & Operator views.
@@ -148,7 +149,16 @@ export default function DashboardHeader({
             <CountryFlag iso={countryData.iso} country={selectedCountry} size="large" />
           )}
           {selectedOperator ? (
-            <>{selectedOperator} Operator Details</>
+            <>
+              {selectedOperator} Operator Details
+              {(() => {
+                const opObj = (countryData?.operators || []).find(o => o.operator === selectedOperator);
+                if (opObj?.is_sample_operator || opObj?.data_type === 'Sample') {
+                  return <SampleDataBadge label="Sample data" />;
+                }
+                return null;
+              })()}
+            </>
           ) : selectedCountry ? (
             <>{selectedCountry} Market Intelligence</>
           ) : (

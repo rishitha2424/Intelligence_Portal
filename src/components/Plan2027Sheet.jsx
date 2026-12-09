@@ -2,9 +2,10 @@ import { useState, useMemo } from 'react';
 import { MOBILEUM_PRODUCT_CATALOG, generateSuggestedStrategy } from '../config/productStrategies.js';
 import { QUARTERS, computePlanMetrics } from '../../shared/planGenerator.js';
 import { saveOperatorPlan } from '../services/planStore.js';
+import { SHOW_SAMPLE_BADGE } from '../utils/dataProvenance.jsx';
 
 function SampleTag({ show }) {
-  if (!show) return null;
+  if (!SHOW_SAMPLE_BADGE || !show) return null;
   return (
     <span className="p27-field-sample" title="Sample placeholder value — not real reported data">
       sample
@@ -571,59 +572,59 @@ export default function Plan2027Sheet({
           <div className="p27-cell">
             <div className="p27-cell-label">Market Share (%) <SampleTag show={op.marketSharePct?.isSample} /></div>
             <input
-              type="number"
+              type={!isEditing && op.marketSharePct?.value === '—' ? 'text' : 'number'}
               step="0.1"
               className="p27-input"
               disabled={!isEditing}
-              value={op.marketSharePct?.value ?? ''}
+              value={isEditing && op.marketSharePct?.value === '—' ? '' : (op.marketSharePct?.value ?? '')}
               onChange={e => updateProfileField('operatorProfile', 'marketSharePct', e.target.value, true)}
             />
           </div>
           <div className="p27-cell">
             <div className="p27-cell-label">Subscribers (M) <SampleTag show={op.subscribersMln?.isSample} /></div>
             <input
-              type="number"
+              type={!isEditing && op.subscribersMln?.value === '—' ? 'text' : 'number'}
               step="0.1"
               className="p27-input"
               disabled={!isEditing}
-              value={op.subscribersMln?.value ?? ''}
+              value={isEditing && op.subscribersMln?.value === '—' ? '' : (op.subscribersMln?.value ?? '')}
               onChange={e => updateProfileField('operatorProfile', 'subscribersMln', e.target.value, true)}
             />
           </div>
           <div className="p27-cell">
             <div className="p27-cell-label">Prepaid (%) <SampleTag show={op.prepaidPct?.isSample} /></div>
             <input
-              type="number"
+              type={!isEditing && op.prepaidPct?.value === '—' ? 'text' : 'number'}
               min="0"
               max="100"
               className="p27-input"
               disabled={!isEditing}
-              value={op.prepaidPct?.value ?? ''}
+              value={isEditing && op.prepaidPct?.value === '—' ? '' : (op.prepaidPct?.value ?? '')}
               onChange={e => updateProfileField('operatorProfile', 'prepaidPct', e.target.value, true)}
             />
           </div>
           <div className="p27-cell">
             <div className="p27-cell-label">Postpaid (%) <SampleTag show={op.postpaidPct?.isSample} /></div>
             <input
-              type="number"
+              type={!isEditing && op.postpaidPct?.value === '—' ? 'text' : 'number'}
               min="0"
               max="100"
               className="p27-input"
               disabled={!isEditing}
-              value={op.postpaidPct?.value ?? ''}
+              value={isEditing && op.postpaidPct?.value === '—' ? '' : (op.postpaidPct?.value ?? '')}
               onChange={e => updateProfileField('operatorProfile', 'postpaidPct', e.target.value, true)}
             />
           </div>
           <div className="p27-cell">
             <div className="p27-cell-label">5G Share (%) <SampleTag show={op.fiveGPenetrationPct?.isSample} /></div>
             <input
-              type="number"
+              type={!isEditing && op.fiveGPenetrationPct?.value === '—' ? 'text' : 'number'}
               step="0.1"
               min="0"
               max="100"
               className="p27-input"
               disabled={!isEditing}
-              value={op.fiveGPenetrationPct?.value ?? ''}
+              value={isEditing && op.fiveGPenetrationPct?.value === '—' ? '' : (op.fiveGPenetrationPct?.value ?? '')}
               onChange={e => updateProfileField('operatorProfile', 'fiveGPenetrationPct', e.target.value, true)}
             />
           </div>

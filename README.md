@@ -33,3 +33,23 @@ npm run build
 ```
 
 Any newly matched operators on the website will automatically turn from **amber** (*Not verified*) to **blue** (*Confirmed in KAM data*).
+
+
+## How to replace sample data with real data
+
+Accounts from the KAM master Excel that do not yet match a website operator in `src/data/master_telecom.json` are seeded with sample analytics in **`data-source/sample_operator_data.xlsx`** (`Operators_Profile`, `Support_Tickets`, `AMC_Contracts`, and `Competitors`).
+
+1. Open `data-source/sample_operator_data.xlsx`.
+2. Find the operator row(s) you have real figures for and edit the metrics.
+3. Change the **`Data Type`** column on those rows from **`Sample`** to **`Real`** (leave `Country`, `Operator`, `Region`, `KAM`, and `GM` matching the KAM master file).
+4. Run the rebuild & Postgres load commands:
+
+```powershell
+npm run build:sample
+npm run load:sample   # only when DATABASE_URL points to intel_db
+npm run build
+```
+
+- Rows marked **`Real`** are never overwritten by `npm run build:sample`.
+- If an operator later matches a real website operator (via `src/data/kam_aliases_approved.json`), its old **`Sample`** rows are dropped automatically on the next `npm run build:sample` run.
+- To hide the **`Sample data`** badges globally without editing components, set `SHOW_SAMPLE_BADGE = false` in `src/utils/dataProvenance.jsx` and run `npm run build`.

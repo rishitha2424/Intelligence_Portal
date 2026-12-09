@@ -138,8 +138,9 @@ function getPortalDatasets() {
   const customerMapping = readJsonSafe(path.join(ROOT_DIR, 'src', 'data', 'customer_mapping.json'), []);
   const businessUnits = readJsonSafe(path.join(ROOT_DIR, 'src', 'data', 'business_units.json'), []);
   const finData = readJsonSafe(path.join(ROOT_DIR, 'src', 'data', 'operator_financials.json'), { groups: {}, operator_to_group: {} });
+  const sampleOpsData = readJsonSafe(path.join(ROOT_DIR, 'src', 'data', 'sample_operators.json'), { by_country: {}, territories: {} });
 
-  // Index operators by operatorKey for O(1) lookup
+  // Index operators by operatorKey for O(1) lookup (website operators + Bhavia-only sample/real operators)
   const operatorIndex = new Map();
   for (const [countryName, cData] of Object.entries(master.countries || {})) {
     const ops = cData.operators || [];
@@ -147,6 +148,23 @@ function getPortalDatasets() {
       const key = makeOperatorKey(countryName, op.operator);
       if (!operatorIndex.has(key)) {
         operatorIndex.set(key, { countryName, countryData: cData, operatorData: op });
+      }
+    }
+  }
+  for (const [countryName, sampleOps] of Object.entries(sampleOpsData.by_country || {})) {
+    const cData = master.countries?.[countryName] || { country: countryName };
+    for (const op of sampleOps || []) {
+      const key = makeOperatorKey(countryName, op.operator);
+      if (!operatorIndex.has(key)) {
+        operatorIndex.set(key, { countryName, countryData: cData, operatorData: op });
+      }
+    }
+  }
+  for (const [tName, tData] of Object.entries(sampleOpsData.territories || {})) {
+    for (const op of tData.operators || []) {
+      const key = makeOperatorKey(tName, op.operator);
+      if (!operatorIndex.has(key)) {
+        operatorIndex.set(key, { countryName: tName, countryData: tData, operatorData: op });
       }
     }
   }

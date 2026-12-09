@@ -19,18 +19,19 @@ function buildDynamicOperatorObj(op, ctry, idx = 0) {
     };
   }
 
-  const subM = parseFloat(op.sub_base_mln) || 10;
-  const growth = parseFloat(op.subscriber_growth_pct) || 2.5;
+  const isEnterprise = op.account_type === 'Enterprise';
+  const subM = isEnterprise ? null : (parseFloat(op.sub_base_mln) || 10);
+  const growth = isEnterprise ? null : (parseFloat(op.subscriber_growth_pct) || 2.5);
   const sub2024 = subM;
-  const sub2023 = Math.max(0.1, parseFloat((sub2024 / (1 + (growth > 0 ? growth : 1) / 100)).toFixed(1)));
-  const sub2022 = Math.max(0.1, parseFloat((sub2023 / (1 + (growth > 0 ? growth : 1) / 100)).toFixed(1)));
+  const sub2023 = subM !== null ? Math.max(0.1, parseFloat((sub2024 / (1 + (growth > 0 ? growth : 1) / 100)).toFixed(1))) : null;
+  const sub2022 = subM !== null ? Math.max(0.1, parseFloat((sub2023 / (1 + (growth > 0 ? growth : 1) / 100)).toFixed(1))) : null;
 
-  const fiveG = op.fiveG_pct !== null && op.fiveG_pct !== undefined ? parseFloat(op.fiveG_pct) : 15;
+  const fiveG = isEnterprise ? null : (op.fiveG_pct !== null && op.fiveG_pct !== undefined ? parseFloat(op.fiveG_pct) : 15);
   const fiveG2024 = fiveG;
-  const fiveG2023 = Math.max(0, parseFloat((fiveG * 0.75).toFixed(1)));
-  const fiveG2022 = Math.max(0, parseFloat((fiveG * 0.40).toFixed(1)));
+  const fiveG2023 = fiveG !== null ? Math.max(0, parseFloat((fiveG * 0.75).toFixed(1))) : null;
+  const fiveG2022 = fiveG !== null ? Math.max(0, parseFloat((fiveG * 0.40).toFixed(1))) : null;
 
-  const mShare = parseFloat(op.market_share_pct) || 25;
+  const mShare = isEnterprise ? null : (parseFloat(op.market_share_pct) || 25);
   const links = op.links || {};
 
   return {
@@ -57,10 +58,10 @@ function buildDynamicOperatorObj(op, ctry, idx = 0) {
         v2022: sub2022,
         v2023: sub2023,
         v2024: sub2024,
-        display_2022: `${sub2022}M`,
-        display_2023: `${sub2023}M`,
-        display_2024: `${sub2024}M`,
-        description: "Mobile and broadband subscriber base trajectory"
+        display_2022: sub2022 !== null ? `${sub2022}M` : '—',
+        display_2023: sub2023 !== null ? `${sub2023}M` : '—',
+        display_2024: sub2024 !== null ? `${sub2024}M` : '—',
+        description: isEnterprise ? "Enterprise account (subscriber base does not apply)" : "Mobile and broadband subscriber base trajectory"
       },
       {
         metric_key: "five_g_penetration",
@@ -69,34 +70,34 @@ function buildDynamicOperatorObj(op, ctry, idx = 0) {
         v2022: fiveG2022,
         v2023: fiveG2023,
         v2024: fiveG2024,
-        display_2022: `${fiveG2022}%`,
-        display_2023: `${fiveG2023}%`,
-        display_2024: `${fiveG2024}%`,
-        description: "5G active subscriber adoption rate"
+        display_2022: fiveG2022 !== null ? `${fiveG2022}%` : '—',
+        display_2023: fiveG2023 !== null ? `${fiveG2023}%` : '—',
+        display_2024: fiveG2024 !== null ? `${fiveG2024}%` : '—',
+        description: isEnterprise ? "Enterprise account (mobile 5G penetration does not apply)" : "5G active subscriber adoption rate"
       },
       {
         metric_key: "market_share",
         metric_name: "Market Share (%)",
         unit: "%",
-        v2022: Math.max(0, parseFloat((mShare * 0.95).toFixed(1))),
-        v2023: Math.max(0, parseFloat((mShare * 0.98).toFixed(1))),
+        v2022: mShare !== null ? Math.max(0, parseFloat((mShare * 0.95).toFixed(1))) : null,
+        v2023: mShare !== null ? Math.max(0, parseFloat((mShare * 0.98).toFixed(1))) : null,
         v2024: mShare,
-        display_2022: `${Math.max(0, parseFloat((mShare * 0.95).toFixed(1)))}%`,
-        display_2023: `${Math.max(0, parseFloat((mShare * 0.98).toFixed(1)))}%`,
-        display_2024: `${mShare}%`,
-        description: "National market share proportion"
+        display_2022: mShare !== null ? `${Math.max(0, parseFloat((mShare * 0.95).toFixed(1)))}%` : '—',
+        display_2023: mShare !== null ? `${Math.max(0, parseFloat((mShare * 0.98).toFixed(1)))}%` : '—',
+        display_2024: mShare !== null ? `${mShare}%` : '—',
+        description: isEnterprise ? "Enterprise account (MNO market share does not apply)" : "National market share proportion"
       },
       {
         metric_key: "arpu_trend",
         metric_name: "ARPU & Revenue Trajectory",
         unit: "Score",
-        v2022: Math.max(1, (op.arpu_growth_score || 3) - 1),
-        v2023: op.arpu_growth_score || 3,
-        v2024: (op.arpu_growth_score || 3) + 1,
-        display_2022: op.arpu_growth ? `~${op.arpu_growth}` : "Stable",
-        display_2023: op.arpu_growth ? `~${op.arpu_growth}` : "Growing",
-        display_2024: op.arpu_growth ? op.arpu_growth : "High ARPU",
-        description: "Average Revenue Per User trend & growth"
+        v2022: isEnterprise ? null : Math.max(1, (op.arpu_growth_score || 3) - 1),
+        v2023: isEnterprise ? null : (op.arpu_growth_score || 3),
+        v2024: isEnterprise ? null : ((op.arpu_growth_score || 3) + 1),
+        display_2022: isEnterprise ? '—' : (op.arpu_growth && op.arpu_growth !== '—' ? `~${op.arpu_growth}` : "Stable"),
+        display_2023: isEnterprise ? '—' : (op.arpu_growth && op.arpu_growth !== '—' ? `~${op.arpu_growth}` : "Growing"),
+        display_2024: isEnterprise ? (op.revenue_growth || '—') : (op.arpu_growth && op.arpu_growth !== '—' ? op.arpu_growth : "High ARPU"),
+        description: isEnterprise ? "Enterprise revenue growth indicator" : "Average Revenue Per User trend & growth"
       }
     ]
   };
