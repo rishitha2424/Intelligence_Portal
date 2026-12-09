@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { fetchAccounts, fetchProductGroups } from '../utils/healthApi';
 import { SourceDataBadge } from '../utils/dataProvenance';
+import { KamDot } from './KamStatusBadge';
 
 export default function AccountExplorer({ dataStatus }) {
     const [accounts, setAccounts] = useState([]);
@@ -79,7 +80,12 @@ export default function AccountExplorer({ dataStatus }) {
                                     <td style={{ padding: '10px' }}>
                                         <span style={{ display: 'inline-block', background: '#e2e8f0', padding: '2px 6px', borderRadius: '10px', fontSize: '11px' }}>{a.product_group_count} items</span>
                                     </td>
-                                    <td style={{ padding: '10px', fontSize: '11px' }}>{a.owners.join(', ') || 'Not assigned'}</td>
+                                    <td style={{ padding: '10px', fontSize: '11px' }}>
+                                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: a.owners.length > 0 ? 'inherit' : '#d97706' }} title={a.owners.length > 0 ? 'Confirmed in KAM master' : 'Not verified'}>
+                                            <KamDot confirmed={a.owners.length > 0} />
+                                            <span>{a.owners.join(', ') || 'Not verified'}</span>
+                                        </span>
+                                    </td>
                                 </tr>
                             ))}
                         </tbody>

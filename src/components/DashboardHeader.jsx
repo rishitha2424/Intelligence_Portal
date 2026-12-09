@@ -1,6 +1,7 @@
 import React from 'react';
 import CountryFlag from './CountryFlag';
-import { getKamByCountry } from '../data/kamData';
+import { getCountryKamInfo, getOperatorKamInfo } from '../data/kamData';
+import { KamDot } from './KamStatusBadge';
 
 /**
  * DashboardHeader - Shared reusable header component for Country & Operator views.
@@ -174,11 +175,39 @@ export default function DashboardHeader({
           }
         </div>
 
-        {selectedCountry && (
-          <div style={{ fontSize: '11px', fontWeight: '600', color: 'var(--blue)', marginTop: '2px', textAlign: 'left' }}>
-            KAM: {getKamByCountry(selectedCountry)}
-          </div>
-        )}
+        {selectedCountry && (() => {
+          const countryKamInfo = getCountryKamInfo(selectedCountry);
+          const opKamInfo = selectedOperator ? getOperatorKamInfo(selectedCountry, selectedOperator) : null;
+          return opKamInfo ? (
+            <div
+              title={opKamInfo.confirmed ? (opKamInfo.confirm_note || 'Confirmed in KAM master') : 'Not verified'}
+              style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', fontSize: '11px', fontWeight: '600', color: opKamInfo.confirmed ? 'var(--blue)' : '#d97706', marginTop: '3px', textAlign: 'left' }}
+            >
+              <KamDot confirmed={opKamInfo.confirmed} confirmNote={opKamInfo.confirm_note} />
+              <span>KAM: {opKamInfo.kam_text}</span>
+              {opKamInfo.confirmed && opKamInfo.gm_text && (
+                <span style={{ color: 'var(--text-muted)', fontWeight: '500' }}>
+                  · GM: {opKamInfo.gm_text}
+                </span>
+              )}
+              {opKamInfo.needs_confirmation && (
+                <span style={{ fontSize: '9.5px', color: 'var(--text-muted)', fontWeight: '500' }}>
+                  (Pending confirmation)
+                </span>
+              )}
+            </div>
+          ) : (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontSize: '11px', fontWeight: '600', color: countryKamInfo.kams.length > 0 ? 'var(--blue)' : '#d97706', marginTop: '3px', textAlign: 'left' }}>
+              <span>KAM: {countryKamInfo.kam_text}</span>
+              {countryKamInfo.gm_text && (
+                <span style={{ color: 'var(--text-muted)', fontWeight: '500' }}>
+                  · GM: {countryKamInfo.gm_text}
+                </span>
+              )}
+              <span className="kam-mapped-chip">{countryKamInfo.mapping_label}</span>
+            </div>
+          );
+        })()}
 
         {/* Top-Right Action Controls (Clear Filter & Export Report / Export PPT) */}
         <div style={{ position: 'absolute', right: 0, top: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px' }}>

@@ -3,6 +3,9 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { createApiRouter } from './server/apiRouter.js';
+import { createAuthRouter } from './src-server/authRoutes.js';
+import { createGlobalApiAuthGuard, resolveSessionUser } from './src-server/authMiddleware.js';
+import { ensureAuthInitialized } from './src-server/authDb.js';
 import { refreshMacroData } from './src-server/macroData.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -61,10 +64,15 @@ const PORT = parseInt(process.env.PORT || '80', 10);
 const HOST = process.env.HOST || '0.0.0.0';
 
 const app = express();
+app.set('trust proxy', 1);
 
-// CORS headers
+// CORS headers (same-origin / credential-safe)
 app.use((req, res, next) => {
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  const origin = req.headers.origin;
+  if (origin) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+  }
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   if (req.method === 'OPTIONS') {
@@ -73,10 +81,16 @@ app.use((req, res, next) => {
   next();
 });
 
-// 1. Mount /api/plans and /api/sources Express router
+// 1. Auth & Admin User Management routes (/api/auth/*, /api/admin/*)
+app.use('/api', createAuthRouter());
+
+// 2. Global API session gate (every other /api/* route requires an active authenticated session)
+app.use('/api', createGlobalApiAuthGuard());
+
+// 3. Mount /api/macro, /api/plans, /api/sources, and /api/kam Express router
 app.use('/api', createApiRouter());
 
-// 2. Existing dynamic Vercel-style /api/* function handlers
+// 4. Existing dynamic Vercel-style /api/* function handlers
 app.use('/api', express.json({ limit: '5mb' }), async (req, res, next) => {
   try {
     const cleanPath = (req.path || '').replace(/^\/+/, '');
@@ -104,13 +118,17 @@ app.use('/api', express.json({ limit: '5mb' }), async (req, res, next) => {
   }
 });
 
-// 3. Direct data folder serving (block /data-source/uploads and /data-source/plans from raw static access)
-app.use((req, res, next) => {
+// 5. Direct data folder serving (block /data-source/uploads and /data-source/plans, require auth for data files)
+app.use(async (req, res, next) => {
   const pathname = decodeURIComponent(req.path || '/');
   if (pathname.startsWith('/data-source/uploads') || pathname.startsWith('/data-source/plans')) {
     return res.status(403).json({ error: 'Direct access forbidden' });
   }
   if (pathname.startsWith('/data-source/') || pathname.startsWith('/data-cache/') || pathname.startsWith('/data/')) {
+    const sess = await resolveSessionUser(req);
+    if (!sess.user) {
+      return res.status(401).json({ error: 'Authentication required' });
+    }
     const rel = pathname.replace(/^\//, '');
     const dataCandidates = [
       path.resolve(__dirname, rel),
@@ -154,6 +172,10 @@ app.listen(PORT, HOST, () => {
   console.log(` Environment: DATA_SOURCE=${process.env.DATA_SOURCE || 'json'}`);
   console.log(` Serving static bundle from: ${distDir}`);
   console.log(`====================================================`);
+  // Initialize auth tables & permanent OWNER_EMAILS rows on server start (non-blocking)
+  ensureAuthInitialized().catch(err => {
+    console.warn('[server.js] Initial auth DB sync failed (will retry on first request):', err.message);
+  });
   // Refresh live macro demographics cache on server start (non-blocking)
   refreshMacroData().catch(err => {
     console.warn('[server.js] Initial macro refresh failed (will use cache if available):', err.message);

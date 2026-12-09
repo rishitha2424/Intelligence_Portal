@@ -1,9 +1,13 @@
 import { resolveLogicalCustomer, cleanString } from './resolver.js';
+import { getOperatorKamInfo, findKamMatchesForAccount, resolveWebsiteCountryKey } from '../data/kamData.js';
 
 // Safe API fetcher: handles 404s, 500s, and HTML responses (e.g. from static host SPA redirects)
 async function tryApiFetch(url) {
   try {
-    const res = await fetch(url);
+    const res = await fetch(url, { credentials: 'same-origin' });
+    if (res.status === 401 || res.status === 403) {
+      return { __forbidden: true, status: res.status };
+    }
     if (!res.ok) return null;
     const contentType = res.headers.get('content-type') || '';
     if (contentType.includes('text/html')) {
@@ -100,7 +104,8 @@ async function getStaticDatasets() {
 
 export const fetchHealthData = async () => {
   const live = await tryApiFetch('/api/customer-health');
-  if (live && Array.isArray(live) && live.length > 0) return live;
+  if (live?.__forbidden) return [];
+  if (Array.isArray(live)) return live;
 
   const data = await getStaticDatasets();
   return data.customers;
@@ -109,6 +114,7 @@ export const fetchHealthData = async () => {
 export const fetchHealthDetail = async (customerName, country = '') => {
   const countryParam = country ? `&country=${encodeURIComponent(country)}` : '';
   const live = await tryApiFetch(`/api/customer-health-detail?customer=${encodeURIComponent(customerName)}${countryParam}`);
+  if (live?.__forbidden) return { error: 'Forbidden: outside your KAM scope' };
   if (live && live.summary) return live;
 
   // Client-side fallback resolution
@@ -150,6 +156,7 @@ export const fetchHealthDetail = async (customerName, country = '') => {
 
 export const fetchCustomerNames = async (customerName) => {
   const live = await tryApiFetch(`/api/customer-names?customer=${encodeURIComponent(customerName)}`);
+  if (live?.__forbidden) return { aliases: [] };
   if (live) return live;
 
   const { customers, customerMapping } = await getStaticDatasets();
@@ -166,6 +173,7 @@ export const fetchCustomerNames = async (customerName) => {
 export const fetchWhiteSpace = async (customerName, country = '') => {
   const countryParam = country ? `&country=${encodeURIComponent(country)}` : '';
   const live = await tryApiFetch(`/api/white-space-customer?customer=${encodeURIComponent(customerName)}${countryParam}`);
+  if (live?.__forbidden) return { business_units: [], peer_suggestions: [] };
   if (live && live.business_units) return live;
 
   // Client-side fallback resolution
@@ -205,14 +213,23 @@ export const fetchWhiteSpace = async (customerName, country = '') => {
   }
 
   const allBus = Array.from(new Set(skygeni.map(r => r.bu).filter(Boolean)));
+  const directOpKam = country ? getOperatorKamInfo(country, customerName) : { confirmed: false, kams: [] };
+  const resolvedOwners = directOpKam.confirmed
+    ? directOpKam.kams
+    : Array.from(new Set(
+        findKamMatchesForAccount(canonicalName, country)
+          .concat(findKamMatchesForAccount(customerName, country))
+          .map(m => m.kam)
+          .filter(Boolean)
+      )).sort();
+
   const buData = allBus.map(bu => {
     const buRows = customerSkygeni.filter(r => cleanString(r.bu) === cleanString(bu));
     const products = Array.from(new Set(buRows.map(r => r.product_group).filter(Boolean)));
-    const owners = Array.from(new Set(buRows.map(r => r.account_owner).filter(Boolean)));
     return {
       bu,
       products,
-      owners,
+      owners: products.length > 0 ? resolvedOwners : [],
       covered: products.length > 0
     };
   });
@@ -247,26 +264,28 @@ export const fetchWhiteSpace = async (customerName, country = '') => {
 
 export const fetchAccounts = async () => {
   const live = await tryApiFetch('/api/accounts');
-  if (live && Array.isArray(live) && live.length > 0) return live;
+  if (live?.__forbidden) return [];
+  if (Array.isArray(live)) return live;
 
   const { skygeni } = await getStaticDatasets();
   const accountsMap = {};
   for (const r of skygeni) {
     if (!accountsMap[r.account_name]) {
+      const matches = findKamMatchesForAccount(r.account_name, r.country);
+      const owners = Array.from(new Set(matches.map(m => m.kam).filter(Boolean))).sort();
+      const resolvedCountry = resolveWebsiteCountryKey(r.country) || r.country;
       accountsMap[r.account_name] = {
         account_name: r.account_name,
-        region: r.region,
-        country: r.country,
+        region: matches[0]?.region || r.region,
+        country: resolvedCountry,
         bus: new Set(),
         product_groups: new Set(),
-        owners: new Set()
+        owners: new Set(owners),
+        kam_confirmed: owners.length > 0
       };
     }
     if (r.bu) accountsMap[r.account_name].bus.add(r.bu);
     if (r.product_group) accountsMap[r.account_name].product_groups.add(r.product_group);
-    if (r.account_owner) {
-      r.account_owner.split(',').forEach(o => accountsMap[r.account_name].owners.add(o.trim()));
-    }
   }
 
   return Object.values(accountsMap).map(a => ({

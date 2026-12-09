@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 
-export default function HistoryModal({ isOpen, onClose, countryName, operatorName, onRestore }) {
+export default function HistoryModal({ isOpen, onClose, countryName, operatorName, onRestore, canRestore = true }) {
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(false);
   const [restoringId, setRestoringId] = useState(null);
@@ -142,23 +142,25 @@ export default function HistoryModal({ isOpen, onClose, countryName, operatorNam
                       })()}
                     </div>
                   </div>
-                  <div style={{ marginLeft: '16px' }}>
-                    <button 
-                      onClick={() => handleRestore(entry)}
-                      disabled={restoringId === (entry.id || idx)}
-                      style={{ 
-                        background: 'var(--bg-card3)', 
-                        border: '1px solid var(--border)', 
-                        padding: '6px 12px', 
-                        borderRadius: '6px', 
-                        fontSize: '11px', 
-                        cursor: 'pointer',
-                        color: 'var(--text-primary)'
-                      }}
-                    >
-                      {restoringId === (entry.id || idx) ? 'Restoring...' : 'Restore'}
-                    </button>
-                  </div>
+                  {canRestore && (
+                    <div style={{ marginLeft: '16px' }}>
+                      <button 
+                        onClick={() => handleRestore(entry)}
+                        disabled={restoringId === (entry.id || idx)}
+                        style={{ 
+                          background: 'var(--bg-card3)', 
+                          border: '1px solid var(--border)', 
+                          padding: '6px 12px', 
+                          borderRadius: '6px', 
+                          fontSize: '11px', 
+                          cursor: 'pointer',
+                          color: 'var(--text-primary)'
+                        }}
+                      >
+                        {restoringId === (entry.id || idx) ? 'Restoring...' : 'Restore'}
+                      </button>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

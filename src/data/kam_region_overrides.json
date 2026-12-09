@@ -1,0 +1,4 @@
+{
+  "description": "Optional country-to-region overrides for KAM views and exports. Empty by default so all regions come from src/data/master_telecom.json. Example entry: \"India\": { \"region\": \"APAC\", \"sub_region\": \"South Asia\" }",
+  "overrides": {}
+}

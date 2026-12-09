@@ -1,0 +1,220 @@
+{
+  "description": "Approved name and country aliases linking data-source/KAM_details_SkyGeni_format.xlsx to src/data/master_telecom.json. Edit this file to add approved matches, then run: npm run build:kam",
+  "non_country_operator_fixes": {
+    "airtel||airtel africa hq": "Kenya",
+    "airtel||airtel drcongo": "DR Congo",
+    "airtel||airtel gabon": "Gabon",
+    "airtel||airtel india": "India",
+    "airtel||airtel madagascar": "Madagascar",
+    "airtel||airtel malawi": "Malawi",
+    "airtel||airtel niger": "Niger",
+    "airtel||airtel nigeria": "Nigeria",
+    "airtel||airtel uganda": "Uganda",
+    "airtel||airtel zambia": "Zambia"
+  },
+  "non_website_country_regions": {
+    "Aruba": { "region": "LATAM", "sub_region": "Caribbean" },
+    "Bahamas": { "region": "LATAM", "sub_region": "Caribbean" },
+    "Guam": { "region": "APAC", "sub_region": "Pacific" }
+  },
+  "country_aliases": {
+    "uk": "United Kingdom",
+    "united kingdom": "United Kingdom",
+    "great britain": "United Kingdom",
+    "usa": "United States",
+    "united states": "United States",
+    "united states of america": "United States",
+    "uae": "UAE",
+    "united arab emirates": "UAE",
+    "ivory coast": "Cote d'Ivoire",
+    "cote d'ivoire": "Cote d'Ivoire",
+    "congo": "Congo (Brazzaville)",
+    "congo (brazzaville)": "Congo (Brazzaville)",
+    "dr congo": "DR Congo",
+    "democratic republic of the congo": "DR Congo",
+    "czech republic": "Czech Republic",
+    "czechia": "Czech Republic",
+    "palestinian territories": "Palestine",
+    "palestine": "Palestine"
+  },
+  "operator_aliases": [
+    { "websiteCountry": "ARGENTINA", "websiteOperator": "Personal (Telecom)", "kamCountry": "ARGENTINA", "kamOperator": "Telecom Argentina", "source": "existing_project_alias" },
+    { "websiteCountry": "Armenia", "websiteOperator": "Team Telecom Armenia", "kamCountry": "Armenia", "kamOperator": "TEAM.Telecom Armenia", "source": "approved_change3_same_company" },
+    { "websiteCountry": "Armenia", "websiteOperator": "VivaCell-MTS", "kamCountry": "Armenia", "kamOperator": "Viva Armenia CJSC", "source": "approved_change3_same_company" },
+    { "websiteCountry": "Azerbaijan", "websiteOperator": "Azercell (TeliaSonera)", "kamCountry": "Azerbaijan", "kamOperator": "Azercell Azerbaijan", "source": "approved_change3_same_company" },
+    { "websiteCountry": "AUSTRALIA", "websiteOperator": "Optus (Singtel)", "kamCountry": "AUSTRALIA", "kamOperator": "Optus Australia", "source": "existing_project_alias" },
+    { "websiteCountry": "AUSTRALIA", "websiteOperator": "TPG Telecom (Vodafone AU)", "kamCountry": "AUSTRALIA", "kamOperator": "TPG Telecom Australia", "source": "existing_project_alias" },
+    { "websiteCountry": "AUSTRALIA", "websiteOperator": "Telstra", "kamCountry": "AUSTRALIA", "kamOperator": "Telstra Australia", "source": "approved_close_match" },
+
+    { "websiteCountry": "Afghanistan", "websiteOperator": "AWCC (Afghan Telecom)", "kamCountry": "Afghanistan", "kamOperator": "Afghan Wireless (AWCC)", "source": "approved_close_match" },
+    { "websiteCountry": "Afghanistan", "websiteOperator": "Roshan (TDCA)", "kamCountry": "Afghanistan", "kamOperator": "Telecom Development Company Afghanistan", "source": "approved_close_match" },
+
+    { "websiteCountry": "Algeria", "websiteOperator": "Djezzy (Optimum)", "kamCountry": "Algeria", "kamOperator": "Djezzy Algeria", "source": "existing_project_alias" },
+
+    { "websiteCountry": "BRAZIL", "websiteOperator": "Algar Telecom", "kamCountry": "BRAZIL", "kamOperator": "Algar Telecom (CTBC) Brazil", "source": "existing_project_alias" },
+    { "websiteCountry": "BRAZIL", "websiteOperator": "Claro Brasil", "kamCountry": "BRAZIL", "kamOperator": "Claro Brazil", "source": "existing_project_alias" },
+    { "websiteCountry": "BRAZIL", "websiteOperator": "TIM Brasil", "kamCountry": "BRAZIL", "kamOperator": "TIM Brazil", "source": "existing_project_alias" },
+
+    { "websiteCountry": "Bahrain", "websiteOperator": "Batelco", "kamCountry": "Bahrain", "kamOperator": "Batelco Bahrain", "source": "existing_project_alias" },
+    { "websiteCountry": "Bahrain", "websiteOperator": "VIVA Bahrain", "kamCountry": "Bahrain", "kamOperator": "STC Bahrain", "source": "existing_project_alias" },
+
+    { "websiteCountry": "Bangladesh", "websiteOperator": "Banglalink (Veon)", "kamCountry": "Bangladesh", "kamOperator": "Banglalink Bangladesh", "source": "existing_project_alias" },
+    { "websiteCountry": "Bangladesh", "websiteOperator": "Grameenphone (Telenor)", "kamCountry": "Bangladesh", "kamOperator": "Grameenphone Bangladesh", "source": "existing_project_alias" },
+
+    { "websiteCountry": "Burkina Faso", "websiteOperator": "Moov Africa BF", "kamCountry": "Burkina Faso", "kamOperator": "Moov Burkina Faso (Onatel)", "source": "existing_project_alias" },
+
+    { "websiteCountry": "CAMBODIA", "websiteOperator": "Smart Axiata", "kamCountry": "CAMBODIA", "kamOperator": "Smart Axiata Cambodia", "source": "approved_close_match" },
+
+    { "websiteCountry": "Canada", "websiteOperator": "Bell Mobility", "kamCountry": "Canada", "kamOperator": "Bell Canada", "source": "approved_close_match" },
+    { "websiteCountry": "Canada", "websiteOperator": "Freedom Mobile (Quebecor)", "kamCountry": "Canada", "kamOperator": "Freedom Mobile Canada", "source": "existing_project_alias" },
+    { "websiteCountry": "Canada", "websiteOperator": "Rogers", "kamCountry": "Canada", "kamOperator": "Rogers Communications Canada", "source": "existing_project_alias" },
+    { "websiteCountry": "Canada", "websiteOperator": "Telus", "kamCountry": "Canada", "kamOperator": "Telus Canada", "source": "approved_close_match" },
+    { "websiteCountry": "Cape Verde", "websiteOperator": "CVMovel (Unitel T+)", "kamCountry": "Cape Verde", "kamOperator": "CVTelecom Cape Verde", "source": "approved_change3_same_company" },
+
+    { "websiteCountry": "Cote d'Ivoire", "websiteOperator": "MTN Cote d'Ivoire", "kamCountry": "Cote d'Ivoire", "kamOperator": "MTN Ivory Coast", "source": "existing_project_alias" },
+    { "websiteCountry": "Cote d'Ivoire", "websiteOperator": "Moov Africa CI", "kamCountry": "Cote d'Ivoire", "kamOperator": "Moov Ivory Coast", "source": "existing_project_alias" },
+    { "websiteCountry": "Cote d'Ivoire", "websiteOperator": "Orange Cote d'Ivoire", "kamCountry": "Cote d'Ivoire", "kamOperator": "Orange Ivory Coast", "source": "existing_project_alias" },
+    { "websiteCountry": "Cyprus", "websiteOperator": "MTN Cyprus (Epic)", "kamCountry": "Cyprus", "kamOperator": "MTN Cyprus_Epic", "source": "approved_change3_same_company" },
+
+    { "websiteCountry": "DOMINICAN REPUBLIC", "websiteOperator": "Altice Dominicana", "kamCountry": "DOMINICAN REPUBLIC", "kamOperator": "Altice Dominican Republic", "source": "existing_project_alias" },
+    { "websiteCountry": "DOMINICAN REPUBLIC", "websiteOperator": "Claro Dominicana", "kamCountry": "DOMINICAN REPUBLIC", "kamOperator": "Claro Dominican Republic", "source": "existing_project_alias" },
+
+    { "websiteCountry": "DR Congo", "websiteOperator": "Airtel DRC", "kamCountry": "DR Congo", "kamOperator": "Airtel DRCongo", "source": "approved_airtel_match" },
+
+    { "websiteCountry": "ECUADOR", "websiteOperator": "Claro Ecuador", "kamCountry": "ECUADOR", "kamOperator": "CONSORCIO ECUATORIANO DE TELECOMUNICACIONES S.A. CONECEL", "source": "approved_close_match" },
+
+    { "websiteCountry": "Egypt", "websiteOperator": "Etisalat Misr (e&)", "kamCountry": "Egypt", "kamOperator": "Etisalat Egypt", "source": "existing_project_alias" },
+    { "websiteCountry": "Egypt", "websiteOperator": "WE (Telecom Egypt)", "kamCountry": "Egypt", "kamOperator": "Telecom Egypt", "source": "existing_project_alias" },
+
+    { "websiteCountry": "Equatorial Guinea", "websiteOperator": "Muni", "kamCountry": "Equatorial Guinea", "kamOperator": "Muni Equatorial Guinea", "source": "approved_close_match" },
+
+    { "websiteCountry": "GUATEMALA", "websiteOperator": "Tigo Guatemala", "kamCountry": "GUATEMALA", "kamOperator": "Millicom_Tigo Guatemala", "source": "approved_close_match" },
+    { "websiteCountry": "Georgia", "websiteOperator": "Cellfie Mobile", "kamCountry": "Georgia", "kamOperator": "Cellfie Mobile LLC Georgia", "source": "approved_change3_same_company" },
+    { "websiteCountry": "Georgia", "websiteOperator": "Silknet", "kamCountry": "Georgia", "kamOperator": "SilkNet (United Telecom) Georgia", "source": "approved_change3_same_company" },
+    { "websiteCountry": "Germany", "websiteOperator": "1 und 1 Germany (1&1)", "kamCountry": "Germany", "kamOperator": "1&1 Mobilfunk", "source": "approved_change3_same_company" },
+
+    { "websiteCountry": "Guinea", "websiteOperator": "Orange Guinea", "kamCountry": "Guinea", "kamOperator": "Orange Guinea Republic", "source": "existing_project_alias" },
+
+    { "websiteCountry": "HONG KONG", "websiteOperator": "CSL (HKT)", "kamCountry": "HONG KONG", "kamOperator": "PCCW Hong Kong", "source": "existing_project_alias" },
+    { "websiteCountry": "HONG KONG", "websiteOperator": "China Mobile HK", "kamCountry": "HONG KONG", "kamOperator": "China Mobile Hong Kong", "source": "existing_project_alias" },
+    { "websiteCountry": "HONG KONG", "websiteOperator": "China Mobile HK", "kamCountry": "HONG KONG", "kamOperator": "China Mobile International Hong Kong", "source": "existing_project_alias" },
+    { "websiteCountry": "HONG KONG", "websiteOperator": "SmarTone", "kamCountry": "HONG KONG", "kamOperator": "SmarTone Hong Kong", "source": "existing_project_alias" },
+
+    { "websiteCountry": "INDONESIA", "websiteOperator": "Indosat Ooredoo-Hutchison", "kamCountry": "INDONESIA", "kamOperator": "Indosat Indonesia", "source": "existing_project_alias" },
+    { "websiteCountry": "INDONESIA", "websiteOperator": "Telkomsel", "kamCountry": "INDONESIA", "kamOperator": "Telkomsel Indonesia", "source": "approved_close_match" },
+
+    { "websiteCountry": "India", "websiteOperator": "Airtel (Bharti)", "kamCountry": "India", "kamOperator": "Airtel India", "source": "existing_project_alias" },
+    { "websiteCountry": "India", "websiteOperator": "BSNL", "kamCountry": "India", "kamOperator": "BSNL India", "source": "existing_project_alias" },
+    { "websiteCountry": "India", "websiteOperator": "Jio (Reliance)", "kamCountry": "India", "kamOperator": "Reliance Jio Infocomm India", "source": "existing_project_alias" },
+    { "websiteCountry": "India", "websiteOperator": "Vi (Vodafone Idea)", "kamCountry": "India", "kamOperator": "Vodafone India", "source": "existing_project_alias" },
+
+    { "websiteCountry": "Iraq", "websiteOperator": "Asiacell (Ooredoo)", "kamCountry": "Iraq", "kamOperator": "Asiacell Iraq", "source": "existing_project_alias" },
+    { "websiteCountry": "Iraq", "websiteOperator": "Korek Telecom", "kamCountry": "Iraq", "kamOperator": "Korek Telecom Iraq", "source": "approved_close_match" },
+
+    { "websiteCountry": "Israel", "websiteOperator": "Bezeq (Pelephone)", "kamCountry": "Israel", "kamOperator": "Pelephone Communication Israel", "source": "existing_project_alias" },
+    { "websiteCountry": "Israel", "websiteOperator": "Cellcom", "kamCountry": "Israel", "kamOperator": "Cellcom Israel", "source": "approved_close_match" },
+    { "websiteCountry": "Israel", "websiteOperator": "Partner Communications", "kamCountry": "Israel", "kamOperator": "Partner Israel", "source": "existing_project_alias" },
+
+    { "websiteCountry": "JAMAICA", "websiteOperator": "Digicel Jamaica", "kamCountry": "JAMAICA", "kamOperator": "Digicel Caribbean", "source": "existing_project_alias" },
+
+    { "websiteCountry": "JAPAN", "websiteOperator": "KDDI au", "kamCountry": "JAPAN", "kamOperator": "KDDI Japan", "source": "existing_project_alias" },
+    { "websiteCountry": "JAPAN", "websiteOperator": "NTT Docomo", "kamCountry": "JAPAN", "kamOperator": "NTT Communications Corporation Japan", "source": "existing_project_alias" },
+    { "websiteCountry": "JAPAN", "websiteOperator": "NTT Docomo", "kamCountry": "JAPAN", "kamOperator": "NTT Docomo Japan", "source": "existing_project_alias" },
+    { "websiteCountry": "JAPAN", "websiteOperator": "SoftBank", "kamCountry": "JAPAN", "kamOperator": "SoftBank Japan", "source": "existing_project_alias" },
+
+    { "websiteCountry": "Jordan", "websiteOperator": "Umniah", "kamCountry": "Jordan", "kamOperator": "Umniah Jordan", "source": "existing_project_alias" },
+    { "websiteCountry": "Kazakhstan", "websiteOperator": "Kcell (Kazakhtelecom)", "kamCountry": "Kazakhstan", "kamOperator": "Kcell Kazakhstan", "source": "approved_change3_same_company" },
+    { "websiteCountry": "Kazakhstan", "websiteOperator": "Tele2 Kazakhstan", "kamCountry": "Kazakhstan", "kamOperator": "Tele2 (Neo) Kazakhstan", "source": "approved_change3_same_company" },
+    { "websiteCountry": "Kenya", "websiteOperator": "Safaricom", "kamCountry": "Kenya", "kamOperator": "Safaricom Kenya", "source": "existing_project_alias" },
+    { "websiteCountry": "Kuwait", "websiteOperator": "VIVA Kuwait (STC)", "kamCountry": "Kuwait", "kamOperator": "STC Kuwait", "source": "existing_project_alias" },
+    { "websiteCountry": "Kyrgyzstan", "websiteOperator": "Beeline Kyrgyzstan", "kamCountry": "Kyrgyzstan", "kamOperator": "Beeline Kyrgyzstan_Sky Mobile", "source": "approved_change3_same_company" },
+
+    { "websiteCountry": "Libya", "websiteOperator": "Libyana", "kamCountry": "Libya", "kamOperator": "Libyana Libya", "source": "approved_close_match" },
+
+    { "websiteCountry": "MALAYSIA", "websiteOperator": "CelcomDigi (merged)", "kamCountry": "MALAYSIA", "kamOperator": "CelcomDigi", "source": "existing_project_alias" },
+    { "websiteCountry": "MALAYSIA", "websiteOperator": "Maxis", "kamCountry": "MALAYSIA", "kamOperator": "Maxis Malaysia", "source": "existing_project_alias" },
+
+    { "websiteCountry": "MEXICO", "websiteOperator": "Movistar Mexico", "kamCountry": "MEXICO", "kamOperator": "Telefonica Mexico", "source": "existing_project_alias" },
+    { "websiteCountry": "MEXICO", "websiteOperator": "Telcel", "kamCountry": "MEXICO", "kamOperator": "America Movil Group", "source": "approved_change3_same_company" },
+    { "websiteCountry": "MEXICO", "websiteOperator": "Telcel", "kamCountry": "MEXICO", "kamOperator": "Telcel Mexico", "source": "approved_close_match" },
+
+    { "websiteCountry": "Maldives", "websiteOperator": "Dhiraagu", "kamCountry": "Maldives", "kamOperator": "Dhiraagu Maldives", "source": "existing_project_alias" },
+
+    { "websiteCountry": "Mauritius", "websiteOperator": "my.t (Mauritius Telecom)", "kamCountry": "Mauritius", "kamOperator": "Mauritius Telecom", "source": "approved_close_match" },
+
+    { "websiteCountry": "Mongolia", "websiteOperator": "Mobicom", "kamCountry": "Mongolia", "kamOperator": "Mobicom Corporation Mongolia", "source": "approved_close_match" },
+
+    { "websiteCountry": "Morocco", "websiteOperator": "Inwi", "kamCountry": "Morocco", "kamOperator": "INWI Morocco", "source": "existing_project_alias" },
+    { "websiteCountry": "Morocco", "websiteOperator": "Maroc Telecom (IAM)", "kamCountry": "Morocco", "kamOperator": "Maroc Telecom", "source": "existing_project_alias" },
+
+    { "websiteCountry": "Mozambique", "websiteOperator": "Vodacom Mozambique", "kamCountry": "Mozambique", "kamOperator": "VM S.A. (Vodacom Mozambique)", "source": "existing_project_alias" },
+
+    { "websiteCountry": "NEW ZEALAND", "websiteOperator": "2degrees", "kamCountry": "NEW ZEALAND", "kamOperator": "2 Degrees Mobile New Zealand", "source": "existing_project_alias" },
+    { "websiteCountry": "NEW ZEALAND", "websiteOperator": "One NZ (Vodafone NZ)", "kamCountry": "NEW ZEALAND", "kamOperator": "ONE New Zealand", "source": "existing_project_alias" },
+    { "websiteCountry": "NEW ZEALAND", "websiteOperator": "Spark NZ", "kamCountry": "NEW ZEALAND", "kamOperator": "Spark New Zealand", "source": "existing_project_alias" },
+
+    { "websiteCountry": "Namibia", "websiteOperator": "MTC", "kamCountry": "Namibia", "kamOperator": "MTC Namibia", "source": "existing_project_alias" },
+    { "websiteCountry": "Namibia", "websiteOperator": "TN Mobile", "kamCountry": "Namibia", "kamOperator": "Telecom Namibia", "source": "existing_project_alias" },
+
+    { "websiteCountry": "PHILIPPINES", "websiteOperator": "Globe Telecom", "kamCountry": "PHILIPPINES", "kamOperator": "Globe Telecom Philippines", "source": "existing_project_alias" },
+
+    { "websiteCountry": "PUERTO RICO", "websiteOperator": "Liberty Puerto Rico", "kamCountry": "PUERTO RICO", "kamOperator": "Liberty Mobile PR", "source": "approved_close_match" },
+
+    { "websiteCountry": "Pakistan", "websiteOperator": "Jazz (Veon)", "kamCountry": "Pakistan", "kamOperator": "Jazz Pakistan", "source": "existing_project_alias" },
+    { "websiteCountry": "Pakistan", "websiteOperator": "Ufone (PTCL)", "kamCountry": "Pakistan", "kamOperator": "Ufone Pakistan", "source": "approved_close_match" },
+    { "websiteCountry": "Pakistan", "websiteOperator": "Zong (China Mobile)", "kamCountry": "Pakistan", "kamOperator": "Zong Pakistan", "source": "approved_close_match" },
+
+    { "websiteCountry": "Palestine", "websiteOperator": "Ooredoo Palestine", "kamCountry": "Palestine", "kamOperator": "Wataniya Palestine", "source": "approved_close_match" },
+
+    { "websiteCountry": "Qatar", "websiteOperator": "Ooredoo Qatar", "kamCountry": "Qatar", "kamOperator": "Ooredoo Q.S.C", "source": "existing_project_alias" },
+
+    { "websiteCountry": "SINGAPORE", "websiteOperator": "Singtel", "kamCountry": "SINGAPORE", "kamOperator": "SingTel Singapore", "source": "existing_project_alias" },
+    { "websiteCountry": "SINGAPORE", "websiteOperator": "StarHub", "kamCountry": "SINGAPORE", "kamOperator": "StarHub Singapore", "source": "existing_project_alias" },
+
+    { "websiteCountry": "SOUTH KOREA", "websiteOperator": "KT Corporation", "kamCountry": "SOUTH KOREA", "kamOperator": "KT Corporation South Korea", "source": "existing_project_alias" },
+    { "websiteCountry": "SOUTH KOREA", "websiteOperator": "LG Uplus", "kamCountry": "SOUTH KOREA", "kamOperator": "LG Uplus Korea", "source": "existing_project_alias" },
+
+    { "websiteCountry": "Saudi Arabia", "websiteOperator": "Mobily", "kamCountry": "Saudi Arabia", "kamOperator": "Mobily Saudi Arabia", "source": "existing_project_alias" },
+    { "websiteCountry": "Saudi Arabia", "websiteOperator": "STC", "kamCountry": "Saudi Arabia", "kamOperator": "STC Saudi Arabia", "source": "existing_project_alias" },
+    { "websiteCountry": "Saudi Arabia", "websiteOperator": "Zain KSA", "kamCountry": "Saudi Arabia", "kamOperator": "Zain Saudi Arabia", "source": "existing_project_alias" },
+
+    { "websiteCountry": "Senegal", "websiteOperator": "Sonatel (Orange)", "kamCountry": "Senegal", "kamOperator": "Orange Senegal", "source": "existing_project_alias" },
+
+    { "websiteCountry": "Seychelles", "websiteOperator": "Cable & Wireless (Airtel Seychelles)", "kamCountry": "Seychelles", "kamOperator": "Cable & Wireless Seychelles", "source": "approved_close_match", "needs_confirmation": true, "confirm_note": "Website combines C&W and Airtel Seychelles; KAM data lists Cable & Wireless Seychelles (Pending confirmation)." },
+
+    { "websiteCountry": "South Africa", "websiteOperator": "Vodacom", "kamCountry": "South Africa", "kamOperator": "Vodacom South Africa", "source": "existing_project_alias" },
+    { "websiteCountry": "Spain", "websiteOperator": "Telefonica Spain", "kamCountry": "Spain", "kamOperator": "Telefonica Group Spain", "source": "approved_change3_same_company" },
+
+    { "websiteCountry": "Sri Lanka", "websiteOperator": "Hutch Lanka", "kamCountry": "Sri Lanka", "kamOperator": "Hutchison Telecom Lanka", "source": "approved_close_match" },
+    { "websiteCountry": "Sri Lanka", "websiteOperator": "Mobitel (SLT)", "kamCountry": "Sri Lanka", "kamOperator": "Mobitel Sri Lanka", "source": "existing_project_alias" },
+
+    { "websiteCountry": "Sweden", "websiteOperator": "Tele2 - Sweden (Group)", "kamCountry": "Sweden", "kamOperator": "Tele2", "source": "approved_close_match" },
+
+    { "websiteCountry": "THAILAND", "websiteOperator": "AIS (Advanced Info Service)", "kamCountry": "THAILAND", "kamOperator": "Advanced Wireless Network Co., Ltd.", "source": "approved_close_match" },
+    { "websiteCountry": "THAILAND", "websiteOperator": "True Move H (True Corp)", "kamCountry": "THAILAND", "kamOperator": "True Move Thailand", "source": "existing_project_alias" },
+
+    { "websiteCountry": "Togo", "websiteOperator": "Moov Africa Togo", "kamCountry": "Togo", "kamOperator": "Moov Togo", "source": "existing_project_alias" },
+
+    { "websiteCountry": "Turkey", "websiteOperator": "Turk Telekom (TT)", "kamCountry": "Turkey", "kamOperator": "Turk Telekom", "source": "approved_change3_same_company" },
+    { "websiteCountry": "Turkey", "websiteOperator": "Vodafone Turkey", "kamCountry": "Turkey", "kamOperator": "Vodafone Turkiye", "source": "approved_close_match" },
+
+    { "websiteCountry": "UAE", "websiteOperator": "du", "kamCountry": "UAE", "kamOperator": "du EITC UAE", "source": "existing_project_alias" },
+    { "websiteCountry": "UAE", "websiteOperator": "e& (Etisalat)", "kamCountry": "UAE", "kamOperator": "Etisalat UAE", "source": "existing_project_alias" },
+
+    { "websiteCountry": "United Kingdom", "websiteOperator": "1GLOBAL UK", "kamCountry": "United Kingdom", "kamOperator": "1GLOBAL UK (former Truphone UK)", "source": "approved_close_match" },
+    { "websiteCountry": "United Kingdom", "websiteOperator": "Three UK", "kamCountry": "United Kingdom", "kamOperator": "VodafoneThree Holdings Limited", "source": "approved_close_match" },
+    { "websiteCountry": "United Kingdom", "websiteOperator": "Vodafone UK", "kamCountry": "United Kingdom", "kamOperator": "VodafoneThree Holdings Limited", "source": "approved_close_match" },
+
+    { "websiteCountry": "United States", "websiteOperator": "AT&T Mobility", "kamCountry": "United States", "kamOperator": "AT&T Mobility Services LLC", "source": "approved_close_match" },
+    { "websiteCountry": "United States", "websiteOperator": "AT&T Mobility", "kamCountry": "United States", "kamOperator": "AT&T Services, Inc.", "source": "existing_project_alias" },
+    { "websiteCountry": "United States", "websiteOperator": "T-Mobile US", "kamCountry": "United States", "kamOperator": "T-Mobile USA", "source": "existing_project_alias" },
+    { "websiteCountry": "United States", "websiteOperator": "Verizon", "kamCountry": "United States", "kamOperator": "Tracfone Wireless USA", "source": "existing_project_alias" },
+    { "websiteCountry": "United States", "websiteOperator": "Verizon", "kamCountry": "United States", "kamOperator": "Verizon Wireless USA", "source": "existing_project_alias" },
+    { "websiteCountry": "Uzbekistan", "websiteOperator": "Ucell (Coscom)", "kamCountry": "Uzbekistan", "kamOperator": "Ucell Uzbekistan", "source": "approved_change3_same_company" },
+
+    { "websiteCountry": "VIETNAM", "websiteOperator": "Mobifone", "kamCountry": "VIETNAM", "kamOperator": "Mobifone Corporation", "source": "existing_project_alias" },
+    { "websiteCountry": "VIETNAM", "websiteOperator": "Viettel Mobile", "kamCountry": "VIETNAM", "kamOperator": "Viettel Group - Viettel Corporation", "source": "existing_project_alias" },
+
+    { "websiteCountry": "Zimbabwe", "websiteOperator": "NetOne", "kamCountry": "Zimbabwe", "kamOperator": "NetOne Zimbabwe", "source": "existing_project_alias" }
+  ]
+}

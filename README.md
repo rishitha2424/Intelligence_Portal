@@ -14,3 +14,22 @@ The React Compiler is not enabled on this template because of its impact on dev 
 ## Expanding the ESLint configuration
 
 If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+
+
+## Updating KAM Master Data
+
+All Key Account Manager (KAM) and General Manager (GM) data across the portal comes from **one generated JSON file**: `src/data/kam_master.json`.
+
+- **Source Excel (only source of truth):** `data-source/KAM_details_SkyGeni_format.xlsx` (`Sheet1`, header on row 6: `#`, `Region`, `Country`, `Account_Name`, `Account Owner`, `General Manager`).
+- **Approved name/country aliases:** `src/data/kam_aliases_approved.json`.
+- **Region source & optional overrides:** Regions are read strictly from `src/data/master_telecom.json`. To override a country's KAM region later (e.g. India -> APAC), add it to `src/data/kam_region_overrides.json` and rebuild.
+
+Whenever new rows are added to `data-source/KAM_details_SkyGeni_format.xlsx` (or new aliases / region overrides are edited), regenerate the master JSON and run the audit:
+
+```powershell
+npm run build:kam
+npm run audit:kam
+npm run build
+```
+
+Any newly matched operators on the website will automatically turn from **amber** (*Not verified*) to **blue** (*Confirmed in KAM data*).

@@ -8,6 +8,22 @@ import { makeOperatorKey, isValidOperatorKey } from '../src/utils/operatorKey.js
 import { generateSamplePlan } from '../shared/planGenerator.js';
 import { resolveLogicalCustomer, cleanString } from '../api/_lib/resolver.js';
 import { getMacroData, getMacroByIso3, refreshMacroData } from '../src-server/macroData.js';
+import { requireAuth, requireRoles } from '../src-server/authMiddleware.js';
+import {
+  getKamScope,
+  isCountryInKamScope,
+  isOperatorInKamScope,
+  isOperatorKeyInKamScope
+} from '../src-server/kamScope.js';
+import {
+  getKamMetadata,
+  getAllKams,
+  getKamDetails,
+  getCountryKamInfo,
+  getOperatorKamInfo,
+  buildKamCsvString,
+  KAM_MASTER
+} from '../src/data/kamData.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -285,6 +301,9 @@ function getUploadsIndex() {
 export function createApiRouter() {
   const router = express.Router();
   router.use(express.json({ limit: '5mb' }));
+  router.use(requireAuth);
+
+  const requireEditor = requireRoles('owner', 'admin', 'management');
 
   // =========================================================================
   // 0. MACRO DEMOGRAPHICS API (Live IMF / World Bank / OWID)
@@ -294,6 +313,26 @@ export function createApiRouter() {
     try {
       const data = await getMacroData();
       res.setHeader('Cache-Control', 'no-store');
+      if (req.user?.role === 'kam') {
+        const scope = getKamScope(req.user.kamName);
+        const filteredCountries = {};
+        for (const [iso3, rec] of Object.entries(data?.countries || {})) {
+          if (scope.iso3Set.has(iso3.toUpperCase())) {
+            filteredCountries[iso3] = rec;
+          }
+        }
+        const filteredMap = {};
+        for (const [cName, iso] of Object.entries(data?.nameToIso3 || {})) {
+          if (scope.iso3Set.has(String(iso).toUpperCase()) || isCountryInKamScope(req.user, cName)) {
+            filteredMap[cName] = iso;
+          }
+        }
+        return res.json({
+          ...data,
+          countries: filteredCountries,
+          nameToIso3: filteredMap
+        });
+      }
       res.json(data);
     } catch (err) {
       console.error('[GET /api/macro] Error:', err);
@@ -301,7 +340,7 @@ export function createApiRouter() {
     }
   });
 
-  router.post('/macro/refresh', async (req, res) => {
+  router.post('/macro/refresh', requireEditor, async (req, res) => {
     try {
       const data = await refreshMacroData();
       res.setHeader('Cache-Control', 'no-store');
@@ -314,6 +353,12 @@ export function createApiRouter() {
 
   router.get('/macro/:iso3', async (req, res) => {
     try {
+      if (req.user?.role === 'kam') {
+        const scope = getKamScope(req.user.kamName);
+        if (!scope.iso3Set.has(String(req.params.iso3 || '').toUpperCase())) {
+          return res.status(403).json({ error: 'Forbidden: country is outside your KAM scope' });
+        }
+      }
       const result = await getMacroByIso3(req.params.iso3);
       if (!result.country) {
         return res.status(404).json({ error: `No macro data found for ISO3 '${req.params.iso3}'` });
@@ -339,6 +384,9 @@ export function createApiRouter() {
       const operatorKeys = [];
       for (const f of files) {
         const key = f.replace(/\.json$/, '');
+        if (req.user?.role === 'kam' && !isOperatorKeyInKamScope(req.user, key)) {
+          continue;
+        }
         const data = readJsonSafe(path.join(PLANS_DIR, f), null);
         if (data) {
           operatorKeys.push(key);
@@ -362,6 +410,9 @@ export function createApiRouter() {
     const { operatorKey } = req.params;
     if (!isValidOperatorKey(operatorKey)) {
       return res.status(400).json({ error: 'Invalid operatorKey format' });
+    }
+    if (req.user?.role === 'kam' && !isOperatorKeyInKamScope(req.user, operatorKey)) {
+      return res.status(403).json({ error: 'Forbidden: operator plan is outside your KAM scope' });
     }
 
     try {
@@ -418,10 +469,14 @@ export function createApiRouter() {
   });
 
   // PUT /api/plans/:operatorKey - save plan with optimistic concurrency check + atomic write
+  // Allowed for owner/admin/management (any operator) and kam (strictly own assigned operators).
   router.put('/plans/:operatorKey', (req, res) => {
     const { operatorKey } = req.params;
     if (!isValidOperatorKey(operatorKey)) {
       return res.status(400).json({ error: 'Invalid operatorKey format' });
+    }
+    if (req.user?.role === 'kam' && !isOperatorKeyInKamScope(req.user, operatorKey)) {
+      return res.status(403).json({ error: 'Forbidden: operator plan is outside your KAM scope' });
     }
 
     try {
@@ -448,7 +503,8 @@ export function createApiRouter() {
         operatorKey,
         planYear: 2027,
         isSample: false,
-        updatedAt: nowIso
+        updatedAt: nowIso,
+        updatedBy: req.user ? { name: req.user.name, email: req.user.email, role: req.user.displayRole } : undefined
       };
       delete toSave.expectedUpdatedAt;
       delete toSave.forceOverwrite;
@@ -482,8 +538,8 @@ export function createApiRouter() {
     }
   });
 
-  // Part A: Listed sources CRUD
-  router.post('/sources/listed', (req, res) => {
+  // Part A: Listed sources CRUD (owner, admin, management only; KAM is read-only)
+  router.post('/sources/listed', requireEditor, (req, res) => {
     try {
       const { field, source, edition, url, section } = req.body || {};
       if (!field || !source) {
@@ -507,7 +563,7 @@ export function createApiRouter() {
     }
   });
 
-  router.patch('/sources/listed/:id', (req, res) => {
+  router.patch('/sources/listed/:id', requireEditor, (req, res) => {
     try {
       const { id } = req.params;
       const list = getListedSources();
@@ -531,7 +587,7 @@ export function createApiRouter() {
     }
   });
 
-  router.delete('/sources/listed/:id', (req, res) => {
+  router.delete('/sources/listed/:id', requireEditor, (req, res) => {
     try {
       const { id } = req.params;
       const list = getListedSources();
@@ -547,8 +603,8 @@ export function createApiRouter() {
     }
   });
 
-  // Part B: Upload multiple files (<= 25 MB each, magic-byte inspection, random disk filename)
-  router.post('/sources/upload', (req, res) => {
+  // Part B: Upload multiple files (owner, admin, management only; KAM is read-only)
+  router.post('/sources/upload', requireEditor, (req, res) => {
     upload.array('files', 20)(req, res, (err) => {
       if (err) {
         if (err.code === 'LIMIT_FILE_SIZE') {
@@ -646,8 +702,8 @@ export function createApiRouter() {
     }
   });
 
-  // PATCH /api/sources/:id - edit linkedTo tag and note
-  router.patch('/sources/:id', (req, res) => {
+  // PATCH /api/sources/:id - edit linkedTo tag and note (owner, admin, management only)
+  router.patch('/sources/:id', requireEditor, (req, res) => {
     try {
       const { id } = req.params;
       const index = getUploadsIndex();
@@ -670,8 +726,8 @@ export function createApiRouter() {
     }
   });
 
-  // DELETE /api/sources/:id - move file to trash folder instead of deleting permanently
-  router.delete('/sources/:id', (req, res) => {
+  // DELETE /api/sources/:id - move file to trash folder instead of deleting permanently (owner, admin, management only)
+  router.delete('/sources/:id', requireEditor, (req, res) => {
     try {
       const { id } = req.params;
       const index = getUploadsIndex();
@@ -700,6 +756,106 @@ export function createApiRouter() {
       console.error('[DELETE /api/sources/:id] Error:', err);
       res.status(500).json({ error: 'Failed to remove file' });
     }
+  });
+
+  // =========================================================================
+  // KAM MASTER ROUTES (Single Source of Truth: KAM master dataset)
+  // =========================================================================
+
+  router.get('/kam', (req, res) => {
+    const { kam, country, operator } = req.query;
+    if (req.user?.role === 'kam') {
+      const assignedKam = req.user.kamName;
+      if (kam && String(kam) !== assignedKam) {
+        return res.status(403).json({ error: 'Forbidden: requested KAM is outside your scope' });
+      }
+      if (country && !isCountryInKamScope(req.user, String(country))) {
+        return res.status(403).json({ error: 'Forbidden: country is outside your KAM scope' });
+      }
+      if (country && operator) {
+        if (!isOperatorInKamScope(req.user, String(country), String(operator))) {
+          return res.status(403).json({ error: 'Forbidden: operator is outside your KAM scope' });
+        }
+        return res.json(getOperatorKamInfo(String(country), String(operator)));
+      }
+      if (country) {
+        const info = getCountryKamInfo(String(country));
+        const scope = getKamScope(assignedKam);
+        const scopedCount = (scope.operatorsByCountry[info.country] || []).length;
+        return res.json({
+          ...info,
+          kams: assignedKam ? [assignedKam] : [],
+          kam_text: assignedKam || info.kam_text,
+          total_operators: scopedCount,
+          mapped_operators: scopedCount,
+          unmapped_operators: 0,
+          mapping_label: `${scopedCount} of ${scopedCount} operators mapped`
+        });
+      }
+      const details = getKamDetails(assignedKam);
+      if (kam) {
+        if (!details) return res.status(404).json({ error: `KAM not found: ${kam}` });
+        return res.json(details);
+      }
+      const scope = getKamScope(assignedKam);
+      const scopedCountries = {};
+      for (const cName of scope.websiteCountries) {
+        if (KAM_MASTER.website_countries?.[cName]) {
+          scopedCountries[cName] = KAM_MASTER.website_countries[cName];
+        }
+      }
+      const scopedOperators = {};
+      for (const [k, opInfo] of Object.entries(KAM_MASTER.website_operators || {})) {
+        if (Array.isArray(opInfo.kams) && opInfo.kams.includes(assignedKam)) {
+          scopedOperators[k] = opInfo;
+        }
+      }
+      return res.json({
+        metadata: getKamMetadata(),
+        all_kams: assignedKam ? [assignedKam] : [],
+        kams: details ? { [assignedKam]: details } : {},
+        website_countries: scopedCountries,
+        website_operators: scopedOperators
+      });
+    }
+
+    if (country && operator) {
+      return res.json(getOperatorKamInfo(String(country), String(operator)));
+    }
+    if (country) {
+      return res.json(getCountryKamInfo(String(country)));
+    }
+    if (kam) {
+      const details = getKamDetails(String(kam));
+      if (!details) return res.status(404).json({ error: `KAM not found: ${kam}` });
+      return res.json(details);
+    }
+    return res.json({
+      metadata: getKamMetadata(),
+      all_kams: getAllKams(),
+      kams: KAM_MASTER.kams || {},
+      website_countries: KAM_MASTER.website_countries || {},
+      website_operators: KAM_MASTER.website_operators || {}
+    });
+  });
+
+  router.get('/kam/export.csv', (req, res) => {
+    let kamName = req.query.kam ? String(req.query.kam) : null;
+    const countryName = req.query.country ? String(req.query.country) : null;
+    if (req.user?.role === 'kam') {
+      if (kamName && kamName !== req.user.kamName) {
+        return res.status(403).json({ error: 'Forbidden: requested KAM CSV is outside your scope' });
+      }
+      if (countryName && !isCountryInKamScope(req.user, countryName)) {
+        return res.status(403).json({ error: 'Forbidden: country is outside your KAM scope' });
+      }
+      kamName = req.user.kamName;
+    }
+    const csv = buildKamCsvString({ kamName, countryName });
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="kam_master_export.csv"');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    return res.send(csv);
   });
 
   return router;

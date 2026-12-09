@@ -4,20 +4,27 @@ import 'leaflet/dist/leaflet.css';
 import polylabel from 'polylabel';
 import { fetchHealthData } from '../utils/healthApi';
 
-import { getKamByCountry, getCountryRegionInKam } from '../data/kamData';
+import { getCountryKamInfo, getCountryRegionDisplay, resolveWebsiteCountryKey } from '../data/kamData';
 import countriesGeoJson from '../data/countries_geo.json';
 
 export const buildCountryTooltip = (name, countries) => {
   const v = name ? countries[name] : null;
   const label = name || '?';
-  const kamName = name ? getKamByCountry(name) : 'No Key Account Manager assigned';
-  const excelRegion = name ? getCountryRegionInKam(name) : null;
-  const region = excelRegion || (v ? v.region : '');
+  const kamInfo = name ? getCountryKamInfo(name) : { kam_text: 'Not verified', kams: [], gm_text: '', mapping_label: '', total_operators: 0 };
+  const regionDisplay = (name ? getCountryRegionDisplay(name) : null) || (v ? `${v.region}${v.sub_region ? ' - ' + v.sub_region : ''}` : '');
+  const hasKam = kamInfo.kams && kamInfo.kams.length > 0;
+  const kamColor = hasKam ? '#2563eb' : '#d97706';
 
   let tip = `<strong>${label}</strong>`;
-  tip += `<br><span style="color:#2563eb;font-weight:600">KAM: ${kamName}</span>`;
-  if (region) {
-    tip += `<br><span style="color:var(--text-muted, #64748b)">${region}</span>`;
+  tip += `<br><span style="color:${kamColor};font-weight:600">KAM: ${kamInfo.kam_text}</span>`;
+  if (hasKam && kamInfo.gm_text) {
+    tip += `<br><span style="color:var(--text-muted, #64748b);font-size:10px">GM: ${kamInfo.gm_text}</span>`;
+  }
+  if (kamInfo.total_operators > 0) {
+    tip += `<br><span style="color:var(--text-muted, #64748b);font-size:10px">${kamInfo.mapping_label}</span>`;
+  }
+  if (regionDisplay) {
+    tip += `<br><span style="color:var(--text-muted, #64748b)">${regionDisplay}</span>`;
   }
   if (v) {
     const opNames = v.operators ? v.operators.map(o => o.operator).join(', ') : '';
@@ -206,6 +213,8 @@ export default function MapComponent({
     if (selectedKam) {
       const isKamCountry = !!name && kamCountries && kamCountries.some(c => {
         if (!c) return false;
+        const resolved = resolveWebsiteCountryKey(c);
+        if (resolved && resolved.toLowerCase() === name.toLowerCase().trim()) return true;
         const cLower = c.toLowerCase().trim();
         const nLower = name.toLowerCase().trim();
         if (cLower === nLower) return true;
@@ -591,7 +600,11 @@ export default function MapComponent({
         geojsonLayerRef.current.eachLayer(layer => {
           if (layer.feature && layer.feature.properties) {
             const name = findCountryName(layer.feature.properties);
-            if (name && kamCountries.includes(name) && layer.getBounds) {
+            const matchedKamCountry = name && kamCountries.some(c => {
+              const r = resolveWebsiteCountryKey(c);
+              return (r && r.toLowerCase() === name.toLowerCase()) || String(c).toLowerCase() === name.toLowerCase();
+            });
+            if (matchedKamCountry && layer.getBounds) {
               bounds.extend(layer.getBounds());
               hasBounds = true;
             }

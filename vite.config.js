@@ -5,6 +5,8 @@ import fs from 'fs'
 import path from 'path'
 import { fileURLToPath, pathToFileURL } from 'url'
 import { createApiRouter } from './server/apiRouter.js'
+import { createAuthRouter } from './src-server/authRoutes.js'
+import { createGlobalApiAuthGuard } from './src-server/authMiddleware.js'
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -83,26 +85,48 @@ const vercelApiMock = () => {
       const initialEnv = loadEnv(server.config?.mode || 'development', __dirname, '');
       Object.assign(process.env, initialEnv);
       const apiApp = express();
+      apiApp.set('trust proxy', 1);
+      apiApp.use('/api', createAuthRouter());
+      apiApp.use('/api', createGlobalApiAuthGuard());
       apiApp.use('/api', createApiRouter());
       server.middlewares.use((req, res, next) => {
-        if (req.url && (req.url.startsWith('/api/plans') || req.url.startsWith('/api/sources') || req.url.startsWith('/api/macro'))) {
+        if (req.url && (
+          req.url.startsWith('/api/auth') ||
+          req.url.startsWith('/api/admin') ||
+          req.url.startsWith('/api/plans') ||
+          req.url.startsWith('/api/sources') ||
+          req.url.startsWith('/api/macro') ||
+          req.url.startsWith('/api/kam')
+        )) {
           return apiApp(req, res, next);
         }
         next();
       });
+      server.middlewares.use('/api', createGlobalApiAuthGuard());
       server.middlewares.use(createApiMiddleware(server));
     },
     configurePreviewServer(server) {
       const initialEnv = loadEnv(server.config?.mode || 'production', __dirname, '');
       Object.assign(process.env, initialEnv);
       const apiApp = express();
+      apiApp.set('trust proxy', 1);
+      apiApp.use('/api', createAuthRouter());
+      apiApp.use('/api', createGlobalApiAuthGuard());
       apiApp.use('/api', createApiRouter());
       server.middlewares.use((req, res, next) => {
-        if (req.url && (req.url.startsWith('/api/plans') || req.url.startsWith('/api/sources') || req.url.startsWith('/api/macro'))) {
+        if (req.url && (
+          req.url.startsWith('/api/auth') ||
+          req.url.startsWith('/api/admin') ||
+          req.url.startsWith('/api/plans') ||
+          req.url.startsWith('/api/sources') ||
+          req.url.startsWith('/api/macro') ||
+          req.url.startsWith('/api/kam')
+        )) {
           return apiApp(req, res, next);
         }
         next();
       });
+      server.middlewares.use('/api', createGlobalApiAuthGuard());
       server.middlewares.use(createApiMiddleware(server));
     }
   }

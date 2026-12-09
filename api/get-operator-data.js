@@ -1,6 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 import { query } from './_lib/db.js';
+import { requireApiSession } from './_lib/authGuard.js';
+import { getKamScope, isCountryInKamScope, isOperatorInKamScope } from '../src-server/kamScope.js';
 
 let cachedJsonData = null;
 
@@ -38,6 +40,8 @@ export default async function handler(req, res) {
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
+  const user = await requireApiSession(req, res);
+  if (!user) return;
 
   const { country, meta } = req.query;
 
@@ -52,11 +56,17 @@ export default async function handler(req, res) {
         );
 
         if (result.rows && result.rows.length > 0) {
-          const countriesList = result.rows;
+          let countriesList = result.rows;
+          if (user.role === 'kam') {
+            countriesList = countriesList.filter(c => isCountryInKamScope(user, c.country_name || c.country_id));
+          }
           const regions = [...new Set(countriesList.map(c => c.region).filter(Boolean))];
+          const kamOpsCount = user.role === 'kam'
+            ? Object.values(getKamScope(user.kamName).operatorsByCountry).reduce((a, b) => a + b.length, 0)
+            : 658;
           return res.status(200).json({
             total_countries: countriesList.length,
-            total_operators: 658,
+            total_operators: kamOpsCount,
             regions,
             countries: countriesList
           });
@@ -69,17 +79,27 @@ export default async function handler(req, res) {
     // Fallback meta from JSON
     const master = getMasterJsonData();
     if (master && master.countries) {
-      const countriesList = Object.entries(master.countries).map(([key, c]) => ({
+      let entries = Object.entries(master.countries);
+      if (user.role === 'kam') {
+        entries = entries.filter(([key, c]) => isCountryInKamScope(user, c.country || key));
+      }
+      const countriesList = entries.map(([key, c]) => ({
         country_id: c.country || key,
         country_name: c.country || key,
         region: c.region,
         iso: c.iso
       }));
       const regions = [...new Set(countriesList.map(c => c.region).filter(Boolean))];
-      const totalOps = Object.values(master.countries).reduce((acc, c) => acc + (c.operators?.length || c.num_operators || 0), 0);
+      const totalOps = user.role === 'kam'
+        ? entries.reduce((acc, [key, c]) => {
+            const cName = c.country || key;
+            const filteredOps = (c.operators || []).filter(op => isOperatorInKamScope(user, cName, op.operator));
+            return acc + filteredOps.length;
+          }, 0)
+        : entries.reduce((acc, [, c]) => acc + (c.operators?.length || c.num_operators || 0), 0);
       return res.status(200).json({
         total_countries: countriesList.length,
-        total_operators: totalOps || master.metadata?.total_operators || 658,
+        total_operators: totalOps || (user.role === 'kam' ? 0 : master.metadata?.total_operators || 658),
         regions,
         countries: countriesList
       });
@@ -89,6 +109,9 @@ export default async function handler(req, res) {
   }
 
   // 2. Fetch data for a specific country
+  if (user.role === 'kam' && !isCountryInKamScope(user, country)) {
+    return res.status(403).json({ error: 'Forbidden: country is outside your KAM scope' });
+  }
   const jsonCountry = findJsonCountry(country);
 
   if (process.env.DATA_SOURCE === 'postgres') {
@@ -139,9 +162,14 @@ export default async function handler(req, res) {
           return { ...op, operator: op.operator_name || op.operator };
         });
 
+        let finalOps = mergedOperators.length > 0 ? mergedOperators : (jsonCountry ? jsonCountry.operators : []);
+        if (user.role === 'kam') {
+          const targetCountryName = mergedCountry.country || country;
+          finalOps = (finalOps || []).filter(op => isOperatorInKamScope(user, targetCountryName, op.operator || op.operator_name));
+        }
         return res.status(200).json({
-          country: mergedCountry,
-          operators: mergedOperators.length > 0 ? mergedOperators : (jsonCountry ? jsonCountry.operators : []),
+          country: { ...mergedCountry, num_operators: finalOps.length },
+          operators: finalOps,
           financials: financials
         });
       }
@@ -152,9 +180,13 @@ export default async function handler(req, res) {
 
   // Fallback to JSON if DB returned no rows or failed
   if (jsonCountry) {
+    let ops = jsonCountry.operators || [];
+    if (user.role === 'kam') {
+      ops = ops.filter(op => isOperatorInKamScope(user, jsonCountry.country || country, op.operator));
+    }
     return res.status(200).json({
-      country: jsonCountry,
-      operators: jsonCountry.operators || [],
+      country: { ...jsonCountry, num_operators: ops.length },
+      operators: ops,
       financials: []
     });
   }

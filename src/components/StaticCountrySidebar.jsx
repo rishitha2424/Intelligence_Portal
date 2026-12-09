@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import CollapsibleList from './CollapsibleList';
 import CountryFlag from './CountryFlag';
-import { getKamByCountry } from '../data/kamData';
+import { getCountryKamInfo, getOperatorKamInfo } from '../data/kamData';
+import { KamDot, KamLegend } from './KamStatusBadge';
 
 export default function StaticCountrySidebar({
   selectedCountry,
@@ -92,6 +93,7 @@ export default function StaticCountrySidebar({
   };
 
   const numOps = countryData.num_operators || (countryData.operators ? countryData.operators.length : 0);
+  const countryKamInfo = getCountryKamInfo(selectedCountry);
 
   const sortedOperators = countryData.operators
     ? [...countryData.operators].sort((a, b) => a.operator.localeCompare(b.operator))
@@ -176,10 +178,18 @@ export default function StaticCountrySidebar({
           <span>{selectedCountry}</span>
         </div>
         <div className="sidebar-subtitle" style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
-          {countryData.region} {countryData.sub_region ? ' · ' + countryData.sub_region : ''}
+          {countryKamInfo.region_display || `${countryData.region}${countryData.sub_region ? ' - ' + countryData.sub_region : ''}`}
         </div>
-        <div className="sidebar-kam" style={{ fontSize: '12px', fontWeight: '600', color: 'var(--blue)', marginTop: '4px' }}>
-          KAM: {getKamByCountry(selectedCountry)}
+        <div className="sidebar-kam" style={{ fontSize: '12px', fontWeight: '600', color: countryKamInfo.kams.length > 0 ? 'var(--blue)' : '#d97706', marginTop: '4px' }}>
+          KAM: {countryKamInfo.kam_text}
+        </div>
+        {countryKamInfo.gm_text && (
+          <div style={{ fontSize: '10px', color: 'var(--text-muted)', marginTop: '2px' }}>
+            GM: {countryKamInfo.gm_text}
+          </div>
+        )}
+        <div style={{ fontSize: '10px', color: 'var(--text-muted)', marginTop: '3px', fontWeight: '600' }}>
+          {countryKamInfo.mapping_label}
         </div>
       </div>
 
@@ -194,7 +204,13 @@ export default function StaticCountrySidebar({
 
         {/* 1. OPERATORS BLOCK (Task #3: Collapsible List with Top 4 + More pattern) */}
         <div className="sidebar-metric-card" style={{ background: 'var(--bg-card2)', border: '1px solid var(--border)', borderRadius: '8px', padding: '10px 12px' }}>
-          <div style={{ fontSize: '9px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '6px' }}>Operators ({numOps})</div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+            <div style={{ fontSize: '9px', fontWeight: '600', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Operators ({numOps})</div>
+            <div style={{ fontSize: '9px', fontWeight: '700', color: 'var(--text-secondary)' }}>{countryKamInfo.mapping_label}</div>
+          </div>
+          <div style={{ marginBottom: '8px' }}>
+            <KamLegend confirmedCount={countryKamInfo.mapped_operators} unmappedCount={countryKamInfo.unmapped_operators} compact />
+          </div>
           {sortedOperators.length > 0 ? (
             <CollapsibleList
               items={sortedOperators}
@@ -202,18 +218,20 @@ export default function StaticCountrySidebar({
               moreLabel="More operators"
               renderItem={(o) => {
                 const isSelected = selectedOperator === o.operator;
+                const opKam = getOperatorKamInfo(selectedCountry, o.operator);
                 return (
                   <button
                     key={o.operator}
                     onClick={() => {
                       onSelectOperator(isSelected ? null : o.operator);
                     }}
+                    title={opKam.confirmed ? (opKam.confirm_note || 'Confirmed in KAM master') : 'Not verified'}
                     style={{
                       background: isSelected ? 'var(--blue)' : 'var(--bg-card)',
                       color: isSelected ? '#fff' : 'var(--text-primary)',
                       border: '1px solid var(--border)',
                       borderRadius: '6px',
-                      padding: '8px 12px',
+                      padding: '8px 10px',
                       fontSize: '11px',
                       fontWeight: '600',
                       cursor: 'pointer',
@@ -228,7 +246,20 @@ export default function StaticCountrySidebar({
                       if (!isSelected) e.currentTarget.style.background = 'var(--bg-card)';
                     }}
                   >
-                    {o.operator}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+                      <KamDot confirmed={opKam.confirmed} confirmNote={opKam.confirm_note} />
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o.operator}</span>
+                    </div>
+                    <div style={{
+                      fontSize: '9.5px',
+                      fontWeight: '500',
+                      marginTop: '2px',
+                      paddingLeft: '15px',
+                      color: isSelected ? 'rgba(255,255,255,0.88)' : (opKam.confirmed ? 'var(--text-muted)' : '#d97706')
+                    }}>
+                      {opKam.kam_text}
+                      {opKam.confirmed && opKam.gm_text ? ` · GM: ${opKam.gm_text}` : ''}
+                    </div>
                   </button>
                 );
               }}

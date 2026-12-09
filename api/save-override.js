@@ -1,8 +1,14 @@
 import { query } from './_lib/db.js';
+import { requireApiSession } from './_lib/authGuard.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
+  }
+  const user = await requireApiSession(req, res);
+  if (!user) return;
+  if (user.role === 'kam') {
+    return res.status(403).json({ error: 'Forbidden: KAM users cannot edit overrides' });
   }
 
   const { countryId, operatorId, section, fieldName, value, updatedBy, baselineValue } = req.body;
@@ -12,7 +18,7 @@ export default async function handler(req, res) {
   }
 
   const targetOperatorId = operatorId || 'Global';
-  const targetUpdatedBy = updatedBy || 'Anonymous';
+  const targetUpdatedBy = user.email || user.name || updatedBy || 'User';
 
   if (process.env.DATA_SOURCE !== 'postgres') {
     return res.status(200).json({ success: true, mock: true });

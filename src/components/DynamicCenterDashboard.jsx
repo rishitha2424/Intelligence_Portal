@@ -13,6 +13,8 @@ import DashboardHeader from './DashboardHeader';
 import CustomerContactsSection from './CustomerContactsSection';
 import finData from '../data/operator_financials.json';
 import { computePlanMetrics } from '../../shared/planGenerator';
+import { getCountryKamInfo, getOperatorKamInfo, triggerKamCsvDownload } from '../data/kamData';
+import { KamDot, KamLegend } from './KamStatusBadge';
 
 const CLUSTER_COLORS = {
   'Frontier': '#E74C3C',
@@ -96,7 +98,9 @@ export default function DynamicCenterDashboard({
   planLoadError,
   onReloadPlan,
   onPlanSaved,
-  onOpenDataSources
+  onOpenDataSources,
+  canEditOverrides = true,
+  currentUser = null
 }) {
   const chartRefs = useRef({});
   const [activeSubTab, setActiveSubTab] = useState('profile');
@@ -778,13 +782,48 @@ export default function DynamicCenterDashboard({
         )}
 
         {/* ── TAB: OPERATORS ── */}
-        {activeTab === 'operators' && (
+        {activeTab === 'operators' && (() => {
+          const cKamInfo = selectedCountry ? getCountryKamInfo(selectedCountry) : null;
+          return (
           <div className="tab-content active" style={{ padding: '12px 0 0 0', display: 'block' }}>
 
             {/* Heatmap displayed first */}
             <div className="section">
               <div className="heatmap-wrap" style={{ border: '1px solid var(--border)', borderRadius: '10px', background: 'var(--bg-card)', padding: '16px' }}>
-                <div className="section-title" style={{ marginBottom: '16px' }}>Operator Performance Heatmap (Click any row for details)</div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '12px' }}>
+                  <div className="section-title" style={{ marginBottom: 0 }}>Operator Performance Heatmap (Click any row for details)</div>
+                  <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                    {cKamInfo ? (
+                      <>
+                        <span className="kam-mapped-chip">{cKamInfo.mapping_label}</span>
+                        <KamLegend confirmedCount={cKamInfo.mapped_operators} unmappedCount={cKamInfo.unmapped_operators} />
+                        <button
+                          type="button"
+                          className="kam-csv-btn"
+                          onClick={() => triggerKamCsvDownload(
+                            currentUser?.role === 'kam'
+                              ? { kamName: currentUser.kamName }
+                              : { countryName: selectedCountry }
+                          )}
+                          title={currentUser?.role === 'kam' ? `Download KAM CSV for ${currentUser.kamName}` : 'Download KAM CSV for this country'}
+                        >
+                          ↓ Download KAM CSV
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        className="kam-csv-btn"
+                        onClick={() => triggerKamCsvDownload(
+                          currentUser?.role === 'kam' ? { kamName: currentUser.kamName } : {}
+                        )}
+                        title={currentUser?.role === 'kam' ? `Download KAM CSV for ${currentUser.kamName}` : 'Download full KAM Master CSV'}
+                      >
+                        ↓ Download KAM CSV
+                      </button>
+                    )}
+                  </div>
+                </div>
                 <div style={{ overflowX: 'auto' }}>
                   <table className="heatmap-table" style={{ width: '100%' }}>
                     <thead>
@@ -802,6 +841,8 @@ export default function DynamicCenterDashboard({
                     </thead>
                     <tbody>
                       {(countryData.operators || []).map((op, idx) => {
+                        const rowCountry = op.countryName || selectedCountry;
+                        const opKam = getOperatorKamInfo(rowCountry, op.operator);
                         const cells = [
                           { val: op.sub_base_mln, fmt: v => v ? v + 'M' : '—', score: null },
                           { val: op.fiveG_pct, fmt: v => v !== null ? v + '%' : '—', score: op.fiveG_pct },
@@ -825,10 +866,17 @@ export default function DynamicCenterDashboard({
                             }}
                           >
                             <td className="hm-op-name" style={{ borderLeft: isSelected ? '4px solid var(--blue)' : '' }}>
-                              <div className="op-name" style={{ fontSize: '11px' }}>{op.operator}</div>
+                              <div className="op-name" style={{ fontSize: '11px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                <KamDot confirmed={opKam.confirmed} confirmNote={opKam.confirm_note} />
+                                <span>{op.operator}</span>
+                              </div>
                               <div className="op-sub">
                                 {op.prepaid_postpaid || ''}
                                 {(!selectedCountry && op.countryName) ? ` • ${op.countryName}` : ''}
+                              </div>
+                              <div style={{ fontSize: '9.5px', fontWeight: '600', marginTop: '2px', color: opKam.confirmed ? 'var(--blue)' : '#d97706' }} title={opKam.confirmed ? (opKam.confirm_note || 'Confirmed in KAM data') : 'Not verified'}>
+                                KAM: {opKam.kam_text}
+                                {opKam.confirmed && opKam.gm_text ? <span style={{ color: 'var(--text-muted)', fontWeight: '500' }}> · GM: {opKam.gm_text}</span> : null}
                               </div>
                             </td>
                             {cells.map((cell, cidx) => {
@@ -1017,10 +1065,13 @@ export default function DynamicCenterDashboard({
                 renderItem={(op, idx) => {
                   const capexText = op.capex_investment !== 'nan' ? op.capex_investment : '—';
                   const isSelected = selectedOperator === op.operator;
+                  const rowCountry = op.countryName || selectedCountry;
+                  const opKam = getOperatorKamInfo(rowCountry, op.operator);
                   return (
                     <div
                       className="product-card"
                       key={idx}
+                      title={opKam.confirmed ? (opKam.confirm_note || 'Confirmed in KAM data') : 'Not verified'}
                       style={{
                         margin: '0',
                         cursor: 'pointer',
@@ -1035,10 +1086,17 @@ export default function DynamicCenterDashboard({
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                         <div>
-                          <div className="product-name" style={{ fontSize: '14px' }}>{op.operator}</div>
+                          <div className="product-name" style={{ fontSize: '14px', display: 'flex', alignItems: 'center', gap: '7px' }}>
+                            <KamDot confirmed={opKam.confirmed} confirmNote={opKam.confirm_note} />
+                            <span>{op.operator}</span>
+                          </div>
                           <div className="product-cat">
                             {op.sub_base_mln ? op.sub_base_mln + 'M subs · ' : ''}
                             {op.market_share_pct || '?'}% share
+                          </div>
+                          <div style={{ fontSize: '10px', fontWeight: '600', marginTop: '4px', color: opKam.confirmed ? 'var(--blue)' : '#d97706' }}>
+                            KAM: {opKam.kam_text}
+                            {opKam.confirmed && opKam.gm_text ? <span style={{ color: 'var(--text-muted)', fontWeight: '500' }}> · GM: {opKam.gm_text}</span> : null}
                           </div>
                         </div>
                         <div
@@ -1071,7 +1129,8 @@ export default function DynamicCenterDashboard({
               />
             </div>
           </div>
-        )}
+          );
+        })()}
 
         {/* ── TAB: IMPACT ── */}
         {activeTab === 'account' && (
@@ -1215,14 +1274,16 @@ export default function DynamicCenterDashboard({
                           >
                             History
                           </button>
-                          <button
-                            onClick={() => setActiveModal('product')}
-                            className="form-trigger-btn"
-                            disabled={isDataLoading}
-                            style={{ opacity: isDataLoading ? 0.5 : 1, cursor: isDataLoading ? 'not-allowed' : 'pointer', padding: '4px 10px', fontSize: '10px' }}
-                          >
-                            Form
-                          </button>
+                          {canEditOverrides && (
+                            <button
+                              onClick={() => setActiveModal('product')}
+                              className="form-trigger-btn"
+                              disabled={isDataLoading}
+                              style={{ opacity: isDataLoading ? 0.5 : 1, cursor: isDataLoading ? 'not-allowed' : 'pointer', padding: '4px 10px', fontSize: '10px' }}
+                            >
+                              Form
+                            </button>
+                          )}
                         </div>
                       </div>
 
@@ -2542,7 +2603,7 @@ export default function DynamicCenterDashboard({
         )}
       </div>
 
-      {activeModal === 'product' && (
+      {canEditOverrides && activeModal === 'product' && (
         <ProductEditModal
           isOpen={activeModal === 'product'}
           onClose={() => setActiveModal(null)}
@@ -2557,6 +2618,7 @@ export default function DynamicCenterDashboard({
           onClose={() => setActiveModal(null)}
           countryName={selectedCountry}
           operatorName={selectedOperator}
+          canRestore={canEditOverrides}
           onRestore={(section, fieldName, valueToRestore) => {
             if (section && fieldName) {
               const currentSectionData = accountData[section] || {};

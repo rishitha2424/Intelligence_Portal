@@ -120,6 +120,10 @@ export const fetchKpiDefs = async () => {
     return loadJson('kpi_definitions.json');
 };
 
+export const fetchKamMaster = async () => {
+    return loadJson('kam_master.json');
+};
+
 export const fetchDataStatus = async () => {
     if (getDataSource() === 'postgres') {
         try {

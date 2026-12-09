@@ -1,11 +1,18 @@
 import { fetchCustomerHealth } from './_lib/data_layer.js';
+import { requireApiSession } from './_lib/authGuard.js';
+import { isAccountInKamScope, isOperatorInKamScope } from '../src-server/kamScope.js';
 
 export default async function handler(req, res) {
+  if (req.method !== 'GET') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+  const user = await requireApiSession(req, res);
+  if (!user) return;
   try {
     const healthData = await fetchCustomerHealth();
     
     // We want to return a list of operators that should be injected into the UI
-    const operatorsToInject = healthData.map(c => {
+    let operatorsToInject = healthData.map(c => {
       // In health data, customer_name is usually "Operator Country"
       // We can try to guess the country if it's the last word(s)
       const parts = c.customer_name.split(' ');
@@ -45,6 +52,13 @@ export default async function handler(req, res) {
          operator
       };
     });
+
+    if (user.role === 'kam') {
+      operatorsToInject = operatorsToInject.filter(item =>
+        isOperatorInKamScope(user, item.country, item.operator) ||
+        isAccountInKamScope(user, item.original, item.country)
+      );
+    }
 
     res.status(200).json(operatorsToInject);
   } catch (err) {

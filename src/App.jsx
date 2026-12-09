@@ -12,6 +12,7 @@ import HealthDetail from './components/HealthDetail';
 import AccountExplorer from './components/AccountExplorer';
 import ScoringDocs from './components/ScoringDocs';
 import DataSourcesPanel from './components/DataSourcesPanel';
+import UserManagementModal from './components/UserManagementModal';
 import { fetchDataStatus, fetchWhiteSpace, fetchHealthDetail } from './utils/healthApi';
 import {
   fetchOperatorPlan,
@@ -25,13 +26,16 @@ import {
 } from './services/macroStore';
 import { generateSamplePlan, computePlanMetrics } from '../shared/planGenerator';
 import { makeOperatorKey } from './utils/operatorKey';
+import { KamDot } from './components/KamStatusBadge';
 import {
-  getKamByCountry,
-  getCountriesByKam,
+  getAllKams,
+  getKamDetails,
+  getWebsiteCountriesByKam,
   getKamsByRegion,
   getRegionsByKam,
-  getCountryRegionInKam,
-  getAllKams
+  getCountryKamInfo,
+  resolveWebsiteCountryKey,
+  triggerKamCsvDownload
 } from './data/kamData';
 
 // =====================================================================
@@ -138,7 +142,14 @@ const DEFAULT_METADATA = {
   }
 };
 
-export default function App() {
+export default function App({ currentUser = null, authConfig = null, onLogout = null }) {
+  const isKamUser = currentUser?.role === 'kam';
+  const isAdminOrOwner = currentUser?.role === 'owner' || currentUser?.role === 'admin';
+  const canEditDataSources = !isKamUser;
+  const canEditOverrides = !isKamUser;
+  const canRefreshMacro = !isKamUser;
+
+  const [isUserManagementOpen, setIsUserManagementOpen] = useState(false);
   const [loadedCountries, setLoadedCountries] = useState(masterData.countries || {});
   const [macroData, setMacroData] = useState(null);
   const [isMacroRefreshing, setIsMacroRefreshing] = useState(false);
@@ -173,10 +184,43 @@ export default function App() {
   const countries = useMemo(() => {
     const result = {};
     const seenLower = new Set();
+    const kamAllowedCountries = isKamUser && currentUser?.scopes?.countries
+      ? new Set(currentUser.scopes.countries.map(cn => String(cn).toLowerCase().trim()))
+      : null;
+    const kamOpsByCountry = isKamUser && currentUser?.scopes?.operatorsByCountry
+      ? currentUser.scopes.operatorsByCountry
+      : null;
+    const kamOpKeys = isKamUser && currentUser?.scopes?.operatorKeys
+      ? new Set(currentUser.scopes.operatorKeys)
+      : null;
+
     Object.entries(loadedCountries).forEach(([name, c]) => {
       const lower = name.toLowerCase().trim();
       if (seenLower.has(lower)) return;
       seenLower.add(lower);
+
+      const resolvedName = resolveWebsiteCountryKey(name) || name;
+      if (kamAllowedCountries) {
+        const inCountries =
+          kamAllowedCountries.has(lower) ||
+          kamAllowedCountries.has(resolvedName.toLowerCase().trim());
+        if (!inCountries) return;
+      }
+
+      let filteredOperators = c.operators || [];
+      if (isKamUser && kamOpsByCountry) {
+        const allowedList =
+          kamOpsByCountry[name] ||
+          kamOpsByCountry[resolvedName] ||
+          Object.entries(kamOpsByCountry).find(([k]) => k.toLowerCase().trim() === lower || k.toLowerCase().trim() === resolvedName.toLowerCase().trim())?.[1] ||
+          [];
+        const allowedSet = new Set(allowedList.map(o => String(o).toLowerCase().trim()));
+        filteredOperators = filteredOperators.filter(op => {
+          const opLow = String(op.operator || '').toLowerCase().trim();
+          const opKey = makeOperatorKey(resolvedName, op.operator);
+          return allowedSet.has(opLow) || (kamOpKeys && kamOpKeys.has(opKey));
+        });
+      }
 
       let reg = c.region;
       if (reg === 'MECA' || reg === 'MECA/EU Overlap') reg = 'MENA';
@@ -200,6 +244,8 @@ export default function App() {
 
       result[name] = {
         ...c,
+        operators: filteredOperators,
+        num_operators: isKamUser ? filteredOperators.length : (c.num_operators ?? filteredOperators.length),
         region: reg,
         sub_region: subReg,
         cluster_name: cluster,
@@ -249,7 +295,7 @@ export default function App() {
         return target[prop];
       }
     });
-  }, [loadedCountries, macroData]);
+  }, [loadedCountries, macroData, isKamUser, currentUser]);
 
   const totalCountriesCount = useMemo(() => {
     return Object.keys(countries).length;
@@ -602,9 +648,10 @@ export default function App() {
     { key: 'arpu', label: 'ARPU Pressure' }
   ];
   const totalKamsCount = useMemo(() => {
+    if (isKamUser) return currentUser?.kamName ? 1 : 0;
     return getAllKams().length;
-  }, []);
-  const [selectedKam, setSelectedKam] = useState(null);
+  }, [isKamUser, currentUser]);
+  const [selectedKam, setSelectedKam] = useState(isKamUser ? (currentUser?.kamName || null) : null);
   const [openDropdown, setOpenDropdown] = useState(null); // 'lens' | 'kam' | null
   const [kamSearchQuery, setKamSearchQuery] = useState('');
   const lensDropdownRef = useRef(null);
@@ -631,8 +678,9 @@ export default function App() {
 
   // When activeRegion is selected, get KAMs who handle countries in that region
   const availableKams = useMemo(() => {
+    if (isKamUser) return currentUser?.kamName ? [currentUser.kamName] : [];
     return getKamsByRegion(activeRegion, countries);
-  }, [activeRegion, countries]);
+  }, [activeRegion, countries, isKamUser, currentUser]);
 
   const filteredKams = useMemo(() => {
     if (!kamSearchQuery.trim()) return availableKams;
@@ -641,12 +689,16 @@ export default function App() {
   }, [availableKams, kamSearchQuery]);
 
   const kamCountriesList = useMemo(() => {
-    return selectedKam ? getCountriesByKam(selectedKam) : [];
+    return selectedKam ? getWebsiteCountriesByKam(selectedKam) : [];
+  }, [selectedKam]);
+
+  const kamDetails = useMemo(() => {
+    return selectedKam ? getKamDetails(selectedKam) : null;
   }, [selectedKam]);
 
   const kamRegionsList = useMemo(() => {
-    return selectedKam ? getRegionsByKam(selectedKam, countries) : [];
-  }, [selectedKam, countries]);
+    return selectedKam ? getRegionsByKam(selectedKam) : [];
+  }, [selectedKam]);
 
   const [ticketData, setTicketData] = useState(null);
   const [amcData, setAmcData] = useState([]);
@@ -1235,8 +1287,8 @@ export default function App() {
         position: 'absolute',
         top: 'calc(100% + 6px)',
         left: 0,
-        width: '280px',
-        maxHeight: '360px',
+        width: '310px',
+        maxHeight: '420px',
         background: 'var(--bg-card)',
         border: '1px solid var(--border)',
         borderRadius: '8px',
@@ -1248,29 +1300,44 @@ export default function App() {
         gap: '6px'
       }}
     >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '2px 4px', borderBottom: '1px solid var(--border)', paddingBottom: '6px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '2px 4px', borderBottom: '1px solid var(--border)', paddingBottom: '6px', gap: '6px' }}>
         <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-primary)' }}>
           {activeRegion !== 'all' ? `${activeRegion} KAMs` : 'Key Account Managers'} ({availableKams.length})
         </span>
-        {selectedKam && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
           <button
+            type="button"
+            className="kam-csv-btn"
+            style={{ padding: '2px 7px', fontSize: '9.5px' }}
             onClick={(e) => {
               e.stopPropagation();
-              setSelectedKam(null);
+              triggerKamCsvDownload(isKamUser ? { kamName: currentUser.kamName } : {});
             }}
-            style={{
-              background: 'transparent',
-              border: 'none',
-              fontSize: '11px',
-              color: 'var(--blue)',
-              cursor: 'pointer',
-              fontWeight: '600',
-              padding: '2px 4px'
-            }}
+            title="Download KAM Master CSV"
           >
-            Clear (✕)
+            ↓ KAM CSV
           </button>
-        )}
+          {selectedKam && !isKamUser && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedKam(null);
+              }}
+              style={{
+                background: 'transparent',
+                border: 'none',
+                fontSize: '11px',
+                color: 'var(--blue)',
+                cursor: 'pointer',
+                fontWeight: '600',
+                padding: '2px 4px'
+              }}
+            >
+              Clear (✕)
+            </button>
+          )}
+        </div>
       </div>
 
       <input
@@ -1300,8 +1367,8 @@ export default function App() {
         ) : (
           filteredKams.map(kam => {
             const isSelected = selectedKam === kam;
-            const cList = getCountriesByKam(kam);
-            const regs = getRegionsByKam(kam, countries);
+            const d = getKamDetails(kam);
+            const regs = getRegionsByKam(kam);
             return (
               <button
                 key={kam}
@@ -1336,7 +1403,7 @@ export default function App() {
                 <div>
                   <div style={{ fontSize: '12px' }}>{kam}</div>
                   <div style={{ fontSize: '10px', opacity: isSelected ? 0.9 : 0.6, fontWeight: '400', marginTop: '1px' }}>
-                    {cList.length} {cList.length === 1 ? 'country' : 'countries'} · {regs.join(', ')}
+                    {d?.operator_count || 0} ops · {d?.country_count || 0} {(d?.country_count || 0) === 1 ? 'country' : 'countries'} · {regs.join(', ')}
                   </div>
                 </div>
                 {isSelected && <span style={{ fontSize: '12px' }}>✓</span>}
@@ -1368,6 +1435,34 @@ export default function App() {
         <button className="theme-toggle-btn" onClick={toggleTheme} title="Toggle Dark/Light Mode">
           {theme === 'light' ? 'Dark Mode' : 'Light Mode'}
         </button>
+
+        {currentUser && (
+          <div className="topbar-user-controls">
+            {isAdminOrOwner && (
+              <button
+                type="button"
+                className="theme-toggle-btn"
+                onClick={() => setIsUserManagementOpen(true)}
+                title="Manage Users & Roles"
+              >
+                Users
+              </button>
+            )}
+            <div className="topbar-user-pill" title={currentUser.email}>
+              <span>{currentUser.name || currentUser.email}</span>
+              <span className="topbar-role-tag">
+                {currentUser.role === 'kam' && currentUser.kamName
+                  ? `KAM · ${currentUser.kamName}`
+                  : currentUser.displayRole}
+              </span>
+            </div>
+            {onLogout && (
+              <button type="button" className="topbar-logout-btn" onClick={onLogout} title="Sign Out">
+                Sign out
+              </button>
+            )}
+          </div>
+        )}
 
         <div style={{ position: 'relative' }} ref={searchRef}>
           <input
@@ -1503,7 +1598,7 @@ export default function App() {
                 onClick={() => {
                   setActiveRegion(region);
                   setSelectedCountry(null);
-                  if (selectedKam && region !== 'all') {
+                  if (!isKamUser && selectedKam && region !== 'all') {
                     const kamsInNewRegion = getKamsByRegion(region, countries);
                     if (!kamsInNewRegion.includes(selectedKam)) {
                       setSelectedKam(null);
@@ -1574,7 +1669,7 @@ export default function App() {
                 }}
                 macroFetchedAt={macroData?.fetchedAt}
                 isMacroRefreshing={isMacroRefreshing}
-                onRefreshMacroData={handleRefreshMacroData}
+                onRefreshMacroData={canRefreshMacro ? handleRefreshMacroData : null}
                 onOpenDataSources={handleOpenDataSources}
               />
 
@@ -1606,6 +1701,8 @@ export default function App() {
                   onReloadPlan={reloadCurrentPlan2027}
                   onPlanSaved={(savedPlan) => setOperatorPlan2027(savedPlan)}
                   onOpenDataSources={handleOpenDataSources}
+                  canEditOverrides={canEditOverrides}
+                  currentUser={currentUser}
                   activeRegion={activeRegion}
                   setActiveRegion={setActiveRegion}
                   onCloseOverview={() => { }}
@@ -1630,9 +1727,9 @@ export default function App() {
               {/* Left panel: Map */}
               <div style={{ display: showGlobalOverview ? 'none' : 'flex' }} className="map-view-wrapper">
                 <div className="map-view-container">
-                  {selectedKam ? (
+                  {selectedKam && kamDetails ? (
                     <div className="kam-sidebar" style={{
-                      width: '320px',
+                      width: '340px',
                       background: 'var(--bg-card)',
                       borderRight: '1px solid var(--border)',
                       display: 'flex',
@@ -1641,8 +1738,8 @@ export default function App() {
                       overflow: 'hidden',
                       zIndex: 10
                     }}>
-                      <div style={{ padding: '16px', borderBottom: '1px solid var(--border)' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                      <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--border)' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
                           <div>
                             <div style={{ fontSize: '10px', fontWeight: '700', color: 'var(--blue)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                               Key Account Manager
@@ -1651,6 +1748,7 @@ export default function App() {
                               {selectedKam}
                             </div>
                           </div>
+                        {!isKamUser && (
                           <button
                             onClick={() => setSelectedKam(null)}
                             title="Clear KAM filter"
@@ -1666,10 +1764,11 @@ export default function App() {
                           >
                             ✕
                           </button>
+                        )}
                         </div>
 
                         {/* Regions handled */}
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '10px' }}>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '8px' }}>
                           {kamRegionsList.map(reg => (
                             <span key={reg} style={{
                               fontSize: '10px',
@@ -1685,64 +1784,135 @@ export default function App() {
                           ))}
                         </div>
 
-                        <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '8px' }}>
-                          {kamCountriesList.length} {kamCountriesList.length === 1 ? 'country' : 'countries'} managed
+                        {kamDetails.gms && kamDetails.gms.length > 0 && (
+                          <div style={{ fontSize: '10.5px', color: 'var(--text-secondary)', marginTop: '7px' }}>
+                            <strong>GM:</strong> {kamDetails.gms.join('; ')}
+                          </div>
+                        )}
+
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px', gap: '8px', flexWrap: 'wrap' }}>
+                          <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: '600' }}>
+                            {kamDetails.operator_count} {kamDetails.operator_count === 1 ? 'operator' : 'operators'} · {kamDetails.country_count} {kamDetails.country_count === 1 ? 'country' : 'countries'}
+                            {kamDetails.row_count > kamDetails.operator_count ? ` (${kamDetails.row_count} rows)` : ''}
+                          </div>
+                          <button
+                            type="button"
+                            className="kam-csv-btn"
+                            onClick={() => triggerKamCsvDownload({ kamName: selectedKam })}
+                            title={`Download KAM CSV for ${selectedKam}`}
+                          >
+                            ↓ Download KAM CSV
+                          </button>
                         </div>
                       </div>
 
                       <div style={{ flex: 1, overflowY: 'auto', padding: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                        {kamCountriesList.map(name => {
-                          const c = countries[name] || Object.values(countries).find(item => item.country?.toLowerCase() === String(name).toLowerCase());
-                          if (!c) return null;
-                          const clr = CLUSTER_COLORS[c.cluster_name] || '#3b82f6';
-                          return (
-                            <div
-                              key={name}
-                              className="region-country-card"
-                              onClick={() => setSelectedCountry(name)}
-                              style={{
-                                background: 'var(--bg-card2)',
-                                border: '1px solid var(--border)',
-                                borderRadius: '8px',
-                                padding: '12px',
-                                cursor: 'pointer',
-                                transition: 'all 0.2s ease',
-                              }}
-                              onMouseOver={(e) => {
-                                e.currentTarget.style.borderColor = 'var(--blue)';
-                                e.currentTarget.style.transform = 'translateY(-1px)';
-                                e.currentTarget.style.boxShadow = '0 4px 6px rgba(0,0,0,0.05)';
-                              }}
-                              onMouseOut={(e) => {
-                                e.currentTarget.style.borderColor = 'var(--border)';
-                                e.currentTarget.style.transform = 'none';
-                                e.currentTarget.style.boxShadow = 'none';
-                              }}
-                            >
-                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                <span style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-primary)', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                                  <CountryFlag iso={c.iso} country={name} size="small" />
-                                  <span>{name}</span>
-                                </span>
-                                <span style={{
-                                  fontSize: '9px',
-                                  background: `${clr}15`,
-                                  color: clr,
-                                  border: `1px solid ${clr}33`,
-                                  padding: '2px 6px',
-                                  borderRadius: '10px',
-                                  fontWeight: '600'
-                                }}>
-                                  {c.num_operators} Ops
-                                </span>
+                        {(() => {
+                          const byCountry = new Map();
+                          for (const opEntry of (kamDetails.operators || [])) {
+                            if (!byCountry.has(opEntry.country)) byCountry.set(opEntry.country, []);
+                            byCountry.get(opEntry.country).push(opEntry);
+                          }
+                          return Array.from(byCountry.entries()).map(([kamCountry, opItems]) => {
+                            const webCountryKey = resolveWebsiteCountryKey(kamCountry) ||
+                              (opItems.find(x => x.website_matches && x.website_matches.length > 0)?.website_matches[0]?.country) ||
+                              null;
+                            const c = webCountryKey ? countries[webCountryKey] : null;
+                            const cKam = webCountryKey ? getCountryKamInfo(webCountryKey) : null;
+                            const clr = c ? (CLUSTER_COLORS[c.cluster_name] || '#3b82f6') : '#64748b';
+                            return (
+                              <div
+                                key={kamCountry}
+                                className="region-country-card"
+                                style={{
+                                  background: 'var(--bg-card2)',
+                                  border: '1px solid var(--border)',
+                                  borderRadius: '8px',
+                                  padding: '10px 12px',
+                                  transition: 'all 0.2s ease'
+                                }}
+                              >
+                                <div
+                                  onClick={() => {
+                                    if (webCountryKey && countries[webCountryKey]) {
+                                      setSelectedCountry(webCountryKey);
+                                      setSelectedOperator(null);
+                                    }
+                                  }}
+                                  style={{
+                                    display: 'flex',
+                                    justifyContent: 'space-between',
+                                    alignItems: 'center',
+                                    cursor: webCountryKey ? 'pointer' : 'default',
+                                    marginBottom: '6px'
+                                  }}
+                                >
+                                  <span style={{ fontSize: '12.5px', fontWeight: '700', color: 'var(--text-primary)', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                                    {c && <CountryFlag iso={c.iso} country={webCountryKey} size="small" />}
+                                    <span>{kamCountry}</span>
+                                  </span>
+                                  <span style={{
+                                    fontSize: '9px',
+                                    background: `${clr}15`,
+                                    color: clr,
+                                    border: `1px solid ${clr}33`,
+                                    padding: '2px 6px',
+                                    borderRadius: '10px',
+                                    fontWeight: '600'
+                                  }}>
+                                    {opItems.length} {opItems.length === 1 ? 'Op' : 'Ops'}
+                                  </span>
+                                </div>
+
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                  {opItems.map((opItem, oIdx) => {
+                                    const firstWebMatch = (opItem.website_matches && opItem.website_matches[0]) || null;
+                                    const hasWebMatch = Boolean(firstWebMatch);
+                                    return (
+                                      <div
+                                        key={`${opItem.row_num}-${oIdx}`}
+                                        onClick={() => {
+                                          if (firstWebMatch && countries[firstWebMatch.country]) {
+                                            setSelectedCountry(firstWebMatch.country);
+                                            setSelectedOperator(firstWebMatch.operator);
+                                            setActiveTab('account');
+                                          } else if (webCountryKey && countries[webCountryKey]) {
+                                            setSelectedCountry(webCountryKey);
+                                          }
+                                        }}
+                                        title={hasWebMatch ? `Confirmed in KAM data — ${firstWebMatch.operator} (${firstWebMatch.country})` : 'Confirmed in KAM data'}
+                                        style={{
+                                          display: 'flex',
+                                          flexDirection: 'column',
+                                          gap: '2px',
+                                          padding: '6px 8px',
+                                          borderRadius: '6px',
+                                          background: 'var(--bg-card)',
+                                          border: '1px solid var(--border)',
+                                          cursor: (hasWebMatch || webCountryKey) ? 'pointer' : 'default'
+                                        }}
+                                      >
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', fontWeight: '600', color: 'var(--text-primary)' }}>
+                                          <KamDot confirmed={true} />
+                                          <span>{opItem.operator}</span>
+                                        </div>
+                                        <div style={{ fontSize: '9.5px', color: 'var(--text-muted)', paddingLeft: '14px' }}>
+                                          {opItem.region_display || opItem.region}{opItem.gm ? ` · GM: ${opItem.gm}` : ''}
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+
+                                {cKam && (
+                                  <div style={{ fontSize: '9.5px', color: 'var(--text-muted)', marginTop: '6px' }}>
+                                    Website: {cKam.mapping_label}
+                                  </div>
+                                )}
                               </div>
-                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '6px', fontSize: '10px', color: 'var(--text-muted)' }}>
-                                <span>{getCountryRegionInKam(name) || c.region} {c.sub_region && !getCountryRegionInKam(name) ? '· ' + c.sub_region : ''}</span>
-                                <span style={{ color: 'var(--text-secondary)' }}>{c.cluster_name}</span>
-                              </div>
-                            </div>
-                          );
-                        })}
+                            );
+                          });
+                        })()}
                       </div>
                     </div>
                   ) : activeRegion !== 'all' ? (
@@ -1948,6 +2118,8 @@ export default function App() {
                     onReloadPlan={reloadCurrentPlan2027}
                     onPlanSaved={(savedPlan) => setOperatorPlan2027(savedPlan)}
                     onOpenDataSources={handleOpenDataSources}
+                    canEditOverrides={canEditOverrides}
+                    currentUser={currentUser}
                     activeRegion={activeRegion}
                     setActiveRegion={setActiveRegion}
                     onCloseOverview={() => setShowGlobalOverview(false)}
@@ -2004,7 +2176,18 @@ export default function App() {
         sectionFilter={dataSourcesFilter}
         onChangeFilter={setDataSourcesFilter}
         onClose={() => setIsDataSourcesOpen(false)}
+        canEdit={canEditDataSources}
       />
+
+      {/* ADMIN USER MANAGEMENT MODAL */}
+      {isAdminOrOwner && (
+        <UserManagementModal
+          isOpen={isUserManagementOpen}
+          onClose={() => setIsUserManagementOpen(false)}
+          currentUser={currentUser}
+          authConfig={authConfig}
+        />
+      )}
     </>
   );
 }

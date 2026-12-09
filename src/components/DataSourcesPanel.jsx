@@ -41,7 +41,7 @@ function formatDate(iso) {
   }
 }
 
-export default function DataSourcesPanel({ isOpen, sectionFilter = 'all', onChangeFilter, onClose }) {
+export default function DataSourcesPanel({ isOpen, sectionFilter = 'all', onChangeFilter, onClose, canEdit = true }) {
   const [listedSources, setListedSources] = useState([]);
   const [files, setFiles] = useState([]);
   const [errorMsg, setErrorMsg] = useState('');
@@ -214,7 +214,9 @@ export default function DataSourcesPanel({ isOpen, sectionFilter = 'all', onChan
           <div>
             <h2 className="ds-title">Data Sources & Shared Attachments</h2>
             <div className="ds-subtitle">
-              Shared reference directory and uploaded documents visible to everyone in the portal.
+              {canEdit
+                ? 'Shared reference directory and uploaded documents visible to everyone in the portal.'
+                : 'Read-only view — Data Sources are visible to you and managed by Management/Admins.'}
             </div>
           </div>
           <button type="button" className="ds-close-btn" onClick={onClose} title="Close Data Sources">
@@ -257,12 +259,14 @@ export default function DataSourcesPanel({ isOpen, sectionFilter = 'all', onChan
           <div className="ds-section">
             <div className="ds-section-head">
               <h3>A. Listed Sources ({filteredListed.length})</h3>
-              <button type="button" className="p27-btn p27-btn-xs p27-btn-primary" onClick={handleStartAddListed}>
-                + Add Source
-              </button>
+              {canEdit && (
+                <button type="button" className="p27-btn p27-btn-xs p27-btn-primary" onClick={handleStartAddListed}>
+                  + Add Source
+                </button>
+              )}
             </div>
 
-            {(addingListed || editingListedId) && (
+            {canEdit && (addingListed || editingListedId) && (
               <form className="ds-listed-form" onSubmit={handleSaveListed}>
                 <div className="ds-form-grid">
                   <input
@@ -328,7 +332,7 @@ export default function DataSourcesPanel({ isOpen, sectionFilter = 'all', onChan
                     <th>Source</th>
                     <th>Edition / Date</th>
                     <th>Website Link</th>
-                    <th style={{ width: '92px' }}>Actions</th>
+                    {canEdit && <th style={{ width: '92px' }}>Actions</th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -349,17 +353,19 @@ export default function DataSourcesPanel({ isOpen, sectionFilter = 'all', onChan
                           <span className="p27-muted-note">—</span>
                         )}
                       </td>
-                      <td>
-                        <div className="ds-row-actions">
-                          <button type="button" onClick={() => handleStartEditListed(item)}>Edit</button>
-                          <button type="button" className="ds-del-btn" onClick={() => handleDeleteListed(item.id)}>✕</button>
-                        </div>
-                      </td>
+                      {canEdit && (
+                        <td>
+                          <div className="ds-row-actions">
+                            <button type="button" onClick={() => handleStartEditListed(item)}>Edit</button>
+                            <button type="button" className="ds-del-btn" onClick={() => handleDeleteListed(item.id)}>✕</button>
+                          </div>
+                        </td>
+                      )}
                     </tr>
                   ))}
                   {filteredListed.length === 0 && (
                     <tr>
-                      <td colSpan={5} className="p27-muted-note" style={{ textAlign: 'center', padding: '14px' }}>
+                      <td colSpan={canEdit ? 5 : 4} className="p27-muted-note" style={{ textAlign: 'center', padding: '14px' }}>
                         No listed sources match this section filter.
                       </td>
                     </tr>
@@ -373,49 +379,53 @@ export default function DataSourcesPanel({ isOpen, sectionFilter = 'all', onChan
           <div className="ds-section">
             <div className="ds-section-head">
               <h3>B. Uploaded Files ({filteredFiles.length})</h3>
-              <div className="ds-upload-controls">
-                <select
-                  className="p27-input ds-tag-select"
-                  value={uploadDefaultTag}
-                  onChange={e => setUploadDefaultTag(e.target.value)}
-                  title="Tag newly uploaded files with section"
-                >
-                  {SECTION_OPTIONS.map(opt => (
-                    <option key={opt.key} value={opt.key}>Tag: {opt.label}</option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  className="p27-btn p27-btn-xs p27-btn-primary"
-                  disabled={isUploading}
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  {isUploading ? 'Uploading...' : '↑ Upload'}
-                </button>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  multiple
-                  style={{ display: 'none' }}
-                  onChange={e => handleUploadSelected(e.target.files)}
-                />
-              </div>
+              {canEdit && (
+                <div className="ds-upload-controls">
+                  <select
+                    className="p27-input ds-tag-select"
+                    value={uploadDefaultTag}
+                    onChange={e => setUploadDefaultTag(e.target.value)}
+                    title="Tag newly uploaded files with section"
+                  >
+                    {SECTION_OPTIONS.map(opt => (
+                      <option key={opt.key} value={opt.key}>Tag: {opt.label}</option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    className="p27-btn p27-btn-xs p27-btn-primary"
+                    disabled={isUploading}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    {isUploading ? 'Uploading...' : '↑ Upload'}
+                  </button>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    multiple
+                    style={{ display: 'none' }}
+                    onChange={e => handleUploadSelected(e.target.files)}
+                  />
+                </div>
+              )}
             </div>
 
             {/* Drag & Drop Zone */}
-            <div
-              className={`ds-dropzone ${isDragging ? 'is-dragging' : ''}`}
-              onDragOver={e => { e.preventDefault(); setIsDragging(true); }}
-              onDragLeave={() => setIsDragging(false)}
-              onDrop={handleDrop}
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <div className="ds-dropzone-text">
-                {isUploading
-                  ? 'Uploading files securely (25 MB max per file)...'
-                  : 'Drag & drop files here, or click Upload (PDF, Excel/CSV, JPG/PNG, Word, PowerPoint, text — up to 25 MB each)'}
+            {canEdit && (
+              <div
+                className={`ds-dropzone ${isDragging ? 'is-dragging' : ''}`}
+                onDragOver={e => { e.preventDefault(); setIsDragging(true); }}
+                onDragLeave={() => setIsDragging(false)}
+                onDrop={handleDrop}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <div className="ds-dropzone-text">
+                  {isUploading
+                    ? 'Uploading files securely (25 MB max per file)...'
+                    : 'Drag & drop files here, or click Upload (PDF, Excel/CSV, JPG/PNG, Word, PowerPoint, text — up to 25 MB each)'}
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Files List or Empty State */}
             {filteredFiles.length === 0 ? (
@@ -465,38 +475,42 @@ export default function DataSourcesPanel({ isOpen, sectionFilter = 'all', onChan
                           >
                             Download
                           </a>
-                          <button
-                            type="button"
-                            className="p27-btn p27-btn-xs p27-btn-ghost"
-                            onClick={() => isEditingThis ? setEditingFileId(null) : handleStartEditFile(file)}
-                          >
-                            {isEditingThis ? 'Close' : 'Tag/Note'}
-                          </button>
-                          {!isConfirmingRemove ? (
-                            <button
-                              type="button"
-                              className="p27-btn p27-btn-xs p27-btn-danger"
-                              onClick={() => setConfirmRemoveId(file.id)}
-                            >
-                              Remove
-                            </button>
-                          ) : (
-                            <div className="ds-confirm-group">
-                              <button
-                                type="button"
-                                className="p27-btn p27-btn-xs p27-btn-danger"
-                                onClick={() => handleConfirmRemoveFile(file.id)}
-                              >
-                                Confirm Remove
-                              </button>
+                          {canEdit && (
+                            <>
                               <button
                                 type="button"
                                 className="p27-btn p27-btn-xs p27-btn-ghost"
-                                onClick={() => setConfirmRemoveId(null)}
+                                onClick={() => isEditingThis ? setEditingFileId(null) : handleStartEditFile(file)}
                               >
-                                Cancel
+                                {isEditingThis ? 'Close' : 'Tag/Note'}
                               </button>
-                            </div>
+                              {!isConfirmingRemove ? (
+                                <button
+                                  type="button"
+                                  className="p27-btn p27-btn-xs p27-btn-danger"
+                                  onClick={() => setConfirmRemoveId(file.id)}
+                                >
+                                  Remove
+                                </button>
+                              ) : (
+                                <div className="ds-confirm-group">
+                                  <button
+                                    type="button"
+                                    className="p27-btn p27-btn-xs p27-btn-danger"
+                                    onClick={() => handleConfirmRemoveFile(file.id)}
+                                  >
+                                    Confirm Remove
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="p27-btn p27-btn-xs p27-btn-ghost"
+                                    onClick={() => setConfirmRemoveId(null)}
+                                  >
+                                    Cancel
+                                  </button>
+                                </div>
+                              )}
+                            </>
                           )}
                         </div>
                       </div>
@@ -505,7 +519,7 @@ export default function DataSourcesPanel({ isOpen, sectionFilter = 'all', onChan
                         <div className="ds-file-note">Note: {file.note}</div>
                       )}
 
-                      {isEditingThis && (
+                      {canEdit && isEditingThis && (
                         <div className="ds-file-edit-row">
                           <select
                             className="p27-input"

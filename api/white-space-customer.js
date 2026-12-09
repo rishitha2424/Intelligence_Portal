@@ -1,19 +1,28 @@
-import { fetchCustomerMapping, fetchSkygeni, fetchCustomerHealth } from './_lib/data_layer.js';
+import { fetchCustomerMapping, fetchSkygeni, fetchCustomerHealth, fetchKamMaster } from './_lib/data_layer.js';
 import { resolveLogicalCustomer, cleanString } from './_lib/resolver.js';
+import { requireApiSession } from './_lib/authGuard.js';
+import { isAccountInKamScope } from '../src-server/kamScope.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
+  const user = await requireApiSession(req, res);
+  if (!user) return;
   
   const { customer, country } = req.query;
   if (!customer) return res.status(400).json({ error: 'Missing customer parameter' });
+
+  if (user.role === 'kam' && !isAccountInKamScope(user, customer, country || '')) {
+    return res.status(403).json({ error: 'Forbidden: account is outside your KAM scope' });
+  }
   
   try {
-    const [healthData, allMappings, skygeni] = await Promise.all([
+    const [healthData, allMappings, skygeni, kamMaster] = await Promise.all([
       fetchCustomerHealth(),
       fetchCustomerMapping(),
-      fetchSkygeni()
+      fetchSkygeni(),
+      fetchKamMaster()
     ]);
     
     // 1. Resolve to canonical LogicalCustomer name
@@ -55,15 +64,33 @@ export default async function handler(req, res) {
     }
     
     const allBus = Array.from(new Set(skygeni.map(r => r.bu).filter(Boolean)));
-    
+    const kamRecords = Array.isArray(kamMaster?.records) ? kamMaster.records : [];
+    const countryClean = cleanString(country || '');
+    const custNorm = cleanString(customer);
+    const websiteOpsMap = kamMaster?.website_operators || {};
+    let directOpInfo = null;
+    for (const [k, v] of Object.entries(websiteOpsMap)) {
+      if (cleanString(v.operator) === custNorm && (!countryClean || cleanString(v.country) === countryClean)) {
+        directOpInfo = v;
+        break;
+      }
+    }
+    const kamOwners = directOpInfo && directOpInfo.confirmed
+      ? directOpInfo.kams
+      : Array.from(new Set(
+          kamRecords
+            .filter(r => customerAccountNames.has(cleanString(r.operator)) && (!countryClean || cleanString(r.country) === countryClean))
+            .map(r => r.kam)
+            .filter(Boolean)
+        )).sort();
+
     const buData = allBus.map(bu => {
       const buRows = customerSkygeni.filter(r => cleanString(r.bu) === cleanString(bu));
       const products = Array.from(new Set(buRows.map(r => r.product_group).filter(Boolean)));
-      const owners = Array.from(new Set(buRows.map(r => r.account_owner).filter(Boolean)));
       return {
         bu,
         products,
-        owners,
+        owners: products.length > 0 ? kamOwners : [],
         covered: products.length > 0
       };
     });
