@@ -1,7 +1,7 @@
 import React from 'react';
 
 // Single global toggle for Sample data badges on sample operators & sample panels
-export const SHOW_SAMPLE_BADGE = true;
+export const SHOW_SAMPLE_BADGE = false;
 
 export const SampleDataBadge = ({ label = 'Sample data', style = {} }) => {
     if (!SHOW_SAMPLE_BADGE) return null;
