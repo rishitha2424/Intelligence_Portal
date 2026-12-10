@@ -1586,12 +1586,6 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
           <span className="subtitle">GLOBAL TELECOM INTELLIGENCE PLATFORM</span>
         </div>
         <div className="spacer"></div>
-        <div className="stats-bar">
-          <div className="stat-pill">Countries <span>{totalCountriesCount || metadata.total_countries || 192}</span></div>
-          <div className="stat-pill">Operators <span>{totalOperatorsCount || metadata.total_operators || 658}</span></div>
-          <div className="stat-pill">Regions <span>{totalRegionsCount || metadata.regions?.length || 5}</span></div>
-          <div className="stat-pill">KAMs <span>{totalKamsCount}</span></div>
-        </div>
 
         <div className="topbar-actions">
           <div className="topbar-search-wrap" ref={searchRef}>
@@ -2546,6 +2540,12 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
         onChangeFilter={setDataSourcesFilter}
         onClose={() => setIsDataSourcesOpen(false)}
         canEdit={canEditDataSources}
+        portalStats={{
+          countries: totalCountriesCount || metadata.total_countries || 192,
+          operators: totalOperatorsCount || metadata.total_operators || 658,
+          regions: totalRegionsCount || metadata.regions?.length || 5,
+          kams: totalKamsCount
+        }}
       />
 
       {/* ADMIN USER MANAGEMENT MODAL */}

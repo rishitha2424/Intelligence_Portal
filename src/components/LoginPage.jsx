@@ -4,6 +4,12 @@ import {
   loginWithPassword,
   requestPasswordReset
 } from '../services/authStore';
+import AuthBackdrop, {
+  AuthLogoHeader,
+  MailIcon,
+  LockIcon,
+  EyeIcon
+} from './AuthBackdrop';
 
 const AUTH_ERROR_MESSAGES = {
   not_provisioned: 'Your Microsoft account is not provisioned for the Intelligence Portal. Contact an administrator to request access.',
@@ -31,10 +37,9 @@ export default function LoginPage({ authConfig, dbError, onLoginSuccess }) {
   const forgotEnabled = !ssoEnabled && Boolean(authConfig?.forgotPasswordEnabled ?? true);
 
   const [mode, setMode] = useState('login'); // 'login' | 'forgot'
-  const [localToggle, setLocalToggle] = useState(false);
-  const showLocalFallback = !ssoEnabled || localToggle;
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [resetEmail, setResetEmail] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState(() => {
@@ -84,16 +89,12 @@ export default function LoginPage({ authConfig, dbError, onLoginSuccess }) {
   };
 
   return (
-    <div className="auth-shell">
+    <AuthBackdrop>
       <div className="auth-card">
-        <div className="auth-brand">
-          <div className="auth-brand-badge">
-            <span className="logo-dot" />
-            <span>MOBILEUM</span>
-          </div>
-          <h1 className="auth-title">Intelligence Portal</h1>
-          <p className="auth-subtitle">Global Telecom Market &amp; Account Planning Platform</p>
-        </div>
+        <AuthLogoHeader
+          title="Intelligence Portal"
+          subtitle="Global Telecom Market & Account Planning Platform"
+        />
 
         {dbError && (
           <div className="auth-alert auth-alert-error" role="alert">
@@ -121,75 +122,61 @@ export default function LoginPage({ authConfig, dbError, onLoginSuccess }) {
             </p>
             <div className="auth-field">
               <label htmlFor="reset-email">Work Email</label>
-              <input
-                id="reset-email"
-                type="email"
-                required
-                autoComplete="email"
-                placeholder="name@mobileum.com"
-                value={resetEmail}
-                onChange={e => setResetEmail(e.target.value)}
-                disabled={isSubmitting}
-              />
+              <div className="auth-input-wrap">
+                <span className="auth-input-icon-left"><MailIcon /></span>
+                <input
+                  id="reset-email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  placeholder="name@mobileum.com"
+                  value={resetEmail}
+                  onChange={e => setResetEmail(e.target.value)}
+                  disabled={isSubmitting}
+                />
+              </div>
             </div>
             <button type="submit" className="auth-btn auth-btn-primary" disabled={isSubmitting}>
-              {isSubmitting ? 'Sending reset link...' : 'Send Reset Link'}
+              {isSubmitting ? (
+                <>
+                  <span className="auth-spinner" aria-hidden="true" />
+                  <span>Sending reset link...</span>
+                </>
+              ) : 'Send Reset Link'}
             </button>
             <button
               type="button"
-              className="auth-link-btn"
+              className="auth-link-btn auth-back-link"
               onClick={() => {
                 setMode('login');
                 setErrorMsg('');
                 setInfoMsg('');
               }}
             >
-              ← Back to Sign In
+              ← Back to Log in
             </button>
           </form>
         ) : (
           <div className="auth-body">
-            {ssoEnabled && (
-              <div className="auth-sso-block">
-                <a href={getMicrosoftLoginUrl()} className="auth-btn auth-btn-microsoft">
-                  <MicrosoftLogo />
-                  <span>Sign in with Microsoft</span>
-                </a>
-                {localEnabled && !showLocalFallback && (
-                  <button
-                    type="button"
-                    className="auth-link-btn auth-fallback-toggle"
-                    onClick={() => {
-                      setLocalToggle(true);
-                      setErrorMsg('');
-                    }}
-                  >
-                    or sign in with email/password
-                  </button>
-                )}
-              </div>
-            )}
-
-            {localEnabled && showLocalFallback && (
+            {localEnabled && (
               <form onSubmit={handleLocalLogin} className="auth-form">
-                {ssoEnabled && (
-                  <div className="auth-divider">
-                    <span>or sign in with email/password</span>
-                  </div>
-                )}
                 <div className="auth-field">
                   <label htmlFor="login-email">Email</label>
-                  <input
-                    id="login-email"
-                    type="email"
-                    required
-                    autoComplete="username"
-                    placeholder="name@mobileum.com"
-                    value={email}
-                    onChange={e => setEmail(e.target.value)}
-                    disabled={isSubmitting}
-                  />
+                  <div className="auth-input-wrap">
+                    <span className="auth-input-icon-left"><MailIcon /></span>
+                    <input
+                      id="login-email"
+                      type="email"
+                      required
+                      autoComplete="username"
+                      placeholder="name@mobileum.com"
+                      value={email}
+                      onChange={e => setEmail(e.target.value)}
+                      disabled={isSubmitting}
+                    />
+                  </div>
                 </div>
+
                 <div className="auth-field">
                   <div className="auth-field-row">
                     <label htmlFor="login-password">Password</label>
@@ -208,29 +195,58 @@ export default function LoginPage({ authConfig, dbError, onLoginSuccess }) {
                       </button>
                     )}
                   </div>
-                  <input
-                    id="login-password"
-                    type="password"
-                    required
-                    autoComplete="current-password"
-                    placeholder="Enter your password"
-                    value={password}
-                    onChange={e => setPassword(e.target.value)}
-                    disabled={isSubmitting}
-                  />
+                  <div className="auth-input-wrap">
+                    <span className="auth-input-icon-left"><LockIcon /></span>
+                    <input
+                      id="login-password"
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      autoComplete="current-password"
+                      placeholder="Enter your password"
+                      value={password}
+                      onChange={e => setPassword(e.target.value)}
+                      disabled={isSubmitting}
+                      className="auth-input-has-right"
+                    />
+                    <button
+                      type="button"
+                      className="auth-eye-btn"
+                      onClick={() => setShowPassword(p => !p)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      title={showPassword ? 'Hide password' : 'Show password'}
+                    >
+                      <EyeIcon open={showPassword} />
+                    </button>
+                  </div>
                 </div>
+
                 <button type="submit" className="auth-btn auth-btn-primary" disabled={isSubmitting}>
-                  {isSubmitting ? 'Signing in...' : 'Sign In'}
+                  {isSubmitting ? (
+                    <>
+                      <span className="auth-spinner" aria-hidden="true" />
+                      <span>Logging in...</span>
+                    </>
+                  ) : 'Log in'}
                 </button>
               </form>
             )}
+
+            {ssoEnabled && (
+              <div className="auth-sso-block">
+                {localEnabled && (
+                  <div className="auth-divider">
+                    <span>or</span>
+                  </div>
+                )}
+                <a href={getMicrosoftLoginUrl()} className="auth-btn auth-btn-microsoft">
+                  <MicrosoftLogo />
+                  <span>Sign in with Microsoft</span>
+                </a>
+              </div>
+            )}
           </div>
         )}
-
-        <div className="auth-footer">
-          Authorized Mobileum personnel only. Access is provisioned by administrators.
-        </div>
       </div>
-    </div>
+    </AuthBackdrop>
   );
 }

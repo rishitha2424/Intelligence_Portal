@@ -204,7 +204,7 @@ export default function CountryHealthAnalytics({
                               setDrawerCustomer(c);
                             }
                           }}
-                          title={c.websiteOperator ? `Open ${c.websiteOperator} Analytics tab` : `Open full-screen analytics for ${c.customer_name}`}
+                          title={c.websiteOperator ? `Open ${c.websiteOperator} Health Report tab` : `Open full-screen analytics for ${c.customer_name}`}
                         >
                           <td style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{c.customer_name}</td>
                           <td>

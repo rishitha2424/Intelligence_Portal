@@ -1,5 +1,10 @@
 import { useState, useEffect } from 'react';
 import { inspectAuthToken, submitPasswordToken } from '../services/authStore';
+import AuthBackdrop, {
+  AuthLogoHeader,
+  LockIcon,
+  EyeIcon
+} from './AuthBackdrop';
 
 export default function SetPasswordPage({ token, modeKind = 'invite', onDone }) {
   const [status, setStatus] = useState('loading'); // 'loading' | 'ready' | 'invalid' | 'success'
@@ -7,6 +12,8 @@ export default function SetPasswordPage({ token, modeKind = 'invite', onDone }) 
   const [errorMsg, setErrorMsg] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPw, setShowPw] = useState(false);
+  const [showConfirmPw, setShowConfirmPw] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
@@ -58,19 +65,16 @@ export default function SetPasswordPage({ token, modeKind = 'invite', onDone }) 
     : 'Set Your Initial Password';
 
   return (
-    <div className="auth-shell">
+    <AuthBackdrop>
       <div className="auth-card">
-        <div className="auth-brand">
-          <div className="auth-brand-badge">
-            <span className="logo-dot" />
-            <span>MOBILEUM</span>
-          </div>
-          <h1 className="auth-title">{title}</h1>
-          <p className="auth-subtitle">Intelligence Portal Account Security</p>
-        </div>
+        <AuthLogoHeader
+          title={title}
+          subtitle="Intelligence Portal Account Security"
+        />
 
         {status === 'loading' && (
           <div className="auth-help-text" style={{ textAlign: 'center', padding: '18px 0' }}>
+            <span className="auth-spinner" aria-hidden="true" style={{ marginRight: '8px', verticalAlign: 'middle' }} />
             Verifying your secure link...
           </div>
         )}
@@ -81,7 +85,7 @@ export default function SetPasswordPage({ token, modeKind = 'invite', onDone }) 
               {errorMsg}
             </div>
             <button type="button" className="auth-btn auth-btn-primary" onClick={onDone}>
-              Return to Sign In
+              Return to Log in
             </button>
           </div>
         )}
@@ -101,36 +105,67 @@ export default function SetPasswordPage({ token, modeKind = 'invite', onDone }) 
 
             <div className="auth-field">
               <label htmlFor="new-pw">New Password</label>
-              <input
-                id="new-pw"
-                type="password"
-                required
-                minLength={8}
-                autoComplete="new-password"
-                placeholder="Minimum 8 characters"
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-                disabled={isSubmitting}
-              />
+              <div className="auth-input-wrap">
+                <span className="auth-input-icon-left"><LockIcon /></span>
+                <input
+                  id="new-pw"
+                  type={showPw ? 'text' : 'password'}
+                  required
+                  minLength={8}
+                  autoComplete="new-password"
+                  placeholder="Minimum 8 characters"
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  disabled={isSubmitting}
+                  className="auth-input-has-right"
+                />
+                <button
+                  type="button"
+                  className="auth-eye-btn"
+                  onClick={() => setShowPw(p => !p)}
+                  aria-label={showPw ? 'Hide new password' : 'Show new password'}
+                  title={showPw ? 'Hide new password' : 'Show new password'}
+                >
+                  <EyeIcon open={showPw} />
+                </button>
+              </div>
             </div>
 
             <div className="auth-field">
               <label htmlFor="confirm-pw">Confirm Password</label>
-              <input
-                id="confirm-pw"
-                type="password"
-                required
-                minLength={8}
-                autoComplete="new-password"
-                placeholder="Re-enter your password"
-                value={confirmPassword}
-                onChange={e => setConfirmPassword(e.target.value)}
-                disabled={isSubmitting}
-              />
+              <div className="auth-input-wrap">
+                <span className="auth-input-icon-left"><LockIcon /></span>
+                <input
+                  id="confirm-pw"
+                  type={showConfirmPw ? 'text' : 'password'}
+                  required
+                  minLength={8}
+                  autoComplete="new-password"
+                  placeholder="Re-enter your password"
+                  value={confirmPassword}
+                  onChange={e => setConfirmPassword(e.target.value)}
+                  disabled={isSubmitting}
+                  className="auth-input-has-right"
+                />
+                <button
+                  type="button"
+                  className="auth-eye-btn"
+                  onClick={() => setShowConfirmPw(p => !p)}
+                  aria-label={showConfirmPw ? 'Hide confirm password' : 'Show confirm password'}
+                  title={showConfirmPw ? 'Hide confirm password' : 'Show confirm password'}
+                >
+                  <EyeIcon open={showConfirmPw} />
+                </button>
+              </div>
             </div>
 
             <button type="submit" className="auth-btn auth-btn-primary" disabled={isSubmitting}>
-              {isSubmitting ? 'Saving password...' : 'Save Password'}
+              {isSubmitting ? (
+                <>
+                  <span className="auth-spinner" aria-hidden="true" />
+                  <span>Saving password...</span>
+                </>
+              ) : 'Save Password'}
             </button>
           </form>
         )}
@@ -141,11 +176,11 @@ export default function SetPasswordPage({ token, modeKind = 'invite', onDone }) 
               Your password has been saved. You can now sign in to the Intelligence Portal.
             </div>
             <button type="button" className="auth-btn auth-btn-primary" onClick={onDone}>
-              Continue to Sign In
+              Continue to Log in
             </button>
           </div>
         )}
       </div>
-    </div>
+    </AuthBackdrop>
   );
 }

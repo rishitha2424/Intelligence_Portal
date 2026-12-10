@@ -11,8 +11,8 @@ import {
   formatMoneyM
 } from '../../shared/healthAnalytics';
 
-// Single setting to show/hide the "Sample data" banner at the top of the Analytics tab
-export const SHOW_SAMPLE_BADGE = true;
+// Single setting to show/hide the "Sample data" banner on Analytics dashboards
+export const SHOW_SAMPLE_BADGE = false;
 
 function StatusBadge({ status }) {
   const icon = status === 'Green' ? '●' : status === 'Amber' ? '▲' : status === 'Red' ? '■' : '○';

@@ -1213,7 +1213,7 @@ export default function DynamicCenterDashboard({
                     { key: 'support', label: 'Support & AMC' },
                     { key: 'competitors', label: 'Competitors' },
                     { key: 'plan2027', label: 'Plan for 2027' },
-                    ...(canViewAnalytics ? [{ key: 'analytics', label: 'Analytics' }] : [])
+                    ...(canViewAnalytics ? [{ key: 'analytics', label: 'Health Report' }] : [])
                   ].map(subTab => (
                     <button
                       key={subTab.key}
@@ -2444,7 +2444,7 @@ export default function DynamicCenterDashboard({
                         </button>
                         <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>/</span>
                         <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-primary)' }}>
-                          Analytics {selectedOperator ? `— ${selectedOperator}` : ''}
+                          Health Report {selectedOperator ? `— ${selectedOperator}` : ''}
                         </span>
                       </div>
                       <button

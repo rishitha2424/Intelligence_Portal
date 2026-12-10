@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import App from '../App';
 import LoginPage from './LoginPage';
 import SetPasswordPage from './SetPasswordPage';
+import AuthBackdrop from './AuthBackdrop';
 import { fetchAuthConfig, fetchSessionState, logoutSession } from '../services/authStore';
 
 export default function AuthGate() {
@@ -103,12 +104,12 @@ export default function AuthGate() {
 
   if (loading) {
     return (
-      <div className="auth-shell">
+      <AuthBackdrop isCard={false}>
         <div className="auth-loading-card">
-          <div className="logo-dot" />
+          <span className="auth-spinner" aria-hidden="true" />
           <span>Checking session...</span>
         </div>
-      </div>
+      </AuthBackdrop>
     );
   }
 

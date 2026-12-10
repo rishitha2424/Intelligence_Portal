@@ -41,7 +41,7 @@ function formatDate(iso) {
   }
 }
 
-export default function DataSourcesPanel({ isOpen, sectionFilter = 'all', onChangeFilter, onClose, canEdit = true }) {
+export default function DataSourcesPanel({ isOpen, sectionFilter = 'all', onChangeFilter, onClose, canEdit = true, portalStats = null }) {
   const [listedSources, setListedSources] = useState([]);
   const [files, setFiles] = useState([]);
   const [errorMsg, setErrorMsg] = useState('');
@@ -224,26 +224,36 @@ export default function DataSourcesPanel({ isOpen, sectionFilter = 'all', onChan
           </button>
         </div>
 
-        {/* Section Filter Bar */}
+        {/* Section Filter Bar + Portal Totals on Single Row */}
         <div className="ds-filter-bar">
-          <span className="ds-filter-label">Filter by section:</span>
-          <select
-            className="p27-input ds-filter-select"
-            value={activeFilter}
-            onChange={e => onChangeFilter && onChangeFilter(e.target.value)}
-          >
-            {SECTION_OPTIONS.map(opt => (
-              <option key={opt.key} value={opt.key}>{opt.label}</option>
-            ))}
-          </select>
-          {activeFilter !== 'all' && (
-            <button
-              type="button"
-              className="p27-btn p27-btn-xs p27-btn-ghost"
-              onClick={() => onChangeFilter && onChangeFilter('all')}
+          <div className="ds-filter-controls">
+            <span className="ds-filter-label">Filter by section:</span>
+            <select
+              className="p27-input ds-filter-select"
+              value={activeFilter}
+              onChange={e => onChangeFilter && onChangeFilter(e.target.value)}
             >
-              Show All
-            </button>
+              {SECTION_OPTIONS.map(opt => (
+                <option key={opt.key} value={opt.key}>{opt.label}</option>
+              ))}
+            </select>
+            {activeFilter !== 'all' && (
+              <button
+                type="button"
+                className="p27-btn p27-btn-xs p27-btn-ghost"
+                onClick={() => onChangeFilter && onChangeFilter('all')}
+              >
+                Show All
+              </button>
+            )}
+          </div>
+          {portalStats && (
+            <div className="ds-portal-stats" aria-label="Portal summary counts">
+              <span className="ds-stat-pill">Countries <span>{portalStats.countries}</span></span>
+              <span className="ds-stat-pill">Operators <span>{portalStats.operators}</span></span>
+              <span className="ds-stat-pill">Regions <span>{portalStats.regions}</span></span>
+              <span className="ds-stat-pill">KAMs <span>{portalStats.kams}</span></span>
+            </div>
           )}
         </div>
 
