@@ -4,6 +4,7 @@ import json
 import re
 import unicodedata
 import argparse
+from urllib.parse import urlparse
 try:
     import psycopg2
     from psycopg2.extras import execute_values, Json
@@ -182,36 +183,57 @@ def parse_health():
             
         rank = row_dict.get("Rank")
         
-        # Raw Data parsing
+        # Raw Data parsing: coerce text numbers to numbers; keep #N/A / blanks as None (never 0)
         def safe_val(val):
             if val == "#N/A" or val is None:
                 return None
+            if isinstance(val, bool):
+                return val
+            if isinstance(val, (int, float)):
+                return val
             if isinstance(val, str):
                 cleaned = clean_text(val)
-                if cleaned == "#N/A" or cleaned == "":
+                if not cleaned or cleaned.upper() in ("#N/A", "N/A", "NA", "-"):
                     return None
+                num_candidate = cleaned.replace(",", "").replace("$", "").strip()
+                if re.fullmatch(r"-?\d+(\.\d+)?", num_candidate):
+                    try:
+                        return int(num_candidate) if "." not in num_candidate else float(num_candidate)
+                    except ValueError:
+                        return cleaned
                 return cleaned
             return val
-            
+
+        def normalize_csat(val):
+            if not val or not isinstance(val, str):
+                return None
+            c_low = val.lower().strip()
+            if "gr" in c_low:
+                return "Green"
+            if "am" in c_low:
+                return "Amber"
+            if "re" in c_low:
+                return "Red"
+            if c_low in ("blue", "ble", "blu") or ("bl" in c_low and ("u" in c_low or "e" in c_low)):
+                return "Blue"
+            return None
+
         is_customer = rank is not None and str(rank).strip() != ""
-        
-        # Determine CSAT color
-        csat = safe_val(row_dict.get("CSAT color"))
-        if csat and isinstance(csat, str):
-            c_low = csat.lower().strip()
-            if "bl" in c_low and "e" in c_low: csat = "Blue"
-            elif "gr" in c_low: csat = "Green"
-            elif "am" in c_low: csat = "Amber"
-            elif "re" in c_low: csat = "Red"
-            else: csat = None
-            
-        health_score = safe_val(row_dict.get("Customer Health"))
+
+        # Column AL (0-based index 37) holds raw CSAT color ("CSAT")
+        raw_csat = safe_val(row[37] if len(row) > 37 else row_dict.get("CSAT"))
+        csat = normalize_csat(raw_csat if isinstance(raw_csat, str) else (str(raw_csat) if raw_csat is not None else None))
+
+        health_score = safe_val(row[6] if len(row) > 6 else row_dict.get("Customer Health"))
         status = None
-        if health_score is not None:
-            if health_score >= 80: status = 'Green'
-            elif health_score >= 50: status = 'Amber'
-            else: status = 'Red'
-            
+        if isinstance(health_score, (int, float)):
+            if health_score >= 80:
+                status = 'Green'
+            elif health_score >= 50:
+                status = 'Amber'
+            else:
+                status = 'Red'
+
         country_raw = safe_val(row_dict.get("Country"))
         country_norm = normalize_country_name(country_raw)
 
@@ -224,46 +246,61 @@ def parse_health():
             "bu_name_or_count": safe_val(row_dict.get("Business Units")),
             "revenue": safe_val(row_dict.get("2025 Revenues")),
             "health": health_score,
-            "behavioral": safe_val(row_dict.get("Behavioral Customer Health")),
-            "financial": safe_val(row_dict.get("Financial Customer Health")),
-            "sentiment": safe_val(row_dict.get("Sentiment Customer Health")),
+            "behavioral": safe_val(row[7] if len(row) > 7 else row_dict.get("Behavioral Customer Health")),
+            "financial": safe_val(row[8] if len(row) > 8 else row_dict.get("Financial Customer Health")),
+            "sentiment": safe_val(row[9] if len(row) > 9 else row_dict.get("Sentiment Customer Health")),
             "csat_color": csat,
             "status": status,
             "raw_data": {},
             "scores": {}
         }
-        
-        col_counts = {}
+
+        # Canonical mapping by column index so K..AL (10..37) -> raw_data and AN..BA (39..52) -> scores
+        SCORE_CANONICAL_HEADERS = {
+            48: "Bookings Last 12 Months compared to Last 12 Months one year ago"
+        }
         for idx, h in enumerate(headers):
-            if not h: continue
-            col_counts[h] = col_counts.get(h, 0) + 1
-            val = safe_val(row[idx])
-            
-            if h not in ["Rank", "Customer Name", "Group", "Country", "Business Units", "2025 Revenues", "Customer Health", "Behavioral Customer Health", "Financial Customer Health", "Sentiment Customer Health", "CSAT color"]:
-                if col_counts[h] == 1:
+            if not h:
+                continue
+            val = safe_val(row[idx] if idx < len(row) else None)
+            if 10 <= idx <= 37:
+                if idx == 37:
+                    record["raw_data"]["CSAT"] = csat
+                else:
                     record["raw_data"][h] = val
-                elif col_counts[h] == 2:
-                    record["scores"][h] = val
+            elif 39 <= idx <= 52:
+                canonical_h = SCORE_CANONICAL_HEADERS.get(idx, h)
+                record["scores"][canonical_h] = val
 
         if is_customer:
             customers.append(record)
         else:
             business_units.append(record)
-            
-    # KPI Definitions
+
+    # KPI Definitions from Sheet 2: Type | What | Source | Weight | How is it scored
     kpi_sheet = wb['KPI Weighting & Scoring']
     kpi_defs = []
     for row in kpi_sheet.iter_rows(min_row=2, values_only=True):
-        if row and row[0]:
-            kpi_name = clean_text(row[0])
-            if kpi_name:
-                kpi_defs.append({
-                    "kpi_name": kpi_name,
-                    "part": safe_val(row[1]),
-                    "weight": safe_val(row[2]),
-                    "rule": safe_val(row[3])
-                })
-            
+        if not row or len(row) < 2:
+            continue
+        category = clean_text(row[0])
+        kpi_what = clean_text(row[1])
+        weight_val = row[3] if len(row) > 3 else None
+        rule_val = clean_text(row[4]) if len(row) > 4 else None
+        if not kpi_what:
+            continue
+        num_weight = None
+        if isinstance(weight_val, (int, float)):
+            num_weight = float(weight_val) if isinstance(weight_val, float) else int(weight_val)
+        elif isinstance(weight_val, str) and re.fullmatch(r"\d+(\.\d+)?", weight_val.strip()):
+            num_weight = float(weight_val.strip()) if "." in weight_val else int(weight_val.strip())
+        kpi_defs.append({
+            "kpi_name": kpi_what,
+            "part": category,
+            "weight": num_weight if num_weight is not None else 0,
+            "rule": rule_val
+        })
+
     return customers, business_units, kpi_defs
 
 def parse_mapping():
@@ -403,11 +440,16 @@ def save_json(data, filename):
 
 def load_to_postgres(customers, business_units, cust_map, bu_map, skygeni_data, kpi_defs, updated_on):
     load_env_local()
-    db_url = os.environ.get('DATABASE_URL')
+    db_url = os.environ.get('DATABASE_URL') or os.environ.get('POSTGRES_URL')
     if not db_url:
         print("DATABASE_URL not found.")
         sys.exit(1)
-        
+
+    db_name = urlparse(db_url).path.lstrip('/').strip()
+    if db_name != 'intel_db':
+        print(f"SAFETY STOP: Target database is '{db_name or '(unknown)'}', expected 'intel_db'. Refusing to modify database.")
+        sys.exit(1)
+
     conn = psycopg2.connect(db_url)
     cur = conn.cursor()
     

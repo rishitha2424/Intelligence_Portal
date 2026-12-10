@@ -1,188 +1,170 @@
 [
   {
-    "kpi_name": "Behavorial",
-    "part": null,
-    "weight": null,
-    "rule": null
+    "kpi_name": "Maximum Age of Currently Open S1 & S2",
+    "part": "CS & MS Tickets",
+    "weight": 5,
+    "rule": "A low score reflects long-open Severity 1 or 2 tickets in Support or Managed Services. This metric tracks how long these high-priority issues remain unresolved, scaling linearly from a 100% score at 0 days down to a 0% score once they have been open for 30 days or more."
   },
   {
-    "kpi_name": "CS & MS Tickets",
-    "part": "Maximum Age of Currently Open S1 & S2",
-    "weight": "ServiceNow",
-    "rule": 5
+    "kpi_name": "Total S1 Tickets created last 3 months",
+    "part": "CS & MS Tickets",
+    "weight": 0,
+    "rule": "Not. Baseline for other indicators."
   },
   {
-    "kpi_name": "CS & MS Tickets",
-    "part": "Total S1 Tickets created last 3 months",
-    "weight": "ServiceNow",
-    "rule": 0
+    "kpi_name": "Total S2 Tickets created last 3 months",
+    "part": "CS & MS Tickets",
+    "weight": 0,
+    "rule": "Not. Baseline for other indicators."
   },
   {
-    "kpi_name": "CS & MS Tickets",
-    "part": "Total S2 Tickets created last 3 months",
-    "weight": "ServiceNow",
-    "rule": 0
+    "kpi_name": "Total S3 Tickets created last 3 months",
+    "part": "CS & MS Tickets",
+    "weight": 0,
+    "rule": "Not. Baseline for other indicators."
   },
   {
-    "kpi_name": "CS & MS Tickets",
-    "part": "Total S3 Tickets created last 3 months",
-    "weight": "ServiceNow",
-    "rule": 0
+    "kpi_name": "Total S1+S2+S3 Tickets created last 3 months",
+    "part": "CS & MS Tickets",
+    "weight": 5,
+    "rule": "A lower score reflects a higher volume of Support or Managed Services tickets relative to the Customer’s product footprint. The score is calculated using a weighted intensity model, in which high-severity tickets (S1 and S2) are evaluated against a threshold of 2 tickets per product, and lower-severity tickets (S3) against a threshold of 24 tickets per product. A score of 100% is achieved when there are no open tickets. A score of 0% is assigned when the combined weighted ticket volume meets or exceeds the defined thresholds. Between these two points, the score decreases linearly as ticket volume and/or severity increase. If the Customer has no active products, the score is marked as N/A."
   },
   {
-    "kpi_name": "CS & MS Tickets",
-    "part": "Total S1+S2+S3 Tickets created last 3 months",
-    "weight": "ServiceNow",
-    "rule": 5
+    "kpi_name": "S1 & S2 SLA Breaches (Last 3 months)",
+    "part": "CS & MS Tickets",
+    "weight": 2,
+    "rule": "The score reflects SLA performance over the last three months. A 100% score indicates zero SLA breaches. 50% if there was one, and 0% score means there were two or more."
   },
   {
-    "kpi_name": "CS & MS Tickets",
-    "part": "S1 & S2 SLA Breaches (Last 3 months)",
-    "weight": "ServiceNow",
-    "rule": 2
+    "kpi_name": "Critical + Major Defects Currently Open",
+    "part": "Defects",
+    "weight": 10,
+    "rule": "A low score indicates a high volume of open Critical or Major external defects relative to the customer’s product footprint. A 100% score is achieved when there are zero open defects. However, if the number of defects reaches or exceeds 50% of the total products owned, the score drops to 0%. For values in between, the score is calculated on a linear scale. Note: If the customer has no products, the score is marked as N/A."
   },
   {
-    "kpi_name": "Defects",
-    "part": "Critical + Major Defects Currently Open",
-    "weight": "Jira",
-    "rule": 10
+    "kpi_name": "Open Delivery Projects",
+    "part": "GDS Projects",
+    "weight": 0,
+    "rule": "Not. Baseline for other indicators."
   },
   {
-    "kpi_name": "GDS Projects",
-    "part": "Open Delivery Projects",
-    "weight": "Operations",
-    "rule": 0
+    "kpi_name": "# Projects In Progress Delayed more than 3 Quarters",
+    "part": "GDS Projects",
+    "weight": 12,
+    "rule": "The score scales linearly based on project timeliness. A 100% score indicates that no active projects are delayed by more than three quarters. Conversely, a 0% score is assigned if 50% or more of open Delivery projects exceed a three-quarter delay (measured as the variance between the initial and current planned end dates). Note: Customers with no active or pending projects are automatically assigned a 0% score."
   },
   {
-    "kpi_name": "GDS Projects",
-    "part": "# Projects In Progress Delayed more than 3 Quarters",
-    "weight": "Operations",
-    "rule": 12
+    "kpi_name": "# Normalized Product Name_Latest Last 3 Months One Year Ago",
+    "part": "Product Adoption",
+    "weight": 0,
+    "rule": "Not. Baseline for other indicators."
   },
   {
-    "kpi_name": "Product Adoption",
-    "part": "# Normalized Product Name_Latest Last 3 Months One Year Ago",
-    "weight": "Revenue Cube",
-    "rule": 0
+    "kpi_name": "# Normalized Product Name_Latest Last 3 Months",
+    "part": "Product Adoption",
+    "weight": 0,
+    "rule": "The number of Products that generated Revenue in last 3 months. Baseline for other indicators."
   },
   {
-    "kpi_name": "Product Adoption",
-    "part": "# Normalized Product Name_Latest Last 3 Months",
-    "weight": "Revenue Cube",
-    "rule": 0
+    "kpi_name": "# Products last 3 months compared to the same one year ago",
+    "part": "Product Adoption",
+    "weight": 3,
+    "rule": "The score reflects the Year-over-Year (YoY) change in the customer’s product footprint. Growth results in a 100% score, while a decline results in 0%. If the footprint remains unchanged compared to the previous year, a neutral score of 50% is assigned."
   },
   {
-    "kpi_name": "Product Adoption",
-    "part": "# Products last 3 months compared to the same one year ago",
-    "weight": "Revenue Cube",
-    "rule": 3
+    "kpi_name": "Non-Recurring Revenue last 12 months one year ago",
+    "part": "Revenues",
+    "weight": 0,
+    "rule": "Not. Baseline for other revenue indicators"
   },
   {
-    "kpi_name": "Financial",
-    "part": null,
-    "weight": null,
-    "rule": null
+    "kpi_name": "Non-Recurring Revenue last 12 months",
+    "part": "Revenues",
+    "weight": 0,
+    "rule": "Not. Baseline for other revenue indicators"
   },
   {
-    "kpi_name": "Revenues",
-    "part": "Non-Recurring Revenue last 12 months one year ago",
-    "weight": "Revenue Cube",
-    "rule": 0
+    "kpi_name": "Non-Recurring Revenue last 12 months compared to the same one year ago",
+    "part": "Revenues",
+    "weight": 2,
+    "rule": "This KPI compares the Non-Recurring Revenues of Last 12 Months with the same metric one year ago. The score scales linearly from 0% (revenue has declined with at least 10%) to 100% (at least 20% revenue growth)"
   },
   {
-    "kpi_name": "Revenues",
-    "part": "Non-Recurring Revenue last 12 months",
-    "weight": "Revenue Cube",
-    "rule": 0
+    "kpi_name": "Recurring Revenue Last 12 Months one year ago",
+    "part": "Revenues",
+    "weight": 0,
+    "rule": "Not. Baseline for other revenue indicators"
   },
   {
-    "kpi_name": "Revenues",
-    "part": "Non-Recurring Revenue last 12 months compared to the same one year ago",
-    "weight": "Revenue Cube",
-    "rule": 2
+    "kpi_name": "Recurring Revenue Last 12 Months",
+    "part": "Revenues",
+    "weight": 0,
+    "rule": "Not. Baseline for other revenue indicators"
   },
   {
-    "kpi_name": "Revenues",
-    "part": "Recurring Revenue Last 12 Months one year ago",
-    "weight": "Revenue Cube",
-    "rule": 0
+    "kpi_name": "Recurring Revenue last 12 months compared to the same one year ago",
+    "part": "Revenues",
+    "weight": 8,
+    "rule": "This KPI compares the Recurring Revenues of Last 12 Months with the same metric one year ago. The score scales linearly from 0% (revenue has declined with at least 10%) to 100% (at least 20% revenue growth)"
   },
   {
-    "kpi_name": "Revenues",
-    "part": "Recurring Revenue Last 12 Months",
-    "weight": "Revenue Cube",
-    "rule": 0
+    "kpi_name": ">90 days Accounts Receivable",
+    "part": "Billing",
+    "weight": 5,
+    "rule": "The score is 100% when no payments are outstanding beyond 90 days. A 0% score occurs when accounts receivable over 90 days represent 25% or more of the Recurring Revenue of Last 12 Months. The score scales linearly from 100% down to 0%."
   },
   {
-    "kpi_name": "Revenues",
-    "part": "Recurring Revenue last 12 months compared to the same one year ago",
-    "weight": "Revenue Cube",
-    "rule": 8
+    "kpi_name": "Bookings Last 12 Months one year ago",
+    "part": "Bookings",
+    "weight": 0,
+    "rule": "Not. Baseline for other revenue indicators"
   },
   {
-    "kpi_name": "Billing",
-    "part": ">90 days Accounts Receivable",
-    "weight": "Collections",
-    "rule": 5
+    "kpi_name": "Bookings Last 12 Months",
+    "part": "Bookings",
+    "weight": 0,
+    "rule": "Not. Baseline for other revenue indicators"
   },
   {
-    "kpi_name": "Bookings",
-    "part": "Bookings Last 12 Months one year ago",
-    "weight": "SFDC",
-    "rule": 0
+    "kpi_name": "Pipeline 70% and above one year ago",
+    "part": "Bookings",
+    "weight": 0,
+    "rule": "Not. Baseline for other revenue indicators"
   },
   {
-    "kpi_name": "Bookings",
-    "part": "Bookings Last 12 Months",
-    "weight": "SFDC",
-    "rule": 0
+    "kpi_name": "Pipeline 70% and above",
+    "part": "Bookings",
+    "weight": 0,
+    "rule": "Not. Baseline for other revenue indicators"
   },
   {
-    "kpi_name": "Bookings",
-    "part": "Pipeline 70% and above one year ago",
-    "weight": "SFDC",
-    "rule": 0
+    "kpi_name": "Bookings Last 12 Months compared to Last 12 Months one year ago",
+    "part": "Bookings",
+    "weight": 5,
+    "rule": "A score of zero indicates that Bookings Last 12 Months declined by at least 20% year-on-year. A score of 100% indicates that Bookings Last 12 Months increased by at least 20% year over year. For changes between −20% and +20%, the score is calculated on a linear scale."
   },
   {
-    "kpi_name": "Bookings",
-    "part": "Pipeline 70% and above",
-    "weight": "SFDC",
-    "rule": 0
-  },
-  {
-    "kpi_name": "Bookings",
-    "part": "Bookings Last 12 Months compared to Last 12 Months one year ago",
-    "weight": "SFDC",
-    "rule": 5
-  },
-  {
-    "kpi_name": "Bookings",
-    "part": "Pipeline 70% and above next 12 months compared to the same one year ago",
-    "weight": "SFDC",
-    "rule": 5
-  },
-  {
-    "kpi_name": "Sentiment",
-    "part": null,
-    "weight": null,
-    "rule": null
+    "kpi_name": "Pipeline 70% and above next 12 months compared to the same one year ago",
+    "part": "Bookings",
+    "weight": 5,
+    "rule": "A score of zero indicates that Pipeline 70% and above Next 12 Months declined by at least 20% year-on-year. A score of 100% indicates that Pipeline 70% and above Next 12 Months increased by at least 20% year over year. For changes between −20% and +20%, the score is calculated on a linear scale."
   },
   {
     "kpi_name": "NPS",
     "part": "NPS",
-    "weight": "To enhance",
-    "rule": 0
+    "weight": 0,
+    "rule": "Data points missing"
   },
   {
     "kpi_name": "Customer Escalations",
     "part": "Customer Escalations",
-    "weight": "MVP ready to implement",
-    "rule": 0
+    "weight": 0,
+    "rule": "Data points missing"
   },
   {
-    "kpi_name": "CSAT",
-    "part": "CSAT Score",
-    "weight": "CTO",
-    "rule": 38
+    "kpi_name": "CSAT Score",
+    "part": "CSAT",
+    "weight": 38,
+    "rule": "\"Red\" is 0%, \"Amber\" is 50%, \"Blue\" is 80%, \"Green\" is 100%"
   }
 ]

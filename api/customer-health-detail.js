@@ -35,11 +35,22 @@ export default async function handler(req, res) {
     const getReasons = (scores, rawData) => {
         let reasons = [];
         for (const k in scores) {
-            const def = kpiDefs.find(d => d.kpi_name === k);
-            if (def && def.weight > 0) {
+            const kNorm = String(k || '').trim().toLowerCase();
+            const def = kpiDefs.find(d => {
+                const dn = String(d.kpi_name || '').trim().toLowerCase();
+                const dp = String(d.part || '').trim().toLowerCase();
+                if (dn === kNorm || dp === kNorm) return true;
+                if (kNorm.includes('csat') && dn.includes('csat')) return true;
+                if (kNorm.includes('sla breaches') && dn.includes('sla breaches')) return true;
+                if (kNorm.includes('accounts receivable') && dn.includes('accounts receivable')) return true;
+                if (kNorm.includes('bookings') && dn.includes('bookings') && dn.includes('compared')) return true;
+                return false;
+            });
+            const weightNum = def ? parseFloat(def.weight) : 0;
+            if (def && !isNaN(weightNum) && weightNum > 0) {
                 const s = parseFloat(scores[k]);
                 if (!isNaN(s)) {
-                    const pointsLost = def.weight * (100 - s) / 100;
+                    const pointsLost = weightNum * (100 - s) / 100;
                     if (pointsLost > 0) {
                         reasons.push({ kpi: k, pointsLost, score: s, raw: rawData[k] });
                     }
@@ -47,7 +58,7 @@ export default async function handler(req, res) {
             }
         }
         reasons.sort((a, b) => b.pointsLost - a.pointsLost);
-        return reasons.slice(0, 5).map(r => `${r.raw} ${r.kpi} (score ${r.score} of 100)`);
+        return reasons.slice(0, 5).map(r => `${r.raw ?? '—'} ${r.kpi} (score ${r.score} of 100)`);
     };
     
     res.status(200).json({

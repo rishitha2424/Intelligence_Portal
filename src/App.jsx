@@ -16,6 +16,7 @@ import AccountExplorer from './components/AccountExplorer';
 import ScoringDocs from './components/ScoringDocs';
 import DataSourcesPanel from './components/DataSourcesPanel';
 import UserManagementModal from './components/UserManagementModal';
+import HealthAnalytics from './components/HealthAnalytics';
 import { fetchDataStatus, fetchWhiteSpace, fetchHealthDetail } from './utils/healthApi';
 import {
   fetchOperatorPlan,
@@ -217,11 +218,13 @@ function SignOutIcon() {
 export default function App({ currentUser = null, authConfig = null, onLogout = null }) {
   const isKamUser = currentUser?.role === 'kam';
   const isAdminOrOwner = currentUser?.role === 'owner' || currentUser?.role === 'admin';
+  const canViewAnalytics = Boolean(currentUser && ['owner', 'admin', 'management'].includes(currentUser.role));
   const canEditDataSources = !isKamUser;
   const canEditOverrides = !isKamUser;
   const canRefreshMacro = !isKamUser;
 
   const [isUserManagementOpen, setIsUserManagementOpen] = useState(false);
+  const [showHealthAnalytics, setShowHealthAnalytics] = useState(false);
   const [loadedCountries, setLoadedCountries] = useState(() => buildInitialCountries());
   const [macroData, setMacroData] = useState(null);
   const [isMacroRefreshing, setIsMacroRefreshing] = useState(false);
@@ -1845,8 +1848,9 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
             {['all', 'MENA', 'Europe', 'APAC', 'LATAM', 'Africa'].map(region => (
               <button
                 key={region}
-                className={`filter-btn ${activeRegion === region ? 'active' : ''}`}
+                className={`filter-btn ${!showHealthAnalytics && activeRegion === region ? 'active' : ''}`}
                 onClick={() => {
+                  setShowHealthAnalytics(false);
                   setActiveRegion(region);
                   setSelectedCountry(null);
                   if (!isKamUser && selectedKam && region !== 'all') {
@@ -1864,8 +1868,9 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
             <div className="filter-sep"></div>
 
             <button
-              className={`filter-btn ${showGlobalOverview && !selectedCountry ? 'active' : ''}`}
+              className={`filter-btn ${!showHealthAnalytics && showGlobalOverview && !selectedCountry ? 'active' : ''}`}
               onClick={() => {
+                setShowHealthAnalytics(false);
                 setSelectedCountry(null);
                 setShowGlobalOverview(prev => !prev);
               }}
@@ -1889,13 +1894,41 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
             >
               Data Sources
             </button>
+
+            {canViewAnalytics && (
+              <>
+                <div className="filter-sep"></div>
+                <button
+                  id="btn-analytics"
+                  className={`filter-btn ${showHealthAnalytics ? 'active' : ''}`}
+                  onClick={() => {
+                    setShowHealthAnalytics(prev => {
+                      const next = !prev;
+                      if (next) {
+                        setSelectedCountry(null);
+                        setSelectedOperator(null);
+                        setShowGlobalOverview(false);
+                      }
+                      return next;
+                    });
+                  }}
+                >
+                  Analytics
+                </button>
+              </>
+            )}
           </div>
 
       {/* MAIN APP CONTAINER */}
       <div id="app">
         <div className="app-main-layout">
 
-          {selectedCountry ? (
+          {showHealthAnalytics && canViewAnalytics ? (
+            <HealthAnalytics
+              theme={theme}
+              onClose={() => setShowHealthAnalytics(false)}
+            />
+          ) : selectedCountry ? (
             // SIDE-BY-SIDE VIEW: Country Context Sidebar & Dynamic Operator Details (No Map)
             <>
               {/* Left Panel: Static Country Sidebar */}

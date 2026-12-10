@@ -104,3 +104,117 @@ export function getFlagEmoji(iso) {
   }
   return '🌐';
 }
+
+function escapeHtmlSafe(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+export function exportHealthAnalyticsPDF({
+  summary,
+  customers = [],
+  reportSections = {},
+  chartImages = {},
+  filterSummary = 'All Customers',
+  showSampleBadge = true
+}) {
+  const dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  const renderBullets = (items = []) => (items.length
+    ? `<ul>${items.map(t => `<li>${escapeHtmlSafe(t)}</li>`).join('')}</ul>`
+    : '<p style="color:#64748b">No notable items in current filter.</p>');
+
+  const imgBlock = (key, caption) => {
+    const src = chartImages?.[key];
+    if (!src) return '';
+    return `<div class="chart-box"><img src="${src}" alt="${escapeHtmlSafe(caption)}" /><div class="chart-cap">${escapeHtmlSafe(caption)}</div></div>`;
+  };
+
+  const html = `<!DOCTYPE html><html><head>
+    <title>Customer Health Executive Report — ${escapeHtmlSafe(dateStr)}</title>
+    <style>
+      body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;margin:28px;color:#0f172a;line-height:1.5}
+      .hdr{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1d4ed8;padding-bottom:12px;margin-bottom:16px}
+      h1{margin:0;color:#1d4ed8;font-size:21px}
+      .sub{font-size:12px;color:#475569;margin-top:4px}
+      .sample{display:inline-block;background:#fef3c7;border:1px solid #f59e0b;color:#b45309;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px}
+      .kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:16px 0}
+      .kpi{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px}
+      .kpi-l{font-size:10px;text-transform:uppercase;color:#64748b;font-weight:700}
+      .kpi-v{font-size:19px;font-weight:800;color:#0f172a;margin-top:2px}
+      .sec{margin-top:20px;page-break-inside:avoid;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px}
+      .sec h2{margin:0 0 8px;color:#1d4ed8;font-size:15px;border-bottom:1px solid #e2e8f0;padding-bottom:5px}
+      ul{margin:6px 0 10px 18px;padding:0;font-size:12.5px}
+      li{margin-bottom:4px}
+      .charts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+      .chart-box{border:1px solid #e2e8f0;border-radius:8px;padding:8px;background:#fff;text-align:center}
+      .chart-box img{max-width:100%;max-height:220px;object-fit:contain}
+      .chart-cap{font-size:10.5px;color:#64748b;margin-top:4px}
+      table{width:100%;border-collapse:collapse;margin-top:10px;font-size:11.5px}
+      th{background:#f1f5f9;text-align:left;padding:6px 8px;border-bottom:1px solid #cbd5e1}
+      td{padding:6px 8px;border-bottom:1px solid #e2e8f0}
+      .footer{margin-top:24px;font-size:10.5px;color:#64748b;border-top:1px solid #e2e8f0;padding-top:8px}
+      @media print { body{margin:16px} }
+    </style></head><body>
+    <div class="hdr">
+      <div>
+        <h1>Mobileum Customer Health — Executive Report</h1>
+        <div class="sub">Generated: ${escapeHtmlSafe(dateStr)} | Scope: ${escapeHtmlSafe(filterSummary)} (${customers.length} customers)</div>
+      </div>
+      ${showSampleBadge ? '<span class="sample">Sample data (development dataset)</span>' : ''}
+    </div>
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-l">Portfolio Health (Wtd)</div><div class="kpi-v">${summary?.weightedHealth?.toFixed(1) ?? '—'}</div></div>
+      <div class="kpi"><div class="kpi-l">Green / Amber / Red</div><div class="kpi-v">${summary?.statusCounts?.Green || 0} / ${summary?.statusCounts?.Amber || 0} / ${summary?.statusCounts?.Red || 0}</div></div>
+      <div class="kpi"><div class="kpi-l">Total 2025 Revenue</div><div class="kpi-v">$${((summary?.totalRevenue || 0) / 1e9).toFixed(2)}B</div></div>
+      <div class="kpi"><div class="kpi-l">Revenue at Risk</div><div class="kpi-v">$${((summary?.revenueAtRisk || 0) / 1e9).toFixed(2)}B (${summary?.revenueAtRiskPct?.toFixed(1) ?? 0}%)</div></div>
+      <div class="kpi"><div class="kpi-l">Lowest Customer</div><div class="kpi-v" style="font-size:14px">${escapeHtmlSafe(summary?.lowestScoreCustomer?.customer_name || '—')} (${summary?.lowestScoreCustomer?.health?.toFixed(1) ?? '—'})</div></div>
+    </div>
+    <div class="sec">
+      <h2>1. Customer Summary</h2>
+      ${renderBullets(reportSections.customer || [])}
+      <div class="charts">${imgBlock('statusDonut', 'Status Distribution')}${imgBlock('revVsHealth', 'Revenue vs Health Quadrants')}</div>
+    </div>
+    <div class="sec">
+      <h2>2. Behavior &amp; Delivery Summary</h2>
+      ${renderBullets(reportSections.behavior || [])}
+      <div class="charts">${imgBlock('pareto', 'Where We Lose Points (Pareto)')}${imgBlock('supportDelivery', 'Support & Delivery Pressure')}</div>
+    </div>
+    <div class="sec">
+      <h2>3. Financial Summary</h2>
+      ${renderBullets(reportSections.financial || [])}
+      <div class="charts">${imgBlock('finRevenue', 'Recurring vs Non-Recurring Revenue')}${imgBlock('finDiverging', 'Bookings & Pipeline YoY Momentum')}</div>
+    </div>
+    <div class="sec">
+      <h2>4. Sentiment &amp; Sales Summary</h2>
+      ${renderBullets(reportSections.sentiment || [])}
+      <div class="charts">${imgBlock('pillarStack', 'Customer Health by Pillar')}${imgBlock('buMix', 'Health & Revenue by Business Unit')}</div>
+    </div>
+    <div class="footer">
+      Mobileum Intelligence Portal · Customer Health Analytics · ${escapeHtmlSafe(dateStr)}
+      ${showSampleBadge ? ' · Sample data banner active (development health.xlsx dataset).' : ''}
+    </div>
+  </body></html>`;
+
+  const printWin = window.open('', '_blank');
+  if (printWin) {
+    printWin.document.open();
+    printWin.document.write(html);
+    printWin.document.close();
+    setTimeout(() => {
+      try { printWin.print(); } catch {}
+    }, 300);
+    return true;
+  }
+  // Fallback if browser blocks popups: download printable HTML file
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Mobileum_Customer_Health_Report.html`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return true;
+}

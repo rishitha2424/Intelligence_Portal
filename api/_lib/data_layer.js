@@ -76,6 +76,18 @@ export const fetchCustomerHealthBU = async (customerName) => {
     return allBus.filter(b => b.customer_name && b.customer_name.toLowerCase().trim() === customerName.toLowerCase().trim());
 };
 
+export const fetchAllCustomerHealthBU = async () => {
+    if (getDataSource() === 'postgres') {
+        try {
+            const { rows } = await query("SELECT * FROM customer_health_bu");
+            if (rows && rows.length > 0) return rows;
+        } catch (e) {
+            console.warn("[data_layer] Postgres all customer_health_bu query failed, falling back to JSON:", e.message);
+        }
+    }
+    return loadJson('business_units.json');
+};
+
 export const fetchCustomerMapping = async (logicalCustomer) => {
     if (getDataSource() === 'postgres') {
         try {

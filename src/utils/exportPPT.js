@@ -637,3 +637,151 @@ export function exportPPT(currentCountry, countryData, metadata, selectedOperato
       pptx.writeFile({ fileName: fullFileName });
     });
 }
+
+/**
+ * exportHealthAnalyticsPPT - Generates a 5-slide Executive Customer Health Analytics deck
+ * carrying the rendered Chart.js charts as images and plain-English key insights.
+ */
+export function exportHealthAnalyticsPPT({
+  summary,
+  customers = [],
+  reportSections = {},
+  chartImages = {},
+  filterSummary = 'All Customers',
+  showSampleBadge = true
+}) {
+  const pptx = new pptxgen();
+  pptx.layout = 'LAYOUT_16x9';
+
+  const C_NAVY = '0F172A';
+  const C_BLUE = '1D4ED8';
+  const C_CARD = 'FFFFFF';
+  const C_BG = 'F8FAFC';
+  const C_BORDER = 'E2E8F0';
+  const C_MUTED = '64748B';
+  const C_DARK = '0F172A';
+  const dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+  const applyChrome = (slide, title, subtitle) => {
+    slide.background = { color: C_BG };
+    slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 10, h: 0.78, fill: { color: C_NAVY } });
+    slide.addText(title, { x: 0.4, y: 0.1, w: 7.4, h: 0.34, fontSize: 16, bold: true, color: 'FFFFFF', fontFace: 'Arial' });
+    slide.addText(subtitle, { x: 0.4, y: 0.44, w: 7.4, h: 0.24, fontSize: 9.5, color: '94A3B8', fontFace: 'Arial' });
+    slide.addText('MOBILEUM', { x: 7.8, y: 0.2, w: 1.8, h: 0.36, fontSize: 13, bold: true, color: '38BDF8', align: 'right', fontFace: 'Arial' });
+    if (showSampleBadge) {
+      slide.addText('SAMPLE DATA', {
+        x: 7.85, y: 5.23, w: 1.75, h: 0.24,
+        fontSize: 8.5, bold: true, color: 'B45309', fill: { color: 'FEF3C7' }, align: 'center', fontFace: 'Arial'
+      });
+    }
+    slide.addText(`Customer Health Analytics · ${filterSummary} · ${dateStr}`, {
+      x: 0.4, y: 5.23, w: 7.3, h: 0.24, fontSize: 8.5, color: C_MUTED, fontFace: 'Arial'
+    });
+  };
+
+  // SLIDE 1: Title Slide
+  const s1 = pptx.addSlide();
+  s1.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 10, h: 5.625, fill: { color: C_NAVY } });
+  s1.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 0.22, h: 5.625, fill: { color: C_BLUE } });
+  s1.addText('MOBILEUM EXECUTIVE ANALYTICS REPORT', { x: 0.75, y: 0.8, w: 8.5, h: 0.3, fontSize: 11, bold: true, color: '38BDF8', fontFace: 'Arial' });
+  s1.addText('Customer Health Portfolio Review', { x: 0.75, y: 1.2, w: 8.5, h: 0.7, fontSize: 30, bold: true, color: 'FFFFFF', fontFace: 'Arial' });
+  s1.addText(`Scope: ${filterSummary} (${customers.length} customers)  |  Generated: ${dateStr}`, { x: 0.75, y: 2.0, w: 8.5, h: 0.35, fontSize: 12, color: 'CBD5E1', fontFace: 'Arial' });
+
+  const tiles = [
+    { label: 'Portfolio Health (Wtd)', val: `${summary?.weightedHealth?.toFixed(1) ?? '—'} / 100` },
+    { label: 'Status Mix (G / A / R)', val: `${summary?.statusCounts?.Green || 0} / ${summary?.statusCounts?.Amber || 0} / ${summary?.statusCounts?.Red || 0}` },
+    { label: '2025 Revenue Covered', val: `$${((summary?.totalRevenue || 0) / 1e9).toFixed(2)}B` },
+    { label: 'Revenue at Risk', val: `$${((summary?.revenueAtRisk || 0) / 1e9).toFixed(2)}B (${summary?.revenueAtRiskPct?.toFixed(1) ?? 0}%)` }
+  ];
+  tiles.forEach((t, idx) => {
+    const x = 0.75 + idx * 2.15;
+    s1.addShape(pptx.ShapeType.rect, { x, y: 2.75, w: 2.0, h: 1.05, fill: { color: '1E293B' }, line: { color: '334155', width: 1 } });
+    s1.addText(t.label, { x: x + 0.12, y: 2.88, w: 1.76, h: 0.28, fontSize: 9, color: '94A3B8', fontFace: 'Arial' });
+    s1.addText(t.val, { x: x + 0.12, y: 3.22, w: 1.76, h: 0.42, fontSize: 15, bold: true, color: 'FFFFFF', fontFace: 'Arial' });
+  });
+
+  if (showSampleBadge) {
+    s1.addShape(pptx.ShapeType.rect, { x: 0.75, y: 4.35, w: 8.5, h: 0.55, fill: { color: '451A03' }, line: { color: 'D97706', width: 1 } });
+    s1.addText('Note: Sample data banner enabled — development dataset (data-source/health.xlsx). Replace with live production feed before external distribution.', {
+      x: 0.9, y: 4.43, w: 8.2, h: 0.38, fontSize: 9.5, color: 'FDE68A', fontFace: 'Arial'
+    });
+  }
+
+  const addSectionSlide = (title, subtitle, bullets = [], chartA, chartB) => {
+    const sl = pptx.addSlide();
+    applyChrome(sl, title, subtitle);
+
+    // Key insights box on top
+    sl.addShape(pptx.ShapeType.rect, { x: 0.4, y: 0.92, w: 9.2, h: 1.35, fill: { color: C_CARD }, line: { color: C_BORDER, width: 1 } });
+    sl.addText('KEY TAKEAWAYS', { x: 0.55, y: 0.98, w: 8.9, h: 0.22, fontSize: 9, bold: true, color: C_BLUE, fontFace: 'Arial' });
+    const bulletRuns = (bullets.length ? bullets : ['No notable findings in current filter.']).slice(0, 4).map(line => ({
+      text: `• ${line}\n`,
+      options: { fontSize: 9.5, color: C_DARK, fontFace: 'Arial' }
+    }));
+    sl.addText(bulletRuns, { x: 0.55, y: 1.22, w: 8.9, h: 1.0, valign: 'top' });
+
+    const placeChart = (imgCfg, x, w) => {
+      sl.addShape(pptx.ShapeType.rect, { x, y: 2.38, w, h: 2.75, fill: { color: C_CARD }, line: { color: C_BORDER, width: 1 } });
+      sl.addText(imgCfg.caption, { x: x + 0.1, y: 2.43, w: w - 0.2, h: 0.22, fontSize: 9.5, bold: true, color: C_DARK, fontFace: 'Arial' });
+      if (imgCfg.data) {
+        sl.addImage({ data: imgCfg.data, x: x + 0.1, y: 2.68, w: w - 0.2, h: 2.38 });
+      } else {
+        sl.addText('Chart image unavailable', { x: x + 0.1, y: 3.6, w: w - 0.2, h: 0.3, fontSize: 9, color: C_MUTED, align: 'center', fontFace: 'Arial' });
+      }
+    };
+
+    placeChart({ data: chartImages[chartA.key], caption: chartA.caption }, 0.4, 4.48);
+    placeChart({ data: chartImages[chartB.key], caption: chartB.caption }, 5.12, 4.48);
+  };
+
+  addSectionSlide(
+    '1. Customer Summary',
+    `Portfolio Status, Risk Concentration & Revenue Quadrants · ${customers.length} Accounts`,
+    reportSections.customer,
+    { key: 'statusDonut', caption: 'Customer Health Status Mix' },
+    { key: 'revVsHealth', caption: '2025 Revenue vs Health Quadrants' }
+  );
+
+  addSectionSlide(
+    '2. Behavior & Delivery Summary',
+    'Support Tickets, SLA Breaches, Open Defects & Delayed Delivery Projects (Weight 37%)',
+    reportSections.behavior,
+    { key: 'pareto', caption: 'Where We Lose Points (Pareto)' },
+    { key: 'supportDelivery', caption: 'Support Tickets & Delayed Projects' }
+  );
+
+  addSectionSlide(
+    '3. Financial Summary',
+    'Recurring vs Non-Recurring Revenue, Bookings/Pipeline Growth & >90d AR (Weight 25%)',
+    reportSections.financial,
+    { key: 'finRevenue', caption: 'Revenue Comparison (Year Ago vs Now)' },
+    { key: 'finDiverging', caption: 'Bookings & Pipeline YoY Growth / Decline' }
+  );
+
+  addSectionSlide(
+    '4. Sentiment, Sales & BU Summary',
+    '100% CSAT-Driven Sentiment (Weight 38%) · BU Health & Product Footprint',
+    reportSections.sentiment,
+    { key: 'pillarStack', caption: 'Health Points by Pillar (Behavioral / Financial / Sentiment)' },
+    { key: 'buMix', caption: 'Health & Revenue by Business Unit' }
+  );
+
+  const fileName = `Mobileum_Customer_Health_Analytics_${new Date().toISOString().slice(0, 10)}.pptx`;
+  return pptx.write({ outputType: 'base64' })
+    .then(base64 => {
+      const link = document.createElement('a');
+      link.style.display = 'none';
+      link.href = 'data:application/vnd.openxmlformats-officedocument.presentationml.presentation;base64,' + base64;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      setTimeout(() => {
+        if (document.body.contains(link)) document.body.removeChild(link);
+      }, 1000);
+      return { ok: true, fileName, byteLength: Math.floor((base64.length * 3) / 4) };
+    })
+    .catch(err => {
+      console.warn('Base64 PPT fallback:', err);
+      return pptx.writeFile({ fileName }).then(() => ({ ok: true, fileName, byteLength: null }));
+    });
+}

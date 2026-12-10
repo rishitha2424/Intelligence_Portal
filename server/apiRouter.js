@@ -10,6 +10,12 @@ import { resolveLogicalCustomer, cleanString } from '../api/_lib/resolver.js';
 import { getMacroData, getMacroByIso3, refreshMacroData } from '../src-server/macroData.js';
 import { requireAuth, requireRoles } from '../src-server/authMiddleware.js';
 import {
+  fetchCustomerHealth,
+  fetchAllCustomerHealthBU,
+  fetchKpiDefs
+} from '../api/_lib/data_layer.js';
+import { buildHealthAnalyticsDataset } from '../shared/healthAnalytics.js';
+import {
   getKamScope,
   isCountryInKamScope,
   isOperatorInKamScope,
@@ -874,6 +880,25 @@ export function createApiRouter() {
     res.setHeader('Content-Disposition', 'attachment; filename="kam_master_export.csv"');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     return res.send(csv);
+  });
+
+  // =========================================================================
+  // CUSTOMER HEALTH ANALYTICS (Admin, Owner, and Management roles ONLY)
+  // =========================================================================
+  router.get('/analytics/health', requireAuth, requireRoles('owner', 'admin', 'management'), async (req, res) => {
+    try {
+      const [customersRaw, businessUnitsRaw, kpiDefsRaw] = await Promise.all([
+        fetchCustomerHealth(),
+        fetchAllCustomerHealthBU(),
+        fetchKpiDefs()
+      ]);
+      const payload = buildHealthAnalyticsDataset({ customersRaw, businessUnitsRaw, kpiDefsRaw });
+      res.setHeader('Cache-Control', 'no-store');
+      return res.json(payload);
+    } catch (err) {
+      console.error('[GET /api/analytics/health] Error:', err);
+      return res.status(500).json({ error: 'Failed to load Customer Health analytics.' });
+    }
   });
 
   return router;

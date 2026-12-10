@@ -1,5 +1,6 @@
 import { resolveLogicalCustomer, cleanString } from './resolver.js';
 import { getOperatorKamInfo, findKamMatchesForAccount, resolveWebsiteCountryKey } from '../data/kamData.js';
+import { buildHealthAnalyticsDataset } from '../../shared/healthAnalytics.js';
 
 // Safe API fetcher: handles 404s, 500s, and HTML responses (e.g. from static host SPA redirects)
 async function tryApiFetch(url) {
@@ -323,4 +324,24 @@ export const fetchDataStatus = async () => {
 
   const { dataStatus } = await getStaticDatasets();
   return dataStatus || { updated_on: 'Updated on: Aug. 18, 2026 (with data as of April 2026)' };
+};
+
+export const fetchHealthAnalytics = async () => {
+  const live = await tryApiFetch('/api/analytics/health');
+  if (live?.__forbidden) {
+    const err = new Error('Forbidden: Analytics is restricted to Admin, Owner, and Management roles.');
+    err.status = live.status;
+    throw err;
+  }
+  if (live && Array.isArray(live.customers)) {
+    return live;
+  }
+
+  // Fallback for static offline dev preview only (server RBAC handles live deployment)
+  const { customers, businessUnits, kpiDefs } = await getStaticDatasets();
+  return buildHealthAnalyticsDataset({
+    customersRaw: customers,
+    businessUnitsRaw: businessUnits,
+    kpiDefsRaw: kpiDefs
+  });
 };
