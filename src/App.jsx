@@ -17,7 +17,7 @@ import ScoringDocs from './components/ScoringDocs';
 import DataSourcesPanel from './components/DataSourcesPanel';
 import UserManagementModal from './components/UserManagementModal';
 import HealthAnalytics from './components/HealthAnalytics';
-import { fetchDataStatus, fetchWhiteSpace, fetchHealthDetail } from './utils/healthApi';
+import { fetchDataStatus, fetchWhiteSpace, fetchHealthDetail, fetchHealthAnalytics } from './utils/healthApi';
 import {
   fetchOperatorPlan,
   fetchPlansForCountry,
@@ -225,6 +225,9 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
 
   const [isUserManagementOpen, setIsUserManagementOpen] = useState(false);
   const [showHealthAnalytics, setShowHealthAnalytics] = useState(false);
+  const [analyticsInitialCustomer, setAnalyticsInitialCustomer] = useState(null);
+  const [analyticsInitialCountry, setAnalyticsInitialCountry] = useState(null);
+  const [healthAnalyticsDataset, setHealthAnalyticsDataset] = useState(null);
   const [loadedCountries, setLoadedCountries] = useState(() => buildInitialCountries());
   const [macroData, setMacroData] = useState(null);
   const [isMacroRefreshing, setIsMacroRefreshing] = useState(false);
@@ -232,6 +235,23 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
   const [globalView, setGlobalView] = useState('market'); // 'market', 'health', 'explorer', 'scoring'
   const [healthSelectedCustomer, setHealthSelectedCustomer] = useState(null);
   const [dataStatus, setDataStatus] = useState(null);
+
+  // Fetch Customer Health Analytics dataset once for authorized roles (Admin / Owner / Management)
+  useEffect(() => {
+    if (!canViewAnalytics) {
+      setHealthAnalyticsDataset(null);
+      return;
+    }
+    let active = true;
+    fetchHealthAnalytics()
+      .then(data => {
+        if (active && data) setHealthAnalyticsDataset(data);
+      })
+      .catch(() => {
+        // Handled cleanly inside Analytics tab / sections
+      });
+    return () => { active = false; };
+  }, [canViewAnalytics]);
 
   // Fetch live Country Demographics (/api/macro) on every page load
   useEffect(() => {
@@ -1905,6 +1925,8 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
                     setShowHealthAnalytics(prev => {
                       const next = !prev;
                       if (next) {
+                        setAnalyticsInitialCustomer(null);
+                        setAnalyticsInitialCountry(null);
                         setSelectedCountry(null);
                         setSelectedOperator(null);
                         setShowGlobalOverview(false);
@@ -1926,7 +1948,13 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
           {showHealthAnalytics && canViewAnalytics ? (
             <HealthAnalytics
               theme={theme}
-              onClose={() => setShowHealthAnalytics(false)}
+              initialCustomer={analyticsInitialCustomer}
+              initialCountry={analyticsInitialCountry}
+              onClose={() => {
+                setShowHealthAnalytics(false);
+                setAnalyticsInitialCustomer(null);
+                setAnalyticsInitialCountry(null);
+              }}
             />
           ) : selectedCountry ? (
             // SIDE-BY-SIDE VIEW: Country Context Sidebar & Dynamic Operator Details (No Map)
@@ -1987,6 +2015,17 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
                   onOpenDataSources={handleOpenDataSources}
                   canEditOverrides={canEditOverrides}
                   currentUser={currentUser}
+                  healthAnalyticsDataset={canViewAnalytics ? healthAnalyticsDataset : null}
+                  onOpenFullAnalyticsCustomer={(custName) => {
+                    setAnalyticsInitialCountry(null);
+                    setAnalyticsInitialCustomer(custName);
+                    setShowHealthAnalytics(true);
+                  }}
+                  onOpenFullAnalyticsCountry={(countryName) => {
+                    setAnalyticsInitialCustomer(null);
+                    setAnalyticsInitialCountry(countryName);
+                    setShowHealthAnalytics(true);
+                  }}
                   activeRegion={activeRegion}
                   setActiveRegion={setActiveRegion}
                   onCloseOverview={() => { }}
@@ -2410,6 +2449,17 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
                     onOpenDataSources={handleOpenDataSources}
                     canEditOverrides={canEditOverrides}
                     currentUser={currentUser}
+                    healthAnalyticsDataset={canViewAnalytics ? healthAnalyticsDataset : null}
+                    onOpenFullAnalyticsCustomer={(custName) => {
+                      setAnalyticsInitialCountry(null);
+                      setAnalyticsInitialCustomer(custName);
+                      setShowHealthAnalytics(true);
+                    }}
+                    onOpenFullAnalyticsCountry={(countryName) => {
+                      setAnalyticsInitialCustomer(null);
+                      setAnalyticsInitialCountry(countryName);
+                      setShowHealthAnalytics(true);
+                    }}
                     activeRegion={activeRegion}
                     setActiveRegion={setActiveRegion}
                     onCloseOverview={() => setShowGlobalOverview(false)}

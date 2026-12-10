@@ -326,22 +326,42 @@ export const fetchDataStatus = async () => {
   return dataStatus || { updated_on: 'Updated on: Aug. 18, 2026 (with data as of April 2026)' };
 };
 
+let _healthAnalyticsPromise = null;
+
+export function clearHealthAnalyticsCache() {
+  _healthAnalyticsPromise = null;
+}
+
 export const fetchHealthAnalytics = async () => {
-  const live = await tryApiFetch('/api/analytics/health');
-  if (live?.__forbidden) {
-    const err = new Error('Forbidden: Analytics is restricted to Admin, Owner, and Management roles.');
-    err.status = live.status;
-    throw err;
-  }
-  if (live && Array.isArray(live.customers)) {
-    return live;
+  if (_healthAnalyticsPromise) {
+    return _healthAnalyticsPromise;
   }
 
-  // Fallback for static offline dev preview only (server RBAC handles live deployment)
-  const { customers, businessUnits, kpiDefs } = await getStaticDatasets();
-  return buildHealthAnalyticsDataset({
-    customersRaw: customers,
-    businessUnitsRaw: businessUnits,
-    kpiDefsRaw: kpiDefs
-  });
+  _healthAnalyticsPromise = (async () => {
+    const live = await tryApiFetch('/api/analytics/health');
+    if (live?.__forbidden) {
+      _healthAnalyticsPromise = null;
+      const err = new Error('Forbidden: Analytics is restricted to Admin, Owner, and Management roles.');
+      err.status = live.status;
+      throw err;
+    }
+    if (live && Array.isArray(live.customers)) {
+      return live;
+    }
+
+    // Fallback for static offline dev preview only (server RBAC handles live deployment)
+    const { customers, businessUnits, kpiDefs } = await getStaticDatasets();
+    return buildHealthAnalyticsDataset({
+      customersRaw: customers,
+      businessUnitsRaw: businessUnits,
+      kpiDefsRaw: kpiDefs
+    });
+  })();
+
+  try {
+    return await _healthAnalyticsPromise;
+  } catch (e) {
+    _healthAnalyticsPromise = null;
+    throw e;
+  }
 };

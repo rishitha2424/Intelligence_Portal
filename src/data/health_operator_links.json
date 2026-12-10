@@ -1,0 +1,270 @@
+{
+  "metadata": {
+    "source": "data-source/health.xlsx",
+    "total_customers": 37,
+    "matched_to_operator": 31,
+    "country_only": 6,
+    "not_matched": 0
+  },
+  "links": [
+    {
+      "customer": "Verizon USA",
+      "website_country": "United States",
+      "website_operator": "Verizon",
+      "link_type": "operator",
+      "reason": "Same country (United States); customer name maps directly to Verizon."
+    },
+    {
+      "customer": "T-Mobile USA",
+      "website_country": "United States",
+      "website_operator": "T-Mobile US",
+      "link_type": "operator",
+      "reason": "Mapped via customer_mapping.json / KNOWN_WEBSITE_OPERATOR_MAPPINGS to T-Mobile US in United States."
+    },
+    {
+      "customer": "STC Saudi Arabia",
+      "website_country": "Saudi Arabia",
+      "website_operator": "STC",
+      "link_type": "operator",
+      "reason": "Mapped via customer_mapping.json / KNOWN_WEBSITE_OPERATOR_MAPPINGS to STC in Saudi Arabia."
+    },
+    {
+      "customer": "NTT Docomo Japan",
+      "website_country": "JAPAN",
+      "website_operator": "NTT Docomo",
+      "link_type": "operator",
+      "reason": "Mapped via customer_mapping.json / KNOWN_WEBSITE_OPERATOR_MAPPINGS to NTT Docomo in JAPAN."
+    },
+    {
+      "customer": "Unitel Angola",
+      "website_country": "Angola",
+      "website_operator": "Unitel Angola",
+      "link_type": "operator",
+      "reason": "Exact match to Unitel Angola in Angola."
+    },
+    {
+      "customer": "Deutsche Telekom Germany",
+      "website_country": "Germany",
+      "website_operator": "Deutsche Telekom_T-Mobile group",
+      "link_type": "operator",
+      "reason": "Mapped via KNOWN_WEBSITE_OPERATOR_MAPPINGS to Deutsche Telekom_T-Mobile group in Germany."
+    },
+    {
+      "customer": "NOS Portugal",
+      "website_country": "Portugal",
+      "website_operator": "NOS Portugal",
+      "link_type": "operator",
+      "reason": "Exact match to NOS Portugal in Portugal."
+    },
+    {
+      "customer": "AT&T USA",
+      "website_country": "United States",
+      "website_operator": "AT&T Mobility",
+      "link_type": "operator",
+      "reason": "Mapped via customer_mapping.json / KNOWN_WEBSITE_OPERATOR_MAPPINGS to AT&T Mobility in United States."
+    },
+    {
+      "customer": "Optus Australia",
+      "website_country": "AUSTRALIA",
+      "website_operator": "Optus (Singtel)",
+      "link_type": "operator",
+      "reason": "Mapped via customer_mapping.json / KNOWN_WEBSITE_OPERATOR_MAPPINGS to Optus (Singtel) in AUSTRALIA."
+    },
+    {
+      "customer": "Telkomsel Indonesia",
+      "website_country": "INDONESIA",
+      "website_operator": "Telkomsel",
+      "link_type": "operator",
+      "reason": "Direct brand match to Telkomsel in INDONESIA."
+    },
+    {
+      "customer": "Orange France",
+      "website_country": "France",
+      "website_operator": "Orange France",
+      "link_type": "operator",
+      "reason": "Exact match to Orange France in France."
+    },
+    {
+      "customer": "SoftBank Japan",
+      "website_country": "JAPAN",
+      "website_operator": "SoftBank",
+      "link_type": "operator",
+      "reason": "Mapped via customer_mapping.json / KNOWN_WEBSITE_OPERATOR_MAPPINGS to SoftBank in JAPAN."
+    },
+    {
+      "customer": "TPG Australia",
+      "website_country": "AUSTRALIA",
+      "website_operator": "TPG Telecom (Vodafone AU)",
+      "link_type": "operator",
+      "reason": "Mapped via customer_mapping.json / KNOWN_WEBSITE_OPERATOR_MAPPINGS to TPG Telecom (Vodafone AU) in AUSTRALIA."
+    },
+    {
+      "customer": "Etisalat UAE",
+      "website_country": "UAE",
+      "website_operator": "e& (Etisalat)",
+      "link_type": "operator",
+      "reason": "Mapped via customer_mapping.json / KNOWN_WEBSITE_OPERATOR_MAPPINGS to e& (Etisalat) in UAE."
+    },
+    {
+      "customer": "Grameenphone Bangladesh",
+      "website_country": "Bangladesh",
+      "website_operator": "Grameenphone (Telenor)",
+      "link_type": "operator",
+      "reason": "Mapped via customer_mapping.json / KNOWN_WEBSITE_OPERATOR_MAPPINGS to Grameenphone (Telenor) in Bangladesh."
+    },
+    {
+      "customer": "Syniverse USA",
+      "website_country": "United States",
+      "website_operator": null,
+      "link_type": "country_only",
+      "reason": "Wholesale/clearing hub (not a mobile operator on the United States website list); linked to United States only."
+    },
+    {
+      "customer": "TELUS Canada",
+      "website_country": "Canada",
+      "website_operator": "Telus",
+      "link_type": "operator",
+      "reason": "Mapped via KNOWN_WEBSITE_OPERATOR_MAPPINGS to Telus in Canada."
+    },
+    {
+      "customer": "Mobily Saudi Arabia",
+      "website_country": "Saudi Arabia",
+      "website_operator": "Mobily",
+      "link_type": "operator",
+      "reason": "Mapped via customer_mapping.json / KNOWN_WEBSITE_OPERATOR_MAPPINGS to Mobily in Saudi Arabia."
+    },
+    {
+      "customer": "Dish USA",
+      "website_country": "United States",
+      "website_operator": null,
+      "link_type": "country_only",
+      "reason": "Dish is not in the website's United States operator list; linked to United States only."
+    },
+    {
+      "customer": "True Move Thailand",
+      "website_country": "THAILAND",
+      "website_operator": "True Move H (True Corp)",
+      "link_type": "operator",
+      "reason": "Mapped via customer_mapping.json / KNOWN_WEBSITE_OPERATOR_MAPPINGS to True Move H (True Corp) in THAILAND."
+    },
+    {
+      "customer": "Rakuten Japan",
+      "website_country": "JAPAN",
+      "website_operator": null,
+      "link_type": "country_only",
+      "reason": "Rakuten Mobile is not in the website's JAPAN operator list (KDDI au, NTT Docomo, SoftBank); linked to JAPAN only."
+    },
+    {
+      "customer": "Orange Spain",
+      "website_country": "Spain",
+      "website_operator": "Orange Spain",
+      "link_type": "operator",
+      "reason": "Exact match to Orange Spain in Spain."
+    },
+    {
+      "customer": "SingTel Singapore",
+      "website_country": "SINGAPORE",
+      "website_operator": "Singtel",
+      "link_type": "operator",
+      "reason": "Mapped via KNOWN_WEBSITE_OPERATOR_MAPPINGS to Singtel in SINGAPORE."
+    },
+    {
+      "customer": "Du UAE",
+      "website_country": "UAE",
+      "website_operator": "du",
+      "link_type": "operator",
+      "reason": "Mapped via customer_mapping.json / KNOWN_WEBSITE_OPERATOR_MAPPINGS to du in UAE."
+    },
+    {
+      "customer": "Orange Middle East and Africa",
+      "website_country": "Senegal",
+      "website_operator": null,
+      "link_type": "country_only",
+      "reason": "Regional group entity (not a single local operator); linked to Senegal only."
+    },
+    {
+      "customer": "Taiwan Mobile Taiwan",
+      "website_country": "TAIWAN",
+      "website_operator": "Taiwan Mobile",
+      "link_type": "operator",
+      "reason": "Direct name match to Taiwan Mobile in TAIWAN."
+    },
+    {
+      "customer": "TIM Italy",
+      "website_country": "Italy",
+      "website_operator": "Telecom Italia Group",
+      "link_type": "operator",
+      "reason": "Mapped via KNOWN_WEBSITE_OPERATOR_MAPPINGS to Telecom Italia Group in Italy."
+    },
+    {
+      "customer": "Claro Argentina",
+      "website_country": "ARGENTINA",
+      "website_operator": "Claro Argentina",
+      "link_type": "operator",
+      "reason": "Exact match to Claro Argentina in ARGENTINA."
+    },
+    {
+      "customer": "Bell Canada",
+      "website_country": "Canada",
+      "website_operator": "Bell Mobility",
+      "link_type": "operator",
+      "reason": "Mapped via KNOWN_WEBSITE_OPERATOR_MAPPINGS to Bell Mobility in Canada."
+    },
+    {
+      "customer": "TeliaSonera Sweden",
+      "website_country": "Sweden",
+      "website_operator": "Telia Company (Group) - Sweden",
+      "link_type": "operator",
+      "reason": "Mapped via KNOWN_WEBSITE_OPERATOR_MAPPINGS to Telia Company (Group) - Sweden in Sweden."
+    },
+    {
+      "customer": "Telefonica Germany",
+      "website_country": "Germany",
+      "website_operator": "Telefonica Deutschland GmbH",
+      "link_type": "operator",
+      "reason": "Mapped via KNOWN_WEBSITE_OPERATOR_MAPPINGS to Telefonica Deutschland GmbH in Germany."
+    },
+    {
+      "customer": "America Movil Group Mexico",
+      "website_country": "MEXICO",
+      "website_operator": null,
+      "link_type": "country_only",
+      "reason": "Parent group entity (Telcel Mexico is already a separate customer row); linked to MEXICO only."
+    },
+    {
+      "customer": "Telstra Australia",
+      "website_country": "AUSTRALIA",
+      "website_operator": "Telstra",
+      "link_type": "operator",
+      "reason": "Direct name match to Telstra in AUSTRALIA."
+    },
+    {
+      "customer": "Telefonica Spain",
+      "website_country": "Spain",
+      "website_operator": "Telefonica Spain",
+      "link_type": "operator",
+      "reason": "Exact match to Telefonica Spain in Spain."
+    },
+    {
+      "customer": "Bayobab (MTN GlobalConnect)",
+      "website_country": "UAE",
+      "website_operator": null,
+      "link_type": "country_only",
+      "reason": "Wholesale/infrastructure hub ('United Arab Emirates - AFRICA' cleaned to UAE; no MTN/Bayobab operator in UAE); linked to UAE only."
+    },
+    {
+      "customer": "Telcel Mexico",
+      "website_country": "MEXICO",
+      "website_operator": "Telcel",
+      "link_type": "operator",
+      "reason": "Direct name match to Telcel in MEXICO."
+    },
+    {
+      "customer": "OINIS France",
+      "website_country": "France",
+      "website_operator": "OINIS France",
+      "link_type": "operator",
+      "reason": "Exact match to OINIS France in France."
+    }
+  ]
+}

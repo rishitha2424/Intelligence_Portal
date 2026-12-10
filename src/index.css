@@ -1520,13 +1520,24 @@ html, body {
 
   .dashboard-wrapper {
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     height: auto;
     overflow: visible;
     flex-shrink: 0;
   }
 
+  .dashboard-selected-layout {
+    padding: 10px;
+    gap: 12px;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
   .static-context-sidebar {
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     height: auto;
     max-height: none;
     overflow-y: visible;
@@ -1535,11 +1546,18 @@ html, body {
   }
 
   .dynamic-center-panel {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     height: auto;
     overflow: visible;
   }
 
   .dynamic-center-content {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding-right: 0;
     overflow-y: visible;
     height: auto;
   }
@@ -4464,7 +4482,7 @@ thead th.ha-sticky-col {
   .ha-grid-2,
   .ha-grid-3,
   .ha-grid-12 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .ha-gauge-card {
     width: 100%;
@@ -4485,5 +4503,115 @@ thead th.ha-sticky-col {
     overflow: visible !important;
     background: #ffffff !important;
     color: #000000 !important;
+  }
+}
+
+/* =========================================================================
+   OPERATOR & COUNTRY HEALTH ANALYTICS SECTIONS (oha-* / cha-*)
+   ========================================================================= */
+.oha-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  max-width: 100%;
+}
+.oha-wrap > *,
+.cha-section,
+.cha-section > *,
+.ha-card,
+.ha-empty-state {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.oha-top-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.oha-top-header > div {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.oha-grid-top {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 14px;
+}
+.oha-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.oha-stat-box {
+  background: var(--bg-card2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.oha-stat-l {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+}
+.oha-stat-v {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-top: 3px;
+}
+.oha-stat-s {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.cha-section {
+  margin-top: 20px;
+}
+.cha-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.cha-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.cha-drag-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 900px) {
+  .oha-grid-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cha-kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cha-drag-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .oha-mini-grid,
+  .cha-kpi-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #sub-panel-tabs {
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 6px 10px !important;
   }
 }

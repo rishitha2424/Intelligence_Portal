@@ -270,7 +270,96 @@ function findKpiRuleText(kpiDefs, spec) {
   return '';
 }
 
+function parseMaybeJson(val) {
+  if (!val) return {};
+  if (typeof val === 'object') return val;
+  if (typeof val === 'string') {
+    try { return JSON.parse(val); } catch { return {}; }
+  }
+  return {};
+}
+
+export function normalizeHealthCountryName(countryName) {
+  if (!countryName) return '';
+  const cleaned = String(countryName).replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+  const low = cleaned.toLowerCase();
+  if (low === 'united arab emirates' || low === 'united arab emirates - africa' || low === 'uae') return 'UAE';
+  if (low === 'usa' || low === 'united states of america' || low === 'united states') return 'United States';
+  if (low === 'uk' || low === 'united kingdom') return 'United Kingdom';
+  if (low === 'ivory coast' || low === "cote d'ivoire") return "Cote d'Ivoire";
+  if (low === 'congo' || low === 'dr congo' || low === 'democratic republic of the congo') return 'DR Congo';
+  return cleaned;
+}
+
+export function findLinkForOperator(linksList, countryName, operatorName) {
+  if (!Array.isArray(linksList) || !countryName || !operatorName) return null;
+  const cNorm = normalizeHealthCountryName(countryName).toLowerCase();
+  const oNorm = String(operatorName).trim().toLowerCase();
+  return linksList.find(l =>
+    l.website_operator &&
+    normalizeHealthCountryName(l.website_country).toLowerCase() === cNorm &&
+    String(l.website_operator).trim().toLowerCase() === oNorm
+  ) || null;
+}
+
+export function findLinksForCountry(linksList, countryName) {
+  if (!Array.isArray(linksList) || !countryName) return [];
+  const cNorm = normalizeHealthCountryName(countryName).toLowerCase();
+  return linksList.filter(l => normalizeHealthCountryName(l.website_country).toLowerCase() === cNorm);
+}
+
+export function computeCountryHealthRollup(dataset, linksList, countryName) {
+  if (!dataset || !Array.isArray(dataset.customers) || !countryName) {
+    return { countryName, customers: [], summary: null, topDragKpis: [] };
+  }
+  const countryLinks = findLinksForCountry(linksList, countryName);
+  const matchedCustomers = [];
+  const seenCust = new Set();
+
+  for (const lnk of countryLinks) {
+    const cust = dataset.customers.find(c => c.customer_name.toLowerCase() === String(lnk.customer).toLowerCase());
+    if (cust && !seenCust.has(cust.customer_name.toLowerCase())) {
+      seenCust.add(cust.customer_name.toLowerCase());
+      matchedCustomers.push({
+        ...cust,
+        linkType: lnk.link_type || (lnk.website_operator ? 'operator' : 'country_only'),
+        websiteOperator: lnk.website_operator || null,
+        linkReason: lnk.reason || ''
+      });
+    }
+  }
+
+  // Fallback by cleaned country name if any customer wasn't listed in linksList
+  const cNorm = normalizeHealthCountryName(countryName).toLowerCase();
+  for (const cust of dataset.customers) {
+    if (!seenCust.has(cust.customer_name.toLowerCase()) && normalizeHealthCountryName(cust.country).toLowerCase() === cNorm) {
+      seenCust.add(cust.customer_name.toLowerCase());
+      matchedCustomers.push({
+        ...cust,
+        linkType: 'country_only',
+        websiteOperator: null,
+        linkReason: 'Matched by country name'
+      });
+    }
+  }
+
+  if (matchedCustomers.length === 0) {
+    return { countryName, customers: [], summary: null, topDragKpis: [] };
+  }
+
+  const summary = computePortfolioSummary(matchedCustomers, dataset.kpiCatalog);
+  const topDragKpis = (summary.activePareto || []).filter(k => k.pointsLost > 0).slice(0, 3);
+  return {
+    countryName,
+    customers: matchedCustomers.sort((a, b) => (b.revenue || 0) - (a.revenue || 0)),
+    summary,
+    topDragKpis
+  };
+}
+
 function normalizeRecordObject(rawObj, scoresObj, cleanedLog, contextPrefix) {
+  rawObj = parseMaybeJson(rawObj);
+  scoresObj = parseMaybeJson(scoresObj);
   const cleanRaw = {};
   const cleanScores = {};
   let missingCount = 0;
@@ -381,7 +470,7 @@ export function buildHealthAnalyticsDataset({ customersRaw = [], businessUnitsRa
     const buName = String(b.bu_name || b.bu_name_or_count || '').trim();
     const custName = String(b.customer_name || '').trim();
     const ctx = `${custName} / ${buName}`;
-    const { cleanRaw, cleanScores, missingCount } = normalizeRecordObject(b.raw_data, b.scores, cleanedValues, ctx);
+    const { cleanRaw, cleanScores, missingCount } = normalizeRecordObject(b.raw_data ?? b.raw, b.scores, cleanedValues, ctx);
     missingValuesCount += missingCount;
     if (Array.isArray(b.cleaned_notes)) {
       for (const note of b.cleaned_notes) {
@@ -435,7 +524,7 @@ export function buildHealthAnalyticsDataset({ customersRaw = [], businessUnitsRa
 
   const customers = (Array.isArray(customersRaw) ? customersRaw : []).map(c => {
     const custName = String(c.customer_name || '').trim();
-    const { cleanRaw, cleanScores, missingCount } = normalizeRecordObject(c.raw_data, c.scores, cleanedValues, custName);
+    const { cleanRaw, cleanScores, missingCount } = normalizeRecordObject(c.raw_data ?? c.raw, c.scores, cleanedValues, custName);
     missingValuesCount += missingCount;
 
     const csat = normalizeCsatColor(c.csat_color || cleanRaw.CSAT, cleanedValues, `${custName} > csat_color`);
@@ -467,7 +556,7 @@ export function buildHealthAnalyticsDataset({ customersRaw = [], businessUnitsRa
     const enriched = {
       customer_name: custName,
       group: c.group || c.customer_group || null,
-      country: c.country || null,
+      country: normalizeHealthCountryName(c.country || null) || null,
       buCount,
       buNames: buList.map(b => b.bu_name).filter(Boolean),
       businessUnits: buList,

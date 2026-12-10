@@ -8,6 +8,10 @@ import ProductEditModal from './ProductEditModal';
 import HistoryModal from './HistoryModal';
 import FinancialAnalysisModal from './FinancialAnalysisModal';
 import Plan2027Sheet from './Plan2027Sheet';
+import OperatorHealthAnalytics from './OperatorHealthAnalytics';
+import CountryHealthAnalytics from './CountryHealthAnalytics';
+import healthLinksJson from '../data/health_operator_links.json';
+import { findLinkForOperator } from '../../shared/healthAnalytics';
 import CollapsibleList from './CollapsibleList';
 import DashboardHeader from './DashboardHeader';
 import CustomerContactsSection from './CustomerContactsSection';
@@ -101,7 +105,10 @@ export default function DynamicCenterDashboard({
   onPlanSaved,
   onOpenDataSources,
   canEditOverrides = true,
-  currentUser = null
+  currentUser = null,
+  healthAnalyticsDataset = null,
+  onOpenFullAnalyticsCustomer = null,
+  onOpenFullAnalyticsCountry = null
 }) {
   const chartRefs = useRef({});
   const [activeSubTab, setActiveSubTab] = useState('profile');
@@ -171,10 +178,17 @@ export default function DynamicCenterDashboard({
 
   // Panel ref for scroll reset
   const panelRef = useRef(null);
+  const pendingSubTabRef = useRef(null);
+  const canViewAnalytics = Boolean(currentUser && ['owner', 'admin', 'management'].includes(currentUser.role));
 
   // Reset sub-tab and scroll position of the panel when active tab, country, or operator changes
   useEffect(() => {
-    setActiveSubTab('profile');
+    if (pendingSubTabRef.current) {
+      setActiveSubTab(pendingSubTabRef.current);
+      pendingSubTabRef.current = null;
+    } else {
+      setActiveSubTab('profile');
+    }
   }, [selectedCountry, selectedOperator]);
 
   useEffect(() => {
@@ -844,6 +858,15 @@ export default function DynamicCenterDashboard({
                       {(countryData.operators || []).map((op, idx) => {
                         const rowCountry = op.countryName || selectedCountry;
                         const opKam = getOperatorKamInfo(rowCountry, op.operator);
+                        const opHealthChip = (() => {
+                          if (!canViewAnalytics || !healthAnalyticsDataset?.customers) return null;
+                          const lnk = findLinkForOperator(healthLinksJson?.links || [], rowCountry, op.operator);
+                          if (!lnk) return null;
+                          const cust = healthAnalyticsDataset.customers.find(
+                            c => c.customer_name.toLowerCase() === String(lnk.customer).toLowerCase()
+                          );
+                          return cust ? { health: cust.health, status: cust.status, customer: cust.customer_name } : null;
+                        })();
                         const cells = [
                           { val: op.sub_base_mln, fmt: v => (v !== null && v !== undefined && v !== '') ? v + 'M' : '—', score: null },
                           { val: op.fiveG_pct, fmt: v => (v !== null && v !== undefined && v !== '') ? v + '%' : '—', score: (op.fiveG_pct !== null && op.fiveG_pct !== undefined) ? op.fiveG_pct : null },
@@ -870,6 +893,16 @@ export default function DynamicCenterDashboard({
                               <div className="op-name" style={{ fontSize: '11px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                 <KamDot confirmed={opKam.confirmed} confirmNote={opKam.confirm_note} />
                                 <span>{op.operator}</span>
+                                {opHealthChip && (
+                                  <span
+                                    className={`ha-status-pill ha-status-${String(opHealthChip.status || 'unknown').toLowerCase()}`}
+                                    style={{ fontSize: '9px', padding: '1px 5px' }}
+                                    title={`Customer Health (${opHealthChip.customer}): ${opHealthChip.health?.toFixed(1) ?? '-'}/100 (${opHealthChip.status})`}
+                                  >
+                                    {opHealthChip.status === 'Green' ? '●' : opHealthChip.status === 'Amber' ? '▲' : '■'}{' '}
+                                    {typeof opHealthChip.health === 'number' ? opHealthChip.health.toFixed(1) : '-'}
+                                  </span>
+                                )}
                                 {(op.is_sample_operator || op.data_type === 'Sample') && (
                                   <SampleDataBadge label="Sample data" style={{ fontSize: '8.5px', padding: '1px 5px', marginLeft: '4px' }} />
                                 )}
@@ -909,6 +942,20 @@ export default function DynamicCenterDashboard({
                 </div>
               </div>
             </div>
+
+            {/* Country Page: Customer Health Analytics Section (Admin / Owner / Management only) */}
+            {selectedCountry && canViewAnalytics && (
+              <CountryHealthAnalytics
+                selectedCountry={selectedCountry}
+                theme={theme}
+                onSelectOperatorAnalytics={(opName) => {
+                  pendingSubTabRef.current = 'analytics';
+                  setSelectedOperator(opName);
+                  setActiveTab('account');
+                }}
+                onOpenFullAnalyticsCountry={onOpenFullAnalyticsCountry}
+              />
+            )}
 
             {/* Dynamic Click Details Panel for selectedOperator */}
             {selectedOperator && (() => {
@@ -1164,7 +1211,8 @@ export default function DynamicCenterDashboard({
                     { key: 'products', label: 'Product Fit' },
                     { key: 'support', label: 'Support & AMC' },
                     { key: 'competitors', label: 'Competitors' },
-                    { key: 'plan2027', label: 'Plan for 2027' }
+                    { key: 'plan2027', label: 'Plan for 2027' },
+                    ...(canViewAnalytics ? [{ key: 'analytics', label: 'Analytics' }] : [])
                   ].map(subTab => (
                     <button
                       key={subTab.key}
@@ -2359,6 +2407,75 @@ export default function DynamicCenterDashboard({
                         operatorSelected={!!selectedOperator}
                       />
                     </div>
+                  </div>
+                )}
+
+                {activeSubTab === 'analytics' && canViewAnalytics && (
+                  <div style={{ padding: '14px 16px', animation: 'fadeIn 0.25s ease-out' }}>
+                    <div style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      paddingBottom: '10px',
+                      marginBottom: '12px',
+                      borderBottom: '1px solid var(--border)',
+                      flexWrap: 'wrap',
+                      gap: '8px'
+                    }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <button
+                          onClick={() => setActiveSubTab('profile')}
+                          style={{
+                            background: 'var(--blue)',
+                            border: 'none',
+                            color: '#fff',
+                            borderRadius: '6px',
+                            padding: '5px 12px',
+                            fontSize: '11px',
+                            fontWeight: '600',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '6px'
+                          }}
+                        >
+                          ← Back to Account Profile
+                        </button>
+                        <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>/</span>
+                        <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--text-primary)' }}>
+                          Analytics {selectedOperator ? `— ${selectedOperator}` : ''}
+                        </span>
+                      </div>
+                      <button
+                        onClick={() => {
+                          if (setSelectedOperator) setSelectedOperator(null);
+                          if (setActiveTab) setActiveTab('operators');
+                        }}
+                        style={{
+                          background: 'transparent',
+                          border: '1px solid var(--border)',
+                          borderRadius: '6px',
+                          padding: '4px 10px',
+                          fontSize: '10px',
+                          fontWeight: '600',
+                          color: 'var(--text-secondary)',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        ← Back to Operator List
+                      </button>
+                    </div>
+
+                    <OperatorHealthAnalytics
+                      selectedCountry={selectedCountry}
+                      selectedOperator={selectedOperator}
+                      theme={theme}
+                      onSelectOperator={(opName) => {
+                        pendingSubTabRef.current = 'analytics';
+                        if (setSelectedOperator) setSelectedOperator(opName);
+                      }}
+                      onOpenFullAnalytics={onOpenFullAnalyticsCustomer}
+                    />
                   </div>
                 )}
               </div>

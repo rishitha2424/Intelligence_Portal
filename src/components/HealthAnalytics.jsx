@@ -67,7 +67,12 @@ function calcYoYPct(nowVal, prevVal) {
   return ((nowVal - prevVal) / prevVal) * 100;
 }
 
-export default function HealthAnalytics({ theme = 'light', onClose }) {
+export default function HealthAnalytics({
+  theme = 'light',
+  initialCustomer = null,
+  initialCountry = null,
+  onClose
+}) {
   const isDark = theme === 'dark';
   const [dataset, setDataset] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -76,15 +81,29 @@ export default function HealthAnalytics({ theme = 'light', onClose }) {
   // Sticky Filters (A)
   const [filterBu, setFilterBu] = useState('All');
   const [filterGroup, setFilterGroup] = useState('All');
-  const [filterCountry, setFilterCountry] = useState('All');
+  const [filterCountry, setFilterCountry] = useState(initialCountry || 'All');
   const [filterStatus, setFilterStatus] = useState('All');
   const [searchText, setSearchText] = useState('');
 
   // Interactive UI State
-  const [selectedCustomerName, setSelectedCustomerName] = useState(null);
+  const [selectedCustomerName, setSelectedCustomerName] = useState(initialCustomer || null);
   const [heatmapSort, setHeatmapSort] = useState({ key: 'health', asc: true });
   const [qualityOpen, setQualityOpen] = useState(false);
   const [exportStatus, setExportStatus] = useState('');
+
+  useEffect(() => {
+    if (initialCustomer) setSelectedCustomerName(initialCustomer);
+  }, [initialCustomer]);
+
+  useEffect(() => {
+    if (!initialCountry || !dataset?.customers) return;
+    const norm = String(initialCountry).trim().toLowerCase();
+    const match = dataset.customers
+      .map(c => c.country)
+      .filter(Boolean)
+      .find(cn => cn.toLowerCase() === norm);
+    if (match) setFilterCountry(match);
+  }, [initialCountry, dataset]);
 
   // Registered Chart.js canvas map for PDF/PPT chart snapshot exports
   const canvasMapRef = useRef(new Map());
