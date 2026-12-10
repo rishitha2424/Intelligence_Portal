@@ -246,6 +246,10 @@ export default function LoginPage({ authConfig, dbError, onLoginSuccess }) {
             )}
           </div>
         )}
+
+        <div className="auth-footer">
+          Authorized Mobileum personnel only. Access is provisioned by administrators.
+        </div>
       </div>
     </AuthBackdrop>
   );
