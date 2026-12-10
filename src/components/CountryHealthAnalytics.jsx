@@ -24,7 +24,8 @@ export default function CountryHealthAnalytics({
   selectedCountry,
   theme = 'light',
   onSelectOperatorAnalytics,
-  onOpenFullAnalyticsCountry
+  onOpenFullAnalyticsCountry,
+  onOpenFullAnalyticsCustomer
 }) {
   const [dataset, setDataset] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -197,11 +198,13 @@ export default function CountryHealthAnalytics({
                           onClick={() => {
                             if (c.websiteOperator && onSelectOperatorAnalytics) {
                               onSelectOperatorAnalytics(c.websiteOperator);
+                            } else if (onOpenFullAnalyticsCustomer) {
+                              onOpenFullAnalyticsCustomer(c.customer_name, selectedCountry, null, true);
                             } else {
                               setDrawerCustomer(c);
                             }
                           }}
-                          title={c.websiteOperator ? `Open ${c.websiteOperator} Analytics tab` : `Open detail drawer for ${c.customer_name}`}
+                          title={c.websiteOperator ? `Open ${c.websiteOperator} Analytics tab` : `Open full-screen analytics for ${c.customer_name}`}
                         >
                           <td style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{c.customer_name}</td>
                           <td>

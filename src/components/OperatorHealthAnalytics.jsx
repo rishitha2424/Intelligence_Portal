@@ -296,7 +296,7 @@ export default function OperatorHealthAnalytics({
           <button
             type="button"
             className="p27-btn p27-btn-primary"
-            onClick={() => onOpenFullAnalytics(customer.customer_name)}
+            onClick={() => onOpenFullAnalytics(customer.customer_name, selectedCountry, selectedOperator)}
           >
             Open in full Analytics →
           </button>

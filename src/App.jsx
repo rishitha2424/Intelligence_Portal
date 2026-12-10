@@ -17,7 +17,11 @@ import ScoringDocs from './components/ScoringDocs';
 import DataSourcesPanel from './components/DataSourcesPanel';
 import UserManagementModal from './components/UserManagementModal';
 import HealthAnalytics from './components/HealthAnalytics';
+import FullScreenHealthOverlay from './components/FullScreenHealthOverlay';
 import { fetchDataStatus, fetchWhiteSpace, fetchHealthDetail, fetchHealthAnalytics } from './utils/healthApi';
+
+// Single flag controlling whether the global top-bar "Analytics" button & portfolio page are shown.
+export const SHOW_GLOBAL_ANALYTICS = false;
 import {
   fetchOperatorPlan,
   fetchPlansForCountry,
@@ -227,6 +231,7 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
   const [showHealthAnalytics, setShowHealthAnalytics] = useState(false);
   const [analyticsInitialCustomer, setAnalyticsInitialCustomer] = useState(null);
   const [analyticsInitialCountry, setAnalyticsInitialCountry] = useState(null);
+  const [fullAnalyticsState, setFullAnalyticsState] = useState(null);
   const [healthAnalyticsDataset, setHealthAnalyticsDataset] = useState(null);
   const [loadedCountries, setLoadedCountries] = useState(() => buildInitialCountries());
   const [macroData, setMacroData] = useState(null);
@@ -1915,7 +1920,7 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
               Data Sources
             </button>
 
-            {canViewAnalytics && (
+            {SHOW_GLOBAL_ANALYTICS && canViewAnalytics && (
               <>
                 <div className="filter-sep"></div>
                 <button
@@ -1945,7 +1950,7 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
       <div id="app">
         <div className="app-main-layout">
 
-          {showHealthAnalytics && canViewAnalytics ? (
+          {SHOW_GLOBAL_ANALYTICS && showHealthAnalytics && canViewAnalytics ? (
             <HealthAnalytics
               theme={theme}
               initialCustomer={analyticsInitialCustomer}
@@ -2016,15 +2021,27 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
                   canEditOverrides={canEditOverrides}
                   currentUser={currentUser}
                   healthAnalyticsDataset={canViewAnalytics ? healthAnalyticsDataset : null}
-                  onOpenFullAnalyticsCustomer={(custName) => {
-                    setAnalyticsInitialCountry(null);
-                    setAnalyticsInitialCustomer(custName);
-                    setShowHealthAnalytics(true);
+                  onOpenFullAnalyticsCustomer={(custName, countryName, operatorName, openedFromCountry = false) => {
+                    if (!canViewAnalytics) return;
+                    setFullAnalyticsState({
+                      mode: 'customer',
+                      customerName: custName,
+                      countryName: countryName || selectedCountry,
+                      operatorName: operatorName || null,
+                      originLabel: openedFromCountry
+                        ? (countryName || selectedCountry || custName)
+                        : (operatorName || selectedOperator || custName),
+                      canBackToCountry: Boolean(openedFromCountry)
+                    });
                   }}
                   onOpenFullAnalyticsCountry={(countryName) => {
-                    setAnalyticsInitialCustomer(null);
-                    setAnalyticsInitialCountry(countryName);
-                    setShowHealthAnalytics(true);
+                    if (!canViewAnalytics) return;
+                    setFullAnalyticsState({
+                      mode: 'country',
+                      countryName: countryName || selectedCountry,
+                      originLabel: countryName || selectedCountry,
+                      canBackToCountry: true
+                    });
                   }}
                   activeRegion={activeRegion}
                   setActiveRegion={setActiveRegion}
@@ -2450,15 +2467,27 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
                     canEditOverrides={canEditOverrides}
                     currentUser={currentUser}
                     healthAnalyticsDataset={canViewAnalytics ? healthAnalyticsDataset : null}
-                    onOpenFullAnalyticsCustomer={(custName) => {
-                      setAnalyticsInitialCountry(null);
-                      setAnalyticsInitialCustomer(custName);
-                      setShowHealthAnalytics(true);
+                    onOpenFullAnalyticsCustomer={(custName, countryName, operatorName, openedFromCountry = false) => {
+                      if (!canViewAnalytics) return;
+                      setFullAnalyticsState({
+                        mode: 'customer',
+                        customerName: custName,
+                        countryName: countryName || selectedCountry,
+                        operatorName: operatorName || null,
+                        originLabel: openedFromCountry
+                          ? (countryName || selectedCountry || custName)
+                          : (operatorName || selectedOperator || custName),
+                        canBackToCountry: Boolean(openedFromCountry)
+                      });
                     }}
                     onOpenFullAnalyticsCountry={(countryName) => {
-                      setAnalyticsInitialCustomer(null);
-                      setAnalyticsInitialCountry(countryName);
-                      setShowHealthAnalytics(true);
+                      if (!canViewAnalytics) return;
+                      setFullAnalyticsState({
+                        mode: 'country',
+                        countryName: countryName || selectedCountry,
+                        originLabel: countryName || selectedCountry,
+                        canBackToCountry: true
+                      });
                     }}
                     activeRegion={activeRegion}
                     setActiveRegion={setActiveRegion}
@@ -2526,6 +2555,16 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
           onClose={() => setIsUserManagementOpen(false)}
           currentUser={currentUser}
           authConfig={authConfig}
+        />
+      )}
+
+      {/* FULL-SCREEN HEALTH ANALYTICS OVERLAY (Operator or Country) */}
+      {canViewAnalytics && (
+        <FullScreenHealthOverlay
+          overlayState={fullAnalyticsState}
+          dataset={healthAnalyticsDataset}
+          theme={theme}
+          onClose={() => setFullAnalyticsState(null)}
         />
       )}
     </>

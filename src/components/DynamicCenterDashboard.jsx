@@ -954,6 +954,7 @@ export default function DynamicCenterDashboard({
                   setActiveTab('account');
                 }}
                 onOpenFullAnalyticsCountry={onOpenFullAnalyticsCountry}
+                onOpenFullAnalyticsCustomer={onOpenFullAnalyticsCustomer}
               />
             )}
 
