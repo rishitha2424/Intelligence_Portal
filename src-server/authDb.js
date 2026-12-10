@@ -163,7 +163,7 @@ export async function createUser({ email, name, role, kamName = null }) {
   return formatPublicUser(rows[0]);
 }
 
-export async function updateUser(id, { name, role, kamName, isActive }) {
+export async function updateUser(id, { name, email, role, kamName, isActive }) {
   const existing = await findUserById(id);
   if (!existing) return null;
 
@@ -174,7 +174,37 @@ export async function updateUser(id, { name, role, kamName, isActive }) {
     throw err;
   }
 
+  let nextEmail = existing.email;
+  if (email !== undefined) {
+    const norm = normalizeEmail(email);
+    if (!norm || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(norm)) {
+      const err = new Error('Please enter a valid email address.');
+      err.statusCode = 400;
+      throw err;
+    }
+    if (isPermanentOwnerEmail(norm)) {
+      const err = new Error('That email belongs to a protected Owner account.');
+      err.statusCode = 409;
+      throw err;
+    }
+    const dupe = await query(
+      `SELECT id FROM users WHERE LOWER(email) = LOWER($1) AND id <> $2 LIMIT 1`,
+      [norm, id]
+    );
+    if (dupe.rows.length > 0) {
+      const err = new Error('Email already used.');
+      err.statusCode = 409;
+      throw err;
+    }
+    nextEmail = norm;
+  }
+
   const nextName = name !== undefined ? String(name).trim() : existing.name;
+  if (!nextName) {
+    const err = new Error('Full name is required.');
+    err.statusCode = 400;
+    throw err;
+  }
   const nextRole = role !== undefined ? role : existing.role;
   const nextKam = nextRole === 'kam'
     ? (kamName !== undefined ? String(kamName || '').trim() : existing.kamName)
@@ -184,14 +214,52 @@ export async function updateUser(id, { name, role, kamName, isActive }) {
   const { rows } = await query(
     `UPDATE users
      SET name = $1,
-         role = $2::user_role,
-         kam_name = $3,
-         is_active = $4
-     WHERE id = $5
+         email = $2,
+         role = $3::user_role,
+         kam_name = $4,
+         is_active = $5
+     WHERE id = $6
      RETURNING ${SAFE_USER_COLUMNS}`,
-    [nextName, nextRole, nextKam, nextActive, id]
+    [nextName, nextEmail, nextRole, nextKam, nextActive, id]
   );
+
+  // If user is deactivated, invalidate any unused invite or reset tokens
+  if (!nextActive) {
+    await query(`UPDATE invite_tokens SET used_at = NOW() WHERE user_id = $1 AND used_at IS NULL`, [id]);
+    await query(`UPDATE password_reset_tokens SET used_at = NOW() WHERE user_id = $1 AND used_at IS NULL`, [id]);
+  }
+
   return formatPublicUser(rows[0] || null);
+}
+
+export async function deleteUserById(id) {
+  const existing = await findUserById(id);
+  if (!existing) return { deleted: false, reason: 'not_found' };
+
+  if (existing.isOwnerLocked) {
+    const err = new Error('Protected owner accounts cannot be removed.');
+    err.statusCode = 403;
+    throw err;
+  }
+
+  const pool = getPool();
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query(`DELETE FROM invite_tokens WHERE user_id = $1`, [id]);
+    await client.query(`DELETE FROM password_reset_tokens WHERE user_id = $1`, [id]);
+    const delRes = await client.query(`DELETE FROM users WHERE id = $1 RETURNING id`, [id]);
+    await client.query('COMMIT');
+    return {
+      deleted: delRes.rows.length > 0,
+      user: existing
+    };
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw err;
+  } finally {
+    client.release();
+  }
 }
 
 export async function touchLastLogin(userId) {

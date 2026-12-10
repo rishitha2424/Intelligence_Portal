@@ -4,7 +4,9 @@ import {
   fetchAdminUsers,
   createAdminUser,
   updateAdminUser,
-  triggerAdminResetPassword
+  deleteAdminUser,
+  triggerAdminResetPassword,
+  generateAdminResetLink
 } from '../services/authStore';
 
 function formatDateTime(iso) {
@@ -28,12 +30,94 @@ function getUiRoleValue(user) {
   return user.role === 'owner' ? 'admin' : user.role;
 }
 
+async function copyTextWithFallback(text) {
+  if (!text) return false;
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // HTTP contexts (like http://10.10.51.71) can block navigator.clipboard; fall back below
+  }
+  try {
+    const el = document.createElement('textarea');
+    el.value = text;
+    el.setAttribute('readonly', '');
+    el.style.position = 'fixed';
+    el.style.top = '-9999px';
+    document.body.appendChild(el);
+    el.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(el);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+function PencilIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+    </svg>
+  );
+}
+
+function DeactivateIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+    </svg>
+  );
+}
+
+function ActivateIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <polyline points="20 6 9 17 4 12" />
+    </svg>
+  );
+}
+
+function ResetMailIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect width="20" height="16" x="2" y="4" rx="2" />
+      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+    </svg>
+  );
+}
+
+function CopyLinkIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+    </svg>
+  );
+}
+
+function TrashIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <polyline points="3 6 5 6 21 6" />
+      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+      <line x1="10" y1="11" x2="10" y2="17" />
+      <line x1="14" y1="11" x2="14" y2="17" />
+    </svg>
+  );
+}
+
 export default function UserManagementModal({ isOpen, onClose, currentUser, authConfig }) {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
-  const [statusBanner, setStatusBanner] = useState('');
-  const [generatedLink, setGeneratedLink] = useState('');
+  const [statusBanner, setStatusBanner] = useState(''); // { type: 'success' | 'warning', text }
+  const [generatedLink, setGeneratedLink] = useState(null); // { url, kind: 'invite' | 'reset', email }
+  const [copiedBanner, setCopiedBanner] = useState(false);
 
   // Create form state
   const [newName, setNewName] = useState('');
@@ -42,10 +126,22 @@ export default function UserManagementModal({ isOpen, onClose, currentUser, auth
   const [newKamName, setNewKamName] = useState('');
   const [isCreating, setIsCreating] = useState(false);
 
+  // Edit form state
+  const [editingUser, setEditingUser] = useState(null);
+  const [editName, setEditName] = useState('');
+  const [editEmail, setEditEmail] = useState('');
+  const [editRole, setEditRole] = useState('kam');
+  const [editKamName, setEditKamName] = useState('');
+  const [editIsActive, setEditIsActive] = useState(true);
+  const [editError, setEditError] = useState('');
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
+
+  // Remove confirmation state
+  const [confirmRemoveUser, setConfirmRemoveUser] = useState(null);
+  const [isRemoving, setIsRemoving] = useState(false);
+
   // Per-row busy state
   const [busyUserId, setBusyUserId] = useState(null);
-  const [editingKamForId, setEditingKamForId] = useState(null);
-  const [pendingKamValue, setPendingKamValue] = useState('');
 
   const kamOptions = useMemo(() => {
     return getAllKams().map(kName => {
@@ -61,7 +157,6 @@ export default function UserManagementModal({ isOpen, onClose, currentUser, auth
 
   const loadUsers = async () => {
     setLoading(true);
-    setErrorMsg('');
     try {
       const res = await fetchAdminUsers();
       setUsers(res.users || []);
@@ -75,13 +170,17 @@ export default function UserManagementModal({ isOpen, onClose, currentUser, auth
   useEffect(() => {
     if (!isOpen) return;
     let active = true;
+    setLoading(true);
     fetchAdminUsers()
       .then(res => {
         if (!active) return;
         setUsers(res.users || []);
         setErrorMsg('');
         setStatusBanner('');
-        setGeneratedLink('');
+        setGeneratedLink(null);
+        setEditingUser(null);
+        setConfirmRemoveUser(null);
+        setEditError('');
       })
       .catch(err => {
         if (!active) return;
@@ -96,23 +195,51 @@ export default function UserManagementModal({ isOpen, onClose, currentUser, auth
   if (!isOpen) return null;
 
   const ssoEnabled = Boolean(authConfig?.ssoEnabled);
+  const actorIsOwner = currentUser?.role === 'owner';
+
+  const handleCopyLink = async (url) => {
+    const ok = await copyTextWithFallback(url);
+    if (ok) {
+      setCopiedBanner(true);
+      setTimeout(() => setCopiedBanner(false), 2200);
+    }
+  };
 
   const handleCreateUser = async (e) => {
     e.preventDefault();
     setErrorMsg('');
     setStatusBanner('');
-    setGeneratedLink('');
+    setGeneratedLink(null);
+    setCopiedBanner(false);
+
+    const trimmedEmail = newEmail.trim();
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setErrorMsg('Please enter a valid work email address.');
+      return;
+    }
+
     setIsCreating(true);
     try {
       const payload = {
         name: newName.trim(),
-        email: newEmail.trim(),
+        email: trimmedEmail,
         role: newRole,
         ...(newRole === 'kam' ? { kamName: selectedKamName } : {})
       };
       const res = await createAdminUser(payload);
-      setStatusBanner(res.message || 'User created.');
-      if (res.setupUrl) setGeneratedLink(res.setupUrl);
+      if (res.ssoEnabled) {
+        setStatusBanner({ type: 'success', text: res.message || `User ${trimmedEmail} created for Microsoft Sign-In.` });
+      } else if (res.inviteEmailSent) {
+        setStatusBanner({ type: 'success', text: `Email sent to ${res.user?.email || trimmedEmail}` });
+      } else {
+        setStatusBanner({
+          type: 'warning',
+          text: `Email could not be sent. Use Copy link instead.${res.mailError ? ` (${res.mailError})` : ''}`
+        });
+        if (res.setupUrl) {
+          setGeneratedLink({ url: res.setupUrl, kind: 'invite', email: res.user?.email || trimmedEmail });
+        }
+      }
       setNewName('');
       setNewEmail('');
       await loadUsers();
@@ -123,40 +250,58 @@ export default function UserManagementModal({ isOpen, onClose, currentUser, auth
     }
   };
 
-  const handleRoleChange = async (user, nextRole) => {
-    if (user.isOwnerLocked) return;
-    if (nextRole === 'kam' && !user.kamName) {
-      // Prompt inline KAM selection before saving role change
-      setEditingKamForId(user.id);
-      setPendingKamValue(kamOptions[0]?.kamName || '');
-      return;
-    }
-    setBusyUserId(user.id);
-    setErrorMsg('');
-    setStatusBanner('');
-    try {
-      await updateAdminUser(user.id, { role: nextRole });
-      setStatusBanner(`Updated role for ${user.email}.`);
-      await loadUsers();
-    } catch (err) {
-      setErrorMsg(err.message || 'Failed to update role.');
-    } finally {
-      setBusyUserId(null);
-    }
+  const openEditForm = (u) => {
+    if (u.isOwnerLocked) return;
+    setConfirmRemoveUser(null);
+    setEditError('');
+    setEditingUser(u);
+    setEditName(u.name || '');
+    setEditEmail(u.email || '');
+    const uiRole = getUiRoleValue(u);
+    setEditRole(uiRole);
+    setEditKamName(u.kamName || kamOptions[0]?.kamName || '');
+    setEditIsActive(Boolean(u.isActive));
   };
 
-  const handleConfirmKamAssign = async (user) => {
-    setBusyUserId(user.id);
+  const handleSaveEdit = async (e) => {
+    e.preventDefault();
+    if (!editingUser) return;
+    setEditError('');
     setErrorMsg('');
+    setStatusBanner('');
+
+    const cleanName = editName.trim();
+    const cleanEmail = editEmail.trim();
+    if (!cleanName) {
+      setEditError('Full name is required.');
+      return;
+    }
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setEditError('Please enter a valid email address.');
+      return;
+    }
+    if (editRole === 'kam' && !editKamName) {
+      setEditError('Please select a linked KAM identity.');
+      return;
+    }
+
+    setIsSavingEdit(true);
     try {
-      await updateAdminUser(user.id, { role: 'kam', kamName: pendingKamValue });
-      setEditingKamForId(null);
-      setStatusBanner(`Assigned ${user.email} as KAM (${pendingKamValue}).`);
+      const isSelf = currentUser?.id === editingUser.id;
+      const patch = {
+        name: cleanName,
+        email: cleanEmail,
+        ...(!isSelf ? { role: editRole, isActive: Boolean(editIsActive) } : {}),
+        ...(editRole === 'kam' ? { kamName: editKamName } : { kamName: null })
+      };
+      const res = await updateAdminUser(editingUser.id, patch);
+      setEditingUser(null);
+      setStatusBanner({ type: 'success', text: `Updated ${res.user?.name || cleanName} (${res.user?.email || cleanEmail}).` });
       await loadUsers();
     } catch (err) {
-      setErrorMsg(err.message || 'Failed to assign KAM scope.');
+      setEditError(err.message || 'Failed to save changes.');
     } finally {
-      setBusyUserId(null);
+      setIsSavingEdit(false);
     }
   };
 
@@ -167,7 +312,10 @@ export default function UserManagementModal({ isOpen, onClose, currentUser, auth
     setStatusBanner('');
     try {
       await updateAdminUser(user.id, { isActive: !user.isActive });
-      setStatusBanner(`${user.email} is now ${user.isActive ? 'deactivated' : 'active'}.`);
+      setStatusBanner({
+        type: 'success',
+        text: `${user.email} is now ${user.isActive ? 'deactivated' : 'active'}.`
+      });
       await loadUsers();
     } catch (err) {
       setErrorMsg(err.message || 'Failed to update user status.');
@@ -180,15 +328,74 @@ export default function UserManagementModal({ isOpen, onClose, currentUser, auth
     setBusyUserId(user.id);
     setErrorMsg('');
     setStatusBanner('');
-    setGeneratedLink('');
+    setGeneratedLink(null);
+    setCopiedBanner(false);
     try {
       const res = await triggerAdminResetPassword(user.id);
-      setStatusBanner(res.message || 'Password reset email triggered.');
-      if (res.resetUrl) setGeneratedLink(res.resetUrl);
+      if (res.emailSent) {
+        setStatusBanner({ type: 'success', text: `Email sent to ${user.email}` });
+      } else {
+        setStatusBanner({
+          type: 'warning',
+          text: `Email could not be sent. Use Copy link instead.${res.mailError ? ` (${res.mailError})` : ''}`
+        });
+        if (res.resetUrl) {
+          setGeneratedLink({ url: res.resetUrl, kind: 'reset', email: user.email });
+        }
+      }
     } catch (err) {
       setErrorMsg(err.message || 'Failed to trigger password reset.');
     } finally {
       setBusyUserId(null);
+    }
+  };
+
+  const handleDirectCopyLink = async (user) => {
+    setBusyUserId(user.id);
+    setErrorMsg('');
+    setStatusBanner('');
+    setGeneratedLink(null);
+    setCopiedBanner(false);
+    try {
+      const res = await generateAdminResetLink(user.id);
+      if (res.resetUrl) {
+        setGeneratedLink({ url: res.resetUrl, kind: 'reset', email: user.email });
+        const copied = await copyTextWithFallback(res.resetUrl);
+        if (copied) {
+          setCopiedBanner(true);
+          setTimeout(() => setCopiedBanner(false), 2200);
+          setStatusBanner({ type: 'success', text: `One-time reset link copied for ${user.email}.` });
+        } else {
+          setStatusBanner({ type: 'success', text: `One-time reset link ready below for ${user.email}.` });
+        }
+      }
+    } catch (err) {
+      setErrorMsg(err.message || 'Failed to generate reset link.');
+    } finally {
+      setBusyUserId(null);
+    }
+  };
+
+  const handleConfirmRemove = async () => {
+    if (!confirmRemoveUser) return;
+    setIsRemoving(true);
+    setErrorMsg('');
+    setStatusBanner('');
+    try {
+      const res = await deleteAdminUser(confirmRemoveUser.id);
+      setStatusBanner({
+        type: 'success',
+        text: res.message || `Removed ${confirmRemoveUser.name || confirmRemoveUser.email}.`
+      });
+      if (editingUser?.id === confirmRemoveUser.id) {
+        setEditingUser(null);
+      }
+      setConfirmRemoveUser(null);
+      await loadUsers();
+    } catch (err) {
+      setErrorMsg(err.message || 'Failed to remove user.');
+    } finally {
+      setIsRemoving(false);
     }
   };
 
@@ -205,30 +412,174 @@ export default function UserManagementModal({ isOpen, onClose, currentUser, auth
           <div>
             <h3 className="generic-modal-title">User Management</h3>
             <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
-              Provision accounts, assign roles or KAM territories, manage active status, and send password resets.
+              Create accounts, edit roles or KAM territories, manage active status, and send or copy password links.
             </div>
           </div>
-          <button type="button" className="generic-modal-close-btn" onClick={onClose}>✕</button>
+          <button type="button" className="generic-modal-close-btn" onClick={onClose} aria-label="Close User Management">✕</button>
         </div>
 
         <div className="um-body">
-          {errorMsg && <div className="auth-alert auth-alert-error">{errorMsg}</div>}
-          {statusBanner && <div className="auth-alert auth-alert-success">{statusBanner}</div>}
+          {errorMsg && <div className="auth-alert auth-alert-error" role="alert">{errorMsg}</div>}
+          {statusBanner && (
+            <div
+              className={`auth-alert ${statusBanner.type === 'warning' ? 'auth-alert-warning' : 'auth-alert-success'}`}
+              role="status"
+            >
+              {statusBanner.text}
+            </div>
+          )}
 
           {generatedLink && (
             <div className="um-copy-box">
-              <div className="um-copy-label">One-time password setup link (SMTP not configured):</div>
+              <div className="um-copy-label">
+                One-time {generatedLink.kind === 'invite' ? 'invite' : 'password reset'} link for {generatedLink.email}:
+              </div>
               <div className="um-copy-row">
-                <input type="text" readOnly value={generatedLink} onFocus={e => e.target.select()} />
+                <input type="text" readOnly value={generatedLink.url} onFocus={e => e.target.select()} />
                 <button
                   type="button"
                   className="p27-btn p27-btn-xs p27-btn-primary"
-                  onClick={() => navigator.clipboard?.writeText(generatedLink)}
+                  onClick={() => handleCopyLink(generatedLink.url)}
                 >
-                  Copy Link
+                  {copiedBanner ? 'Copied!' : (generatedLink.kind === 'invite' ? 'Copy invite link' : 'Copy reset link')}
                 </button>
               </div>
             </div>
+          )}
+
+          {/* Remove Confirmation Box */}
+          {confirmRemoveUser && (
+            <div className="um-confirm-card" role="alertdialog" aria-labelledby="um-remove-title">
+              <div>
+                <div id="um-remove-title" style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)' }}>
+                  Remove {confirmRemoveUser.name || confirmRemoveUser.email}? This cannot be undone.
+                </div>
+                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '3px' }}>
+                  {confirmRemoveUser.email} will no longer be able to sign in, active sessions will end immediately, and unused invite or reset links will be invalidated.
+                </div>
+              </div>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <button
+                  type="button"
+                  className="p27-btn p27-btn-ghost"
+                  onClick={() => setConfirmRemoveUser(null)}
+                  disabled={isRemoving}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="p27-btn um-btn-danger"
+                  onClick={handleConfirmRemove}
+                  disabled={isRemoving}
+                >
+                  {isRemoving ? 'Removing...' : 'Remove'}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Edit User Form */}
+          {editingUser && (
+            <form onSubmit={handleSaveEdit} className="um-create-card um-edit-card">
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+                <div className="um-section-title" style={{ marginBottom: 0 }}>
+                  Edit User — {editingUser.email}
+                </div>
+                <button
+                  type="button"
+                  className="p27-btn p27-btn-xs p27-btn-ghost"
+                  onClick={() => { setEditingUser(null); setEditError(''); }}
+                >
+                  ✕
+                </button>
+              </div>
+              {editError && (
+                <div className="auth-alert auth-alert-error" style={{ marginBottom: '10px' }} role="alert">
+                  {editError}
+                </div>
+              )}
+              <div className="um-create-grid">
+                <div className="um-field">
+                  <label htmlFor="um-edit-name">Full Name</label>
+                  <input
+                    id="um-edit-name"
+                    type="text"
+                    required
+                    value={editName}
+                    onChange={e => setEditName(e.target.value)}
+                    disabled={isSavingEdit}
+                  />
+                </div>
+                <div className="um-field">
+                  <label htmlFor="um-edit-email">Work Email</label>
+                  <input
+                    id="um-edit-email"
+                    type="email"
+                    required
+                    value={editEmail}
+                    onChange={e => setEditEmail(e.target.value)}
+                    disabled={isSavingEdit}
+                  />
+                </div>
+                <div className="um-field">
+                  <label htmlFor="um-edit-role">Role</label>
+                  <select
+                    id="um-edit-role"
+                    value={editRole}
+                    onChange={e => setEditRole(e.target.value)}
+                    disabled={isSavingEdit || currentUser?.id === editingUser.id}
+                    title={currentUser?.id === editingUser.id ? 'You cannot change your own role' : ''}
+                  >
+                    <option value="kam">KAM</option>
+                    <option value="management">Management</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                </div>
+                <div className="um-field">
+                  <label htmlFor="um-edit-status">Status</label>
+                  <select
+                    id="um-edit-status"
+                    value={editIsActive ? 'active' : 'inactive'}
+                    onChange={e => setEditIsActive(e.target.value === 'active')}
+                    disabled={isSavingEdit || currentUser?.id === editingUser.id}
+                    title={currentUser?.id === editingUser.id ? 'You cannot deactivate your own account' : ''}
+                  >
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                  </select>
+                </div>
+                {editRole === 'kam' && (
+                  <div className="um-field um-field-wide">
+                    <label htmlFor="um-edit-kam">Linked KAM Identity</label>
+                    <select
+                      id="um-edit-kam"
+                      value={editKamName}
+                      onChange={e => setEditKamName(e.target.value)}
+                      required
+                      disabled={isSavingEdit}
+                    >
+                      {kamOptions.map(k => (
+                        <option key={k.kamName} value={k.kamName}>{k.label}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                <div className="um-create-action">
+                  <button
+                    type="button"
+                    className="p27-btn p27-btn-ghost"
+                    onClick={() => { setEditingUser(null); setEditError(''); }}
+                    disabled={isSavingEdit}
+                  >
+                    Cancel
+                  </button>
+                  <button type="submit" className="p27-btn p27-btn-primary" disabled={isSavingEdit}>
+                    {isSavingEdit ? 'Saving...' : 'Save'}
+                  </button>
+                </div>
+              </div>
+            </form>
           )}
 
           {/* Create User Form */}
@@ -321,59 +672,33 @@ export default function UserManagementModal({ isOpen, onClose, currentUser, auth
                     const uiRole = getUiRoleValue(u);
                     const isBusy = busyUserId === u.id;
                     const kamMeta = u.kamName ? getKamDetails(u.kamName) : null;
+                    const canRemoveThisRow = !locked && !isSelf && (uiRole !== 'admin' || actorIsOwner);
+                    const removeTooltip = locked
+                      ? 'Protected account'
+                      : isSelf
+                        ? 'You cannot remove your own account'
+                        : (uiRole === 'admin' && !actorIsOwner)
+                          ? 'Only an Owner can remove another Admin'
+                          : 'Remove user';
 
                     return (
                       <tr key={u.id} className={!u.isActive ? 'um-row-inactive' : ''}>
                         <td>
-                          <div style={{ fontWeight: '600', color: 'var(--text-primary)' }}>{u.name}</div>
-                          {isSelf && <span className="um-self-tag">You</span>}
+                          <div style={{ display: 'flex', alignItems: 'center', fontWeight: '600', color: 'var(--text-primary)' }}>
+                            <span>{u.name}</span>
+                            {isSelf && <span className="um-self-tag">You</span>}
+                          </div>
                         </td>
                         <td style={{ fontSize: '11.5px', color: 'var(--text-secondary)' }}>{u.email}</td>
                         <td>
                           {locked ? (
-                            <span className="um-role-badge um-role-admin" title="Permanent Administrator">
-                              Admin · Protected
+                            <span className="um-role-badge um-role-admin" title="Protected account">
+                              Admin - Protected
                             </span>
-                          ) : editingKamForId === u.id ? (
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                              <select
-                                className="um-inline-select"
-                                value={pendingKamValue}
-                                onChange={e => setPendingKamValue(e.target.value)}
-                              >
-                                {kamOptions.map(k => (
-                                  <option key={k.kamName} value={k.kamName}>{k.kamName}</option>
-                                ))}
-                              </select>
-                              <div style={{ display: 'flex', gap: '4px' }}>
-                                <button
-                                  type="button"
-                                  className="p27-btn p27-btn-xs p27-btn-primary"
-                                  onClick={() => handleConfirmKamAssign(u)}
-                                  disabled={isBusy}
-                                >
-                                  Save
-                                </button>
-                                <button
-                                  type="button"
-                                  className="p27-btn p27-btn-xs p27-btn-ghost"
-                                  onClick={() => setEditingKamForId(null)}
-                                >
-                                  Cancel
-                                </button>
-                              </div>
-                            </div>
                           ) : (
-                            <select
-                              className="um-inline-select"
-                              value={uiRole}
-                              disabled={isBusy || isSelf}
-                              onChange={e => handleRoleChange(u, e.target.value)}
-                            >
-                              <option value="admin">Admin</option>
-                              <option value="management">Management</option>
-                              <option value="kam">KAM</option>
-                            </select>
+                            <span className={`um-role-badge um-role-${uiRole}`}>
+                              {uiRole === 'admin' ? 'Admin' : uiRole === 'management' ? 'Management' : 'KAM'}
+                            </span>
                           )}
                         </td>
                         <td>
@@ -398,29 +723,74 @@ export default function UserManagementModal({ isOpen, onClose, currentUser, auth
                         </td>
                         <td>
                           <div className="um-actions">
-                            {!locked && !isSelf && (
-                              <button
-                                type="button"
-                                className={`p27-btn p27-btn-xs ${u.isActive ? 'p27-btn-ghost' : 'p27-btn-success'}`}
-                                disabled={isBusy}
-                                onClick={() => handleToggleActive(u)}
-                              >
-                                {u.isActive ? 'Deactivate' : 'Reactivate'}
-                              </button>
-                            )}
+                            <button
+                              type="button"
+                              className="um-icon-btn"
+                              disabled={isBusy || locked}
+                              onClick={() => openEditForm(u)}
+                              title={locked ? 'Protected account' : 'Edit user'}
+                              aria-label={locked ? 'Protected account' : `Edit ${u.name || u.email}`}
+                            >
+                              <PencilIcon />
+                            </button>
+
+                            <button
+                              type="button"
+                              className={`um-icon-btn ${u.isActive ? '' : 'um-icon-btn-success'}`}
+                              disabled={isBusy || locked || isSelf}
+                              onClick={() => handleToggleActive(u)}
+                              title={
+                                locked
+                                  ? 'Protected account'
+                                  : isSelf
+                                    ? 'You cannot deactivate your own account'
+                                    : u.isActive
+                                      ? 'Deactivate user'
+                                      : 'Reactivate user'
+                              }
+                              aria-label={u.isActive ? `Deactivate ${u.name || u.email}` : `Reactivate ${u.name || u.email}`}
+                            >
+                              {u.isActive ? <DeactivateIcon /> : <ActivateIcon />}
+                            </button>
+
                             {!ssoEnabled && u.isActive && (!locked || isSelf) && (
-                              <button
-                                type="button"
-                                className="p27-btn p27-btn-xs p27-btn-ghost"
-                                disabled={isBusy}
-                                onClick={() => handleResetPassword(u)}
-                              >
-                                Reset Password
-                              </button>
+                              <>
+                                <button
+                                  type="button"
+                                  className="um-icon-btn"
+                                  disabled={isBusy}
+                                  onClick={() => handleResetPassword(u)}
+                                  title="Reset password (send email)"
+                                  aria-label={`Reset password for ${u.name || u.email}`}
+                                >
+                                  <ResetMailIcon />
+                                </button>
+                                <button
+                                  type="button"
+                                  className="um-icon-btn"
+                                  disabled={isBusy}
+                                  onClick={() => handleDirectCopyLink(u)}
+                                  title="Copy reset link"
+                                  aria-label={`Copy reset link for ${u.name || u.email}`}
+                                >
+                                  <CopyLinkIcon />
+                                </button>
+                              </>
                             )}
-                            {locked && !isSelf && ssoEnabled && (
-                              <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>Protected</span>
-                            )}
+
+                            <button
+                              type="button"
+                              className="um-icon-btn um-icon-btn-danger"
+                              disabled={isBusy || !canRemoveThisRow}
+                              onClick={() => {
+                                setEditingUser(null);
+                                setConfirmRemoveUser(u);
+                              }}
+                              title={removeTooltip}
+                              aria-label={removeTooltip}
+                            >
+                              <TrashIcon />
+                            </button>
                           </div>
                         </td>
                       </tr>

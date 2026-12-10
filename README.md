@@ -53,3 +53,32 @@ npm run build
 - Rows marked **`Real`** are never overwritten by `npm run build:sample`.
 - If an operator later matches a real website operator (via `src/data/kam_aliases_approved.json`), its old **`Sample`** rows are dropped automatically on the next `npm run build:sample` run.
 - To hide the **`Sample data`** badges globally without editing components, set `SHOW_SAMPLE_BADGE = false` in `src/utils/dataProvenance.jsx` and run `npm run build`.
+
+
+## How to set up email
+
+Invite and password reset emails are sent from the portal server (VM) using an SMTP relay. Ask the IT / VM team for these values and add them to `.env` on the server:
+
+```env
+SMTP_HOST=your-mail-relay-host
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=
+SMTP_PASSWORD=
+SMTP_FROM="Intelligence Portal <Bhargow.N@mobileum.com>"
+SMTP_REJECT_UNAUTHORIZED=true
+APP_BASE_URL=http://10.10.51.71
+```
+
+- **Port & TLS:** Set `SMTP_SECURE=true` only when using port `465`. Use `SMTP_SECURE=false` for port `587` (STARTTLS) or port `25`.
+- **Internal relays with no login:** Leave `SMTP_USER` and `SMTP_PASSWORD` empty — the portal will not send login credentials.
+- **Self-signed certificate:** If the test reports a certificate error on an internal relay, set `SMTP_REJECT_UNAUTHORIZED=false`.
+- **Links in emails:** `APP_BASE_URL` controls the base link in invite/reset emails and Copy Link buttons (for the VM, `http://10.10.51.71`).
+
+After saving `.env`, test email delivery from the VM folder:
+
+```bash
+npm run mail:test -- someone@mobileum.com
+```
+
+Then restart the app (`pm2 restart intelligence-main`) so the running server picks up the new `.env` values. If email cannot be sent, Admins/Owners can still use **Copy invite link** or **Copy reset link** in the **Users** dialog.

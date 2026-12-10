@@ -1,6 +1,6 @@
 # Role & Territory Verification Report
 
-> Verified on 2026-12-09T11:04:43.172Z against `data-source/KAM_details_SkyGeni_format.xlsx`, `src/data/kam_master.json`, `src/data/master_telecom.json`, and `src/data/sample_operators.json`.
+> Verified on 2026-12-10T06:03:49.528Z against `data-source/KAM_details_SkyGeni_format.xlsx`, `src/data/kam_master.json`, `src/data/master_telecom.json`, and `src/data/sample_operators.json`.
 
 ## Summary Table
 

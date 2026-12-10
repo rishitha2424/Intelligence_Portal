@@ -163,6 +163,57 @@ const DEFAULT_METADATA = {
   }
 };
 
+function getUserInitials(name, email) {
+  const cleanName = String(name || '').trim();
+  if (cleanName) {
+    const parts = cleanName.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) {
+      return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+    }
+    return cleanName.slice(0, 2).toUpperCase();
+  }
+  const local = String(email || '').split('@')[0] || 'U';
+  return local.slice(0, 2).toUpperCase();
+}
+
+function MoonIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+    </svg>
+  );
+}
+
+function SunIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+    </svg>
+  );
+}
+
+function UsersIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </svg>
+  );
+}
+
+function SignOutIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      <polyline points="16 17 21 12 16 7" />
+      <line x1="21" y1="12" x2="9" y2="12" />
+    </svg>
+  );
+}
+
 export default function App({ currentUser = null, authConfig = null, onLogout = null }) {
   const isKamUser = currentUser?.role === 'kam';
   const isAdminOrOwner = currentUser?.role === 'owner' || currentUser?.role === 'admin';
@@ -610,7 +661,14 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
     };
   };
 
-  const [theme, setTheme] = useState('light');
+  const [theme, setTheme] = useState(() => {
+    try {
+      const saved = localStorage.getItem('portal_theme');
+      return saved === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  });
   const [selectedCountry, setSelectedCountry] = useState(null);
 
   // Fetch single country data dynamically from API route
@@ -678,6 +736,8 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
   const lensDropdownRef = useRef(null);
   const kamDropdownRef = useRef(null);
   const searchRef = useRef(null);
+  const userMenuRef = useRef(null);
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
   // Outside click listener: only one list is open at a time, clicking outside closes it
   useEffect(() => {
@@ -692,10 +752,23 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
       if (searchResults.length > 0 && searchRef.current && !searchRef.current.contains(e.target)) {
         setSearchResults([]);
       }
+      if (isUserMenuOpen && userMenuRef.current && !userMenuRef.current.contains(e.target)) {
+        setIsUserMenuOpen(false);
+      }
+    };
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') {
+        setIsUserMenuOpen(false);
+        setSearchResults([]);
+      }
     };
     document.addEventListener('mousedown', handleOutsideClick);
-    return () => document.removeEventListener('mousedown', handleOutsideClick);
-  }, [openDropdown, searchResults.length]);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, [openDropdown, searchResults.length, isUserMenuOpen]);
 
   // When activeRegion is selected, get KAMs who handle countries in that region
   const availableKams = useMemo(() => {
@@ -1282,13 +1355,18 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
     }
   }, [activeTab]);
 
-  // Sync theme state with DOM element class for CSS variables
+  // Sync theme state with DOM element class & localStorage
   useEffect(() => {
     const root = document.documentElement;
     if (theme === 'dark') {
       root.classList.add('dark-theme');
     } else {
       root.classList.remove('dark-theme');
+    }
+    try {
+      localStorage.setItem('portal_theme', theme);
+    } catch {
+      // ignore storage errors
     }
   }, [theme]);
 
@@ -1476,7 +1554,7 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
       <div id="topbar">
         <div className="logo">
           <div className="logo-dot"></div>
-          MOBILEUM
+          <span>MOBILEUM</span>
           <span className="subtitle">GLOBAL TELECOM INTELLIGENCE PLATFORM</span>
         </div>
         <div className="spacer"></div>
@@ -1487,69 +1565,187 @@ export default function App({ currentUser = null, authConfig = null, onLogout = 
           <div className="stat-pill">KAMs <span>{totalKamsCount}</span></div>
         </div>
 
-        <button className="theme-toggle-btn" onClick={toggleTheme} title="Toggle Dark/Light Mode">
-          {theme === 'light' ? 'Dark Mode' : 'Light Mode'}
-        </button>
+        <div className="topbar-actions">
+          <div className="topbar-search-wrap" ref={searchRef}>
+            <input
+              type="text"
+              id="search-box"
+              placeholder="Search country..."
+              value={searchQuery}
+              onChange={handleSearchChange}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') setSearchResults([]);
+              }}
+              autoComplete="off"
+            />
+            {searchResults.length > 0 && (
+              <div id="search-results">
+                {searchResults.map(c => (
+                  <div
+                    key={c}
+                    className="search-item"
+                    onClick={() => handleSelectSearchItem(c)}
+                  >
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                      <CountryFlag iso={countries[c]?.iso} country={c} size="small" />
+                      <span>{c}</span>
+                    </span>{' '}
+                    <span style={{ color: 'var(--text-muted)', fontSize: '10px' }}>
+                      {countries[c].region}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
 
-        {currentUser && (
-          <div className="topbar-user-controls">
-            {isAdminOrOwner && (
+          <div className="topbar-desktop-controls">
+            <button
+              type="button"
+              className="topbar-icon-btn"
+              onClick={toggleTheme}
+              title={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+              aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+            >
+              {theme === 'light' ? <MoonIcon /> : <SunIcon />}
+            </button>
+
+            {currentUser && isAdminOrOwner && (
               <button
                 type="button"
-                className="theme-toggle-btn"
+                className="topbar-icon-btn"
                 onClick={() => setIsUserManagementOpen(true)}
-                title="Manage Users & Roles"
+                title="Users"
+                aria-label="Users"
               >
-                Users
+                <UsersIcon />
               </button>
             )}
-            <div className="topbar-user-pill" title={currentUser.email}>
-              <span>{currentUser.name || currentUser.email}</span>
-              <span className="topbar-role-tag">
-                {currentUser.role === 'kam' && currentUser.kamName
-                  ? `KAM · ${currentUser.kamName}`
-                  : currentUser.displayRole}
-              </span>
-            </div>
-            {onLogout && (
-              <button type="button" className="topbar-logout-btn" onClick={onLogout} title="Sign Out">
-                Sign out
+
+            {currentUser && (
+              <div
+                className="topbar-user-chip"
+                title={
+                  currentUser.role === 'kam' && currentUser.kamName
+                    ? `${currentUser.name || currentUser.email} (${currentUser.email}) · KAM: ${currentUser.kamName}`
+                    : `${currentUser.name || currentUser.email} (${currentUser.email})`
+                }
+              >
+                <span className="topbar-avatar" aria-hidden="true">
+                  {getUserInitials(currentUser.name, currentUser.email)}
+                </span>
+                <span className="topbar-user-name">
+                  {currentUser.name || currentUser.email}
+                </span>
+                <span className={`topbar-role-badge topbar-role-${currentUser.role === 'owner' ? 'admin' : currentUser.role}`}>
+                  {currentUser.displayRole || (currentUser.role === 'kam' ? 'KAM' : currentUser.role === 'management' ? 'Management' : 'Admin')}
+                </span>
+              </div>
+            )}
+
+            {currentUser && onLogout && (
+              <button
+                type="button"
+                className="topbar-icon-btn topbar-signout-btn"
+                onClick={onLogout}
+                title="Sign out"
+                aria-label="Sign out"
+              >
+                <SignOutIcon />
               </button>
             )}
           </div>
-        )}
 
-        <div style={{ position: 'relative' }} ref={searchRef}>
-          <input
-            type="text"
-            id="search-box"
-            placeholder="Search country..."
-            value={searchQuery}
-            onChange={handleSearchChange}
-            onKeyDown={(e) => {
-              if (e.key === 'Escape') setSearchResults([]);
-            }}
-            autoComplete="off"
-          />
-          {searchResults.length > 0 && (
-            <div id="search-results">
-              {searchResults.map(c => (
-                <div
-                  key={c}
-                  className="search-item"
-                  onClick={() => handleSelectSearchItem(c)}
+          {/* Narrow screens: collapse user chip, users, dark mode, and sign out into one avatar menu */}
+          <div className="topbar-mobile-menu-wrap" ref={userMenuRef}>
+            <button
+              type="button"
+              className="topbar-avatar-menu-btn"
+              onClick={() => setIsUserMenuOpen(prev => !prev)}
+              aria-haspopup="menu"
+              aria-expanded={isUserMenuOpen}
+              aria-label="Account and display menu"
+              title={currentUser ? `${currentUser.name || currentUser.email} (${currentUser.displayRole})` : 'Menu'}
+            >
+              <span className="topbar-avatar">
+                {currentUser ? getUserInitials(currentUser.name, currentUser.email) : 'U'}
+              </span>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+
+            {isUserMenuOpen && (
+              <div className="topbar-mobile-dropdown" role="menu">
+                {currentUser && (
+                  <div className="topbar-mobile-user-header">
+                    <span className="topbar-avatar topbar-avatar-lg" aria-hidden="true">
+                      {getUserInitials(currentUser.name, currentUser.email)}
+                    </span>
+                    <div className="topbar-mobile-user-meta">
+                      <div className="topbar-mobile-user-name">{currentUser.name || currentUser.email}</div>
+                      <div className="topbar-mobile-user-email">{currentUser.email}</div>
+                      <div style={{ marginTop: '4px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                        <span className={`topbar-role-badge topbar-role-${currentUser.role === 'owner' ? 'admin' : currentUser.role}`}>
+                          {currentUser.displayRole || 'User'}
+                        </span>
+                        {currentUser.role === 'kam' && currentUser.kamName && (
+                          <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
+                            {currentUser.kamName}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div className="topbar-mobile-divider" />
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="topbar-mobile-item"
+                  onClick={() => {
+                    toggleTheme();
+                    setIsUserMenuOpen(false);
+                  }}
                 >
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                    <CountryFlag iso={countries[c]?.iso} country={c} size="small" />
-                    <span>{c}</span>
-                  </span>{' '}
-                  <span style={{ color: 'var(--text-muted)', fontSize: '10px' }}>
-                    {countries[c].region}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
+                  {theme === 'light' ? <MoonIcon /> : <SunIcon />}
+                  <span>{theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}</span>
+                </button>
+
+                {currentUser && isAdminOrOwner && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="topbar-mobile-item"
+                    onClick={() => {
+                      setIsUserMenuOpen(false);
+                      setIsUserManagementOpen(true);
+                    }}
+                  >
+                    <UsersIcon />
+                    <span>Users</span>
+                  </button>
+                )}
+
+                {currentUser && onLogout && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="topbar-mobile-item topbar-mobile-item-danger"
+                    onClick={() => {
+                      setIsUserMenuOpen(false);
+                      onLogout();
+                    }}
+                  >
+                    <SignOutIcon />
+                    <span>Sign out</span>
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
           {/* FILTER BAR */}

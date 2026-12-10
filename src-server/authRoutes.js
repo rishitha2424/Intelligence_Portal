@@ -26,6 +26,7 @@ import {
   createInviteToken,
   createPasswordResetToken,
   createUser,
+  deleteUserById,
   ensureAuthInitialized,
   findUserByEmail,
   findUserById,
@@ -36,7 +37,7 @@ import {
   touchLastLogin,
   updateUser
 } from './authDb.js';
-import { sendInviteEmail, sendPasswordResetEmail } from './mailer.js';
+import { buildAuthActionUrl, sendInviteEmail, sendPasswordResetEmail } from './mailer.js';
 import { createMicrosoftAuthRequest, completeMicrosoftCallback } from './oidcMicrosoft.js';
 import { clearSessionCookie, requireAuth, requireRoles, resolveSessionUser } from './authMiddleware.js';
 import { serializeClientScope } from './kamScope.js';
@@ -67,6 +68,18 @@ function maskEmail(email) {
   if (!local || !domain) return '';
   if (local.length <= 2) return `${local[0] || '*'}*@${domain}`;
   return `${local.slice(0, 2)}***@${domain}`;
+}
+
+function auditAdminLog(actorUser, action, targetUser, detail = '') {
+  const actorEmail = actorUser?.email || '(unknown)';
+  const actorRole = actorUser?.role || '?';
+  const targetEmail = typeof targetUser === 'string'
+    ? targetUser
+    : `${targetUser?.email || '(unknown)'}#${targetUser?.id || '?'}`;
+  const cleanDetail = String(detail || '').replace(/[\r\n]+/g, ' ').trim();
+  console.info(
+    `[admin-audit] ${new Date().toISOString()} actor=${actorEmail} role=${actorRole} action=${action} target=${targetEmail}${cleanDetail ? ` | ${cleanDetail}` : ''}`
+  );
 }
 
 export function createAuthRouter() {
@@ -167,15 +180,18 @@ export function createAuthRouter() {
       if (user && user.isActive) {
         const { rawToken } = generateOpaqueToken();
         await createPasswordResetToken(user.id, rawToken, 60);
-        await sendPasswordResetEmail({
+        const mailRes = await sendPasswordResetEmail({
           to: user.email,
           name: user.name,
           token: rawToken,
           baseUrl: getRequestBaseUrl(req),
           expiresMinutes: 60
-        }).catch(err => {
-          console.error('[POST /api/auth/forgot-password] SMTP send failed:', err.message);
         });
+        if (!mailRes.sent) {
+          console.error(
+            `[POST /api/auth/forgot-password] Reset email not sent for ${maskEmail(email)}: ${mailRes.errorMessage || mailRes.reason}`
+          );
+        }
       }
       // Generic response prevents email enumeration
       return res.json({
@@ -410,6 +426,7 @@ export function createAuthRouter() {
       const created = await createUser({ email, name, role, kamName });
 
       if (cfg.ssoEnabled) {
+        auditAdminLog(req.user, 'INVITE_CREATE_SSO', created, `role=${created.role}${created.kamName ? `, kam=${created.kamName}` : ''}`);
         return res.status(201).json({
           user: created,
           ssoEnabled: true,
@@ -421,7 +438,12 @@ export function createAuthRouter() {
       const { rawToken } = generateOpaqueToken();
       await createInviteToken(created.id, rawToken, 48);
 
-      let emailRes = { sent: false, setupUrl: `${getRequestBaseUrl(req)}/set-password?token=${encodeURIComponent(rawToken)}` };
+      const fallbackSetupUrl = buildAuthActionUrl({
+        kind: 'invite',
+        token: rawToken,
+        baseUrl: getRequestBaseUrl(req)
+      });
+      let emailRes = { sent: false, setupUrl: fallbackSetupUrl, errorMessage: 'Mail send failed.' };
       try {
         emailRes = await sendInviteEmail({
           to: created.email,
@@ -434,14 +456,23 @@ export function createAuthRouter() {
         console.error('[POST /api/admin/users] Invite email failed:', mailErr.message);
       }
 
+      auditAdminLog(
+        req.user,
+        'INVITE_CREATE',
+        created,
+        `role=${created.role}${created.kamName ? `, kam=${created.kamName}` : ''}, emailSent=${Boolean(emailRes.sent)}`
+      );
+
       return res.status(201).json({
         user: created,
         ssoEnabled: false,
         inviteEmailSent: Boolean(emailRes.sent),
-        setupUrl: emailRes.sent ? undefined : emailRes.setupUrl,
+        setupUrl: emailRes.sent ? undefined : (emailRes.setupUrl || fallbackSetupUrl),
+        linkKind: 'invite',
+        mailError: emailRes.sent ? undefined : (emailRes.errorMessage || undefined),
         message: emailRes.sent
-          ? `User created and invite email sent to ${created.email}.`
-          : 'User created. SMTP is not configured, so copy the one-time setup link below to share securely.'
+          ? `Email sent to ${created.email}`
+          : 'Email could not be sent. Use Copy link instead.'
       });
     } catch (err) {
       console.error('[POST /api/admin/users] Error:', err);
@@ -464,51 +495,74 @@ export function createAuthRouter() {
       // Server-side owner immutability guard
       if (target.isOwnerLocked) {
         return res.status(403).json({
-          error: 'Owner accounts are permanent and cannot be modified, demoted, or deactivated.'
+          error: 'Protected account: Owner accounts cannot be modified, demoted, or deactivated.'
         });
       }
 
-      const { name, role, kamName, isActive } = req.body || {};
+      const { name, email, role, kamName, isActive } = req.body || {};
 
+      if (name !== undefined && !String(name).trim()) {
+        return res.status(400).json({ error: 'Full name is required.' });
+      }
+
+      if (email !== undefined) {
+        const normEmail = normalizeEmail(email);
+        if (!normEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normEmail)) {
+          return res.status(400).json({ error: 'Please enter a valid email address.' });
+        }
+        if (isPermanentOwnerEmail(normEmail)) {
+          return res.status(409).json({ error: 'This email is a permanent Owner account and cannot be used.' });
+        }
+        const existingByEmail = await findUserByEmail(normEmail);
+        if (existingByEmail && existingByEmail.id !== userId) {
+          return res.status(409).json({ error: 'Email already used.' });
+        }
+      }
+
+      const nextRole = role !== undefined ? String(role).trim().toLowerCase() : target.role;
       if (role !== undefined) {
-        const nextRole = String(role).trim().toLowerCase();
         if (nextRole === 'owner') {
           return res.status(403).json({ error: 'Forbidden: cannot promote users to owner via API.' });
         }
         if (!ASSIGNABLE_ROLES.has(nextRole)) {
           return res.status(400).json({ error: 'Invalid role.' });
         }
-        if (nextRole === 'kam') {
-          const nextKam = kamName !== undefined ? String(kamName || '').trim() : target.kamName;
-          if (!nextKam || !getAllKams().includes(nextKam)) {
-            return res.status(400).json({ error: 'A valid KAM identity is required when assigning the KAM role.' });
-          }
-        }
-      } else if (kamName !== undefined && target.role === 'kam') {
-        const cleanKam = String(kamName || '').trim();
-        if (!cleanKam || !getAllKams().includes(cleanKam)) {
-          return res.status(400).json({ error: 'Invalid KAM identity.' });
+      }
+
+      if (nextRole === 'kam') {
+        const nextKam = kamName !== undefined ? String(kamName || '').trim() : target.kamName;
+        if (!nextKam || !getAllKams().includes(nextKam)) {
+          return res.status(400).json({ error: 'A valid KAM identity is required when assigning the KAM role.' });
         }
       }
 
       if (userId === req.user.id && isActive === false) {
         return res.status(400).json({ error: 'You cannot deactivate your own active account.' });
       }
-      if (userId === req.user.id && role !== undefined && role !== req.user.role) {
+      if (userId === req.user.id && role !== undefined && nextRole !== req.user.role) {
         return res.status(400).json({ error: 'You cannot change your own role.' });
       }
 
       const updated = await updateUser(userId, {
         ...(name !== undefined ? { name } : {}),
-        ...(role !== undefined ? { role: String(role).trim().toLowerCase() } : {}),
+        ...(email !== undefined ? { email } : {}),
+        ...(role !== undefined ? { role: nextRole } : {}),
         ...(kamName !== undefined ? { kamName } : {}),
         ...(isActive !== undefined ? { isActive: Boolean(isActive) } : {})
       });
 
+      const changedParts = [];
+      if (name !== undefined && updated.name !== target.name) changedParts.push(`name="${updated.name}"`);
+      if (email !== undefined && updated.email !== target.email) changedParts.push(`email=${updated.email}`);
+      if (role !== undefined && updated.role !== target.role) changedParts.push(`role=${target.role}->${updated.role}`);
+      if (updated.kamName !== target.kamName) changedParts.push(`kam=${updated.kamName || 'none'}`);
+      if (isActive !== undefined && updated.isActive !== target.isActive) changedParts.push(`active=${updated.isActive}`);
+      auditAdminLog(req.user, 'USER_EDIT', updated, changedParts.join(', ') || 'updated');
+
       return res.json({ user: updated });
     } catch (err) {
-      if (err.statusCode === 403) {
-        return res.status(403).json({ error: err.message });
+      if (err.statusCode === 403 || err.statusCode === 409 || err.statusCode === 400) {
+        return res.status(err.statusCode).json({ error: err.message });
       }
       console.error('[PATCH /api/admin/users/:id] Error:', err);
       res.status(500).json({ error: err.message || 'Failed to update user.' });
@@ -523,12 +577,31 @@ export function createAuthRouter() {
     try {
       const target = await findUserById(userId);
       if (!target) return res.status(404).json({ error: 'User not found.' });
+
       if (target.isOwnerLocked) {
-        return res.status(403).json({ error: 'Owner accounts are permanent and cannot be deleted or deactivated.' });
+        return res.status(403).json({ error: 'Protected account: Owner accounts cannot be removed.' });
       }
-      return res.status(403).json({ error: 'Use deactivation instead of permanent user deletion.' });
+      if (userId === req.user.id) {
+        return res.status(400).json({ error: 'You cannot remove your own account.' });
+      }
+      // Safety rule: Admin cannot remove another Admin (only Owner can)
+      if (target.role === 'admin' && req.user.role !== 'owner') {
+        return res.status(403).json({ error: 'Forbidden: Only an Owner can remove another Admin account.' });
+      }
+
+      const result = await deleteUserById(userId);
+      if (!result.deleted) {
+        return res.status(404).json({ error: 'User not found.' });
+      }
+
+      auditAdminLog(req.user, 'USER_REMOVE', target, `removedRole=${target.role}`);
+      return res.json({ ok: true, removedUserId: userId, message: `Removed ${target.name || target.email}.` });
     } catch (err) {
-      return res.status(500).json({ error: 'Failed to process delete request.' });
+      if (err.statusCode === 403) {
+        return res.status(403).json({ error: err.message });
+      }
+      console.error('[DELETE /api/admin/users/:id] Error:', err);
+      return res.status(500).json({ error: 'Failed to remove user.' });
     }
   });
 
@@ -549,7 +622,7 @@ export function createAuthRouter() {
         return res.status(404).json({ error: 'User not found.' });
       }
       if (target.isOwnerLocked && target.id !== req.user.id) {
-        return res.status(403).json({ error: 'Cannot trigger admin password reset on another permanent Owner account.' });
+        return res.status(403).json({ error: 'Protected account: Cannot reset password for another protected Owner account.' });
       }
       if (!target.isActive) {
         return res.status(400).json({ error: 'Reactivate the user before sending a password reset email.' });
@@ -558,7 +631,12 @@ export function createAuthRouter() {
       const { rawToken } = generateOpaqueToken();
       await createPasswordResetToken(target.id, rawToken, 60);
 
-      let emailRes = { sent: false, resetUrl: `${getRequestBaseUrl(req)}/reset-password?token=${encodeURIComponent(rawToken)}` };
+      const fallbackResetUrl = buildAuthActionUrl({
+        kind: 'reset',
+        token: rawToken,
+        baseUrl: getRequestBaseUrl(req)
+      });
+      let emailRes = { sent: false, resetUrl: fallbackResetUrl, errorMessage: 'Mail send failed.' };
       try {
         emailRes = await sendPasswordResetEmail({
           to: target.email,
@@ -571,17 +649,72 @@ export function createAuthRouter() {
         console.error('[POST /api/admin/users/:id/reset-password] SMTP error:', mailErr.message);
       }
 
+      auditAdminLog(
+        req.user,
+        'PASSWORD_RESET',
+        target,
+        `emailSent=${Boolean(emailRes.sent)}${emailRes.sent ? '' : `, reason=${emailRes.reason || 'failed'}`}`
+      );
+
       return res.json({
         ok: true,
         emailSent: Boolean(emailRes.sent),
-        resetUrl: emailRes.sent ? undefined : emailRes.resetUrl,
+        resetUrl: emailRes.sent ? undefined : (emailRes.resetUrl || fallbackResetUrl),
+        linkKind: 'reset',
+        mailError: emailRes.sent ? undefined : (emailRes.errorMessage || undefined),
         message: emailRes.sent
-          ? `Password reset email sent to ${target.email}.`
-          : 'Reset token created. SMTP is not configured, so copy the one-time reset link below.'
+          ? `Email sent to ${target.email}`
+          : 'Email could not be sent. Use Copy link instead.'
       });
     } catch (err) {
       console.error('[POST /api/admin/users/:id/reset-password] Error:', err);
       res.status(500).json({ error: 'Failed to trigger password reset.' });
+    }
+  });
+
+  // Generate a one-time reset link directly for Copy Link icon action (Admin / Owner only)
+  router.post('/admin/users/:id/reset-link', requireAuth, requireRoles('owner', 'admin'), async (req, res) => {
+    const cfg = getAuthConfig();
+    if (cfg.ssoEnabled) {
+      return res.status(403).json({ error: 'Local password reset links are disabled when Microsoft SSO is enabled.' });
+    }
+
+    const userId = parseInt(req.params.id, 10);
+    if (!Number.isInteger(userId) || userId <= 0) {
+      return res.status(400).json({ error: 'Invalid user id.' });
+    }
+
+    try {
+      const target = await findUserById(userId);
+      if (!target) {
+        return res.status(404).json({ error: 'User not found.' });
+      }
+      if (target.isOwnerLocked && target.id !== req.user.id) {
+        return res.status(403).json({ error: 'Protected account: Cannot generate reset link for another protected Owner account.' });
+      }
+      if (!target.isActive) {
+        return res.status(400).json({ error: 'Reactivate the user before generating a reset link.' });
+      }
+
+      const { rawToken } = generateOpaqueToken();
+      await createPasswordResetToken(target.id, rawToken, 60);
+      const resetUrl = buildAuthActionUrl({
+        kind: 'reset',
+        token: rawToken,
+        baseUrl: getRequestBaseUrl(req)
+      });
+
+      auditAdminLog(req.user, 'RESET_LINK_GENERATED', target, 'one-time 60m reset link');
+
+      return res.json({
+        ok: true,
+        resetUrl,
+        linkKind: 'reset',
+        message: `One-time reset link ready for ${target.email}.`
+      });
+    } catch (err) {
+      console.error('[POST /api/admin/users/:id/reset-link] Error:', err);
+      return res.status(500).json({ error: 'Failed to generate reset link.' });
     }
   });
 

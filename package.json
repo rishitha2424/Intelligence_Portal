@@ -16,7 +16,8 @@
     "build:sample": "node scripts/generate_sample_operator_data.mjs",
     "load:sample": "node scripts/load_sample_operators.mjs",
     "migrate:auth": "node scripts/migrate_auth.js",
-    "auth:setup": "node scripts/setup_auth.js"
+    "auth:setup": "node scripts/setup_auth.js",
+    "mail:test": "node scripts/test_mail.js"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",

@@ -99,3 +99,15 @@ export async function triggerAdminResetPassword(userId) {
     method: 'POST'
   });
 }
+
+export async function generateAdminResetLink(userId) {
+  return jsonRequest(`/api/admin/users/${encodeURIComponent(userId)}/reset-link`, {
+    method: 'POST'
+  });
+}
+
+export async function deleteAdminUser(userId) {
+  return jsonRequest(`/api/admin/users/${encodeURIComponent(userId)}`, {
+    method: 'DELETE'
+  });
+}

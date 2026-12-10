@@ -46,10 +46,11 @@ export function getAuthConfig() {
 
   const smtpHost = String(process.env.SMTP_HOST || '').trim();
   const smtpPort = parseInt(process.env.SMTP_PORT || '587', 10) || 587;
-  const smtpSecure = parseBool(process.env.SMTP_SECURE, false);
+  const smtpSecure = parseBool(process.env.SMTP_SECURE, smtpPort === 465);
   const smtpUser = String(process.env.SMTP_USER || '').trim();
   const smtpPassword = String(process.env.SMTP_PASSWORD || '');
-  const smtpFrom = String(process.env.SMTP_FROM || 'Intelligence Portal <no-reply@mobileum.com>').trim();
+  const smtpFrom = String(process.env.SMTP_FROM || 'Intelligence Portal <Bhargow.N@mobileum.com>').trim();
+  const smtpRejectUnauthorized = parseBool(process.env.SMTP_REJECT_UNAUTHORIZED, true);
   const appBaseUrl = String(process.env.APP_BASE_URL || '').trim().replace(/\/+$/, '');
 
   return {
@@ -68,6 +69,7 @@ export function getAuthConfig() {
     smtpUser,
     smtpPassword,
     smtpFrom,
+    smtpRejectUnauthorized,
     smtpConfigured: Boolean(smtpHost),
     appBaseUrl
   };
