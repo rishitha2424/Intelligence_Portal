@@ -96,7 +96,8 @@ const vercelApiMock = () => {
           req.url.startsWith('/api/plans') ||
           req.url.startsWith('/api/sources') ||
           req.url.startsWith('/api/macro') ||
-          req.url.startsWith('/api/kam')
+          req.url.startsWith('/api/kam') ||
+          req.url.startsWith('/api/operators')
         )) {
           return apiApp(req, res, next);
         }
@@ -120,7 +121,8 @@ const vercelApiMock = () => {
           req.url.startsWith('/api/plans') ||
           req.url.startsWith('/api/sources') ||
           req.url.startsWith('/api/macro') ||
-          req.url.startsWith('/api/kam')
+          req.url.startsWith('/api/kam') ||
+          req.url.startsWith('/api/operators')
         )) {
           return apiApp(req, res, next);
         }

@@ -28,4 +28,5 @@ __pycache__/
 scratch/
 data-source/plans/
 data-source/uploads/
+data-source/contacts.json
 data-cache/macro.json

@@ -5,6 +5,19 @@ import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import { makeOperatorKey, isValidOperatorKey } from '../src/utils/operatorKey.js';
+import { validateAndNormalizeContact } from '../shared/contactsConfig.js';
+import {
+  listContactsForOperator,
+  groupContactsByTeam,
+  createContactForOperator,
+  updateContactForOperator,
+  deleteContactForOperator,
+  isValidContactUuid
+} from '../src-server/contactsStore.js';
+import {
+  getRenewalsConfig,
+  fetchMergedRenewalsContactsForOperator
+} from '../src-server/renewalsClient.js';
 import { generateSamplePlan } from '../shared/planGenerator.js';
 import { resolveLogicalCustomer, cleanString } from '../api/_lib/resolver.js';
 import { getMacroData, getMacroByIso3, refreshMacroData } from '../src-server/macroData.js';
@@ -322,7 +335,7 @@ function getUploadsIndex() {
   return Array.isArray(idx) ? idx : [];
 }
 
-export function createApiRouter() {
+export function createApiRouter(options = {}) {
   const router = express.Router();
   router.use(express.json({ limit: '5mb' }));
   router.use(requireAuth);
@@ -898,6 +911,198 @@ export function createApiRouter() {
     } catch (err) {
       console.error('[GET /api/analytics/health] Error:', err);
       return res.status(500).json({ error: 'Failed to load Customer Health analytics.' });
+    }
+  });
+
+  // =========================================================================
+  // CUSTOMER CONTACTS API (Shared Postgres / local JSON fallback)
+  // =========================================================================
+
+  function checkContactsOperatorAccess(req, res, operatorKey) {
+    if (!isValidOperatorKey(operatorKey)) {
+      res.status(400).json({ error: 'Invalid operatorKey format' });
+      return false;
+    }
+    if (req.user?.role === 'kam' && !isOperatorKeyInKamScope(req.user, operatorKey)) {
+      res.status(403).json({ error: 'Forbidden: operator contacts are outside your KAM scope' });
+      return false;
+    }
+    return true;
+  }
+
+  const contactsStoreOpts = options.contactsStoreOptions || {};
+  const renewalsOptions = options.renewalsOptions || {};
+
+  // GET /api/operators/:operatorKey/renewals-contacts
+  // Read-only server-to-server proxy to Renewals internal contacts API.
+  router.get('/operators/:operatorKey/renewals-contacts', async (req, res) => {
+    const { operatorKey } = req.params;
+    if (!checkContactsOperatorAccess(req, res, operatorKey)) return;
+
+    res.setHeader('Cache-Control', 'no-store');
+
+    const renewalsCfg = getRenewalsConfig(renewalsOptions);
+    if (!renewalsCfg.enabled) {
+      return res.json({
+        enabled: false,
+        unavailable: false,
+        operatorKey,
+        contacts: [],
+        byTeam: {}
+      });
+    }
+
+    const { operatorIndex } = getPortalDatasets();
+    const match = operatorIndex.get(operatorKey);
+    const operatorName = match
+      ? match.operatorData.operator
+      : (req.query.operator ? String(req.query.operator).trim() : '');
+
+    if (!operatorName) {
+      return res.status(404).json({ error: 'Operator not found' });
+    }
+
+    try {
+      const result = await fetchMergedRenewalsContactsForOperator(operatorName, renewalsOptions);
+      if (result.unavailable) {
+        return res.status(result.status || 502).json({
+          enabled: true,
+          unavailable: true,
+          operatorKey,
+          error: 'Renewals contacts unavailable'
+        });
+      }
+
+      return res.json({
+        enabled: true,
+        unavailable: false,
+        operatorKey,
+        contacts: result.contacts,
+        byTeam: result.byTeam
+      });
+    } catch (err) {
+      console.error('[GET /api/operators/:operatorKey/renewals-contacts] Error:', err?.status || 502);
+      return res.status(502).json({
+        enabled: true,
+        unavailable: true,
+        operatorKey,
+        error: 'Renewals contacts unavailable'
+      });
+    }
+  });
+
+  // GET /api/operators/:operatorKey/contacts
+  router.get('/operators/:operatorKey/contacts', async (req, res) => {
+    const { operatorKey } = req.params;
+    if (!checkContactsOperatorAccess(req, res, operatorKey)) return;
+
+    try {
+      const contacts = await listContactsForOperator(operatorKey, contactsStoreOpts);
+      res.setHeader('Cache-Control', 'no-store');
+      return res.json({
+        operatorKey,
+        contacts,
+        byTeam: groupContactsByTeam(contacts)
+      });
+    } catch (err) {
+      // Never log contact PII (emails/mobiles) or raw PG err.detail
+      console.error('[GET /api/operators/:operatorKey/contacts] Error:', err?.code || err?.message || 'Unknown error');
+      return res.status(500).json({ error: 'Failed to load operator contacts.' });
+    }
+  });
+
+  // POST /api/operators/:operatorKey/contacts
+  router.post('/operators/:operatorKey/contacts', async (req, res) => {
+    const { operatorKey } = req.params;
+    if (!checkContactsOperatorAccess(req, res, operatorKey)) return;
+
+    const validation = validateAndNormalizeContact(req.body);
+    if (!validation.valid) {
+      return res.status(400).json({
+        error: 'validation_error',
+        field: validation.field,
+        message: validation.error
+      });
+    }
+
+    try {
+      const contact = await createContactForOperator(
+        operatorKey,
+        validation.data,
+        req.user?.id ?? null,
+        contactsStoreOpts
+      );
+      return res.status(201).json({ contact });
+    } catch (err) {
+      if (err && err.status === 409) {
+        return res.status(409).json({
+          error: 'duplicate',
+          message: err.message
+        });
+      }
+      console.error('[POST /api/operators/:operatorKey/contacts] Error:', err?.code || err?.message || 'Unknown error');
+      return res.status(500).json({ error: 'Failed to create contact.' });
+    }
+  });
+
+  // PUT /api/operators/:operatorKey/contacts/:id
+  router.put('/operators/:operatorKey/contacts/:id', async (req, res) => {
+    const { operatorKey, id } = req.params;
+    if (!checkContactsOperatorAccess(req, res, operatorKey)) return;
+    if (!isValidContactUuid(id)) {
+      return res.status(400).json({ error: 'Invalid contact id format' });
+    }
+
+    const validation = validateAndNormalizeContact(req.body);
+    if (!validation.valid) {
+      return res.status(400).json({
+        error: 'validation_error',
+        field: validation.field,
+        message: validation.error
+      });
+    }
+
+    try {
+      const contact = await updateContactForOperator(
+        operatorKey,
+        id,
+        validation.data,
+        req.user?.id ?? null,
+        contactsStoreOpts
+      );
+      if (!contact) {
+        return res.status(404).json({ error: 'Contact not found' });
+      }
+      return res.json({ contact });
+    } catch (err) {
+      if (err && err.status === 409) {
+        return res.status(409).json({
+          error: 'duplicate',
+          message: err.message
+        });
+      }
+      console.error('[PUT /api/operators/:operatorKey/contacts/:id] Error:', err?.code || err?.message || 'Unknown error');
+      return res.status(500).json({ error: 'Failed to update contact.' });
+    }
+  });
+
+  // DELETE /api/operators/:operatorKey/contacts/:id
+  router.delete('/operators/:operatorKey/contacts/:id', async (req, res) => {
+    const { operatorKey, id } = req.params;
+    if (!checkContactsOperatorAccess(req, res, operatorKey)) return;
+    if (!isValidContactUuid(id)) {
+      return res.status(400).json({ error: 'Invalid contact id format' });
+    }
+
+    try {
+      const deleted = await deleteContactForOperator(operatorKey, id, contactsStoreOpts);
+      if (!deleted) {
+        return res.status(404).json({ error: 'Contact not found' });
+      }
+      return res.json({ deleted: id });
+    } catch (err) {
+      console.error('[DELETE /api/operators/:operatorKey/contacts/:id] Error:', err?.code || err?.message || 'Unknown error');
+      return res.status(500).json({ error: 'Failed to delete contact.' });
     }
   });
 
